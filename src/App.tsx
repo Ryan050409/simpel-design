@@ -361,22 +361,22 @@ const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
               🏆
             </span>
             <span className="mobile-nav-label">
-              Competitie <span aria-hidden="true">⌄</span>
+              {t.competition} <span aria-hidden="true">⌄</span>
             </span>
           </button>
 
           {showCompetitieMenu && (
             <div className="nav-dropdown-content">
               <NavLink to="/wedstrijden" onClick={closeNavigationMenus}>
-                ⚽ Wedstrijden
+                ⚽ {t.matches}
               </NavLink>
 
               <NavLink to="/stand" onClick={closeNavigationMenus}>
-                🏆 Competitiestand
+                🏆 {t.standings}
               </NavLink>
 
               <NavLink to="/competitie/clubs" onClick={closeNavigationMenus}>
-                🛡️ Clubs
+                🛡️ {t.clubsLabel}
               </NavLink>
             </div>
           )}
@@ -398,21 +398,21 @@ const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
               👥
             </span>
             <span className="mobile-nav-label">
-              Spelers <span aria-hidden="true">⌄</span>
+              {t.players} <span aria-hidden="true">⌄</span>
             </span>
           </button>
 
           {showSpelersMenu && (
             <div className="nav-dropdown-content">
               <NavLink to="/spelers" onClick={closeNavigationMenus}>
-                👤 Spelerstatistieken
+                👤 {t.playerStatistics}
               </NavLink>
 
               <NavLink to="/spelersranglijst" onClick={closeNavigationMenus}>
-                📊 Spelersranglijst
+                📊 {t.playersRankingTitle}
               </NavLink>
               <NavLink to="/spelers-vergelijken" onClick={closeNavigationMenus}>
-                ⚖️ Spelers vergelijken
+                ⚖️ {t.playersCompareTitle}
               </NavLink>
             </div>
           )}
