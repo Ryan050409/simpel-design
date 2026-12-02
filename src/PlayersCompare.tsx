@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Player, Team } from "./types";
 import { translations, type Language } from "./translations";
+import teamLogos from "./teamLogos";
 
 interface PlayersCompareProps {
   playerList: Player[];
@@ -90,7 +91,8 @@ export default function PlayersCompare({
             <option value="">{t.compareSelectPlayer}</option>
             {filteredPlayers.map((player) => (
               <option key={player.id} value={String(player.id)}>
-                {player.firstname} {player.lastname} - {player.position}
+                {player.firstname} {player.lastname} - {player.position} -{" "}
+                {player.team}
               </option>
             ))}
           </select>
@@ -105,7 +107,8 @@ export default function PlayersCompare({
             <option value="">{t.compareSelectPlayer}</option>
             {filteredPlayers.map((player) => (
               <option key={player.id} value={String(player.id)}>
-                {player.firstname} {player.lastname} - {player.position}
+                {player.firstname} {player.lastname} - {player.position} -{" "}
+                {player.team}
               </option>
             ))}
           </select>
@@ -115,48 +118,87 @@ export default function PlayersCompare({
       {playerOne && playerTwo ? (
         <section className="compare-results">
           <div className="compare-player-names">
-            <div>
-              <h2>
-                {playerOne.firstname} {playerOne.lastname}
-              </h2>
-              <p>
-                {playerOne.team} · {playerOne.position}
-              </p>
-            </div>
+            <div className="compare-player-profile">
+            {teamLogos[playerOne.team] && (
+              <img
+                className="compare-team-logo"
+                src={teamLogos[playerOne.team]}
+                alt={playerOne.team}
+              />
+            )}
 
-            <span>VS</span>
+            <h2>
+              {playerOne.firstname} {playerOne.lastname}
+            </h2>
 
-            <div>
-              <h2>
-                {playerTwo.firstname} {playerTwo.lastname}
-              </h2>
-              <p>
-                {playerTwo.team} · {playerTwo.position}
-              </p>
-            </div>
+            <p>
+              {playerOne.team} · {playerOne.position}
+            </p>
           </div>
 
-          <div className="compare-table-wrapper">
-            <table className="compare-table">
-              <thead>
-                <tr>
-                  <th>{t.compareStatistic}</th>
-                  <th>{playerOne.firstname}</th>
-                  <th>{playerTwo.firstname}</th>
-                </tr>
-              </thead>
+          <span className="compare-versus">VS</span>
 
-              <tbody>
-                {statistics.map((stat) => (
-                  <tr key={stat.key}>
-                    <td>{stat.label}</td>
-                    <td>{playerOne[stat.key] ?? 0}</td>
-                    <td>{playerTwo[stat.key] ?? 0}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="compare-player-profile">
+            {teamLogos[playerTwo.team] && (
+              <img
+                className="compare-team-logo"
+                src={teamLogos[playerTwo.team]}
+                alt={playerTwo.team}
+              />
+            )}
+
+            <h2>
+              {playerTwo.firstname} {playerTwo.lastname}
+            </h2>
+            <p>
+              {playerTwo.team} · {playerTwo.position}
+            </p>
           </div>
+          </div>
+          <div className="compare-statistics">
+            {statistics.map((stat) => { 
+              const valueOne = playerOne[stat.key] ?? 0; 
+              const valueTwo = playerTwo[stat.key] ?? 0;
+
+              const maxValue = Math.max(valueOne, valueTwo, 1);
+
+              const percentageOne = (valueOne / maxValue) * 100;
+              const percentageTwo = (valueTwo / maxValue) * 100;
+
+              return ( 
+                <div className="compare-stat-row" key={stat.key}> 
+                <div className="compare-stat-header"> 
+                  <span className="compare-value-one">
+                    {valueOne} 
+                    </span>
+                    
+                    <span className="compare-stat-label"> 
+                      {stat.label}
+                      </span>
+                      
+                      <span className="compare-value-two"> 
+                        {valueTwo}
+                        </span>
+                        </div>
+                        <div className="compare-stat-bars">
+          <div className="compare-bar-track compare-bar-left">
+            <div 
+            className="compare-bar-track compare-fill-one"
+            style={{ width: `${percentageOne}%`}}
+            />
+          </div>
+              <div className="compare-bar-track compare-bar-right">
+            <div
+              className="compare-bar-fill compare-fill-two"
+              style={{ width: `${percentageTwo}%` }}
+            />
+          </div>
+        </div>
+         </div>
+              );
+            })}
+            </div>
+          
         </section>
       ) : (
         <div className="compare-empty">

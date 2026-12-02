@@ -2350,7 +2350,9 @@ textarea::placeholder {
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .match-modal-tabs button:hover {
@@ -2580,7 +2582,9 @@ textarea::placeholder {
   background: #172338;
   color: #fff;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .lineup-team-selector button.active {
@@ -3527,11 +3531,11 @@ textarea::placeholder {
   color: var(--text-color, #111);
   font: inherit;
 }
-.player-team-filter { 
+.player-team-filter {
   position: relative;
 }
 
-.team-filter-button { 
+.team-filter-button {
   width: 100%;
   min-height: 42px;
   padding: 8px 12px;
@@ -3698,7 +3702,6 @@ textarea::placeholder {
   color: var(--muted-text-color);
   font-size: 13px;
 }
-
 
 /* Positie */
 .player-position {
@@ -4344,6 +4347,8 @@ textarea::placeholder {
   padding: 24px;
   color: var(--text-color);
   text-align: left;
+  --compare-player-one: #3b82f6;
+  --compare-player-two: #f59e0b;
 }
 
 /* Paginaheader */
@@ -4440,22 +4445,36 @@ textarea::placeholder {
 .compare-player-names > div {
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  min-height: 115px;
-  padding: 22px;
+  gap: 12px;
+  min-height: 190px;
+  min-width: 0;
+  padding: 26px 18px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   background: var(--card-background);
   box-shadow: var(--shadow-card);
   text-align: center;
+  transition: transform 0.2s ease;
 }
 
 .compare-player-names > div:first-child {
-  border-bottom: 3px solid #3b82f6;
+  border-top: 4px solid var(--compare-player-one);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--compare-player-one) 10%, transparent),
+    var(--card-background)
+  );
 }
 
 .compare-player-names > div:last-child {
-  border-bottom: 3px solid #0d9488;
+  border-top: 4px solid var(--compare-player-two);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--compare-player-two) 10%, transparent),
+    var(--card-background)
+  );
 }
 
 .compare-player-names h2 {
@@ -5951,7 +5970,9 @@ textarea::placeholder {
   font-weight: 400;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .audit-log-modal-close:hover {
@@ -7884,7 +7905,9 @@ textarea::placeholder {
     border-radius: 12px;
   }
 
-  .matches-page .matches-page-actions > .match-filter:has(.match-status-filter) {
+  .matches-page
+    .matches-page-actions
+    > .match-filter:has(.match-status-filter) {
     grid-column: 1 / -1;
   }
 
@@ -8365,8 +8388,6 @@ textarea::placeholder {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-
-  
 }
 
 @media (max-width: 700px) {
@@ -10005,9 +10026,9 @@ a:focus-visible {
     color 0.2s ease,
     background-color 0.2s ease,
     transform 0.2s ease;
-    line-height: 1;
-    padding:0;
-    transform: translateX(-2px);
+  line-height: 1;
+  padding: 0;
+  transform: translateX(-2px);
 }
 
 .club-favorite:hover {
@@ -10846,4 +10867,170 @@ a:focus-visible {
 .match-card-matchday strong {
   color: var(--text-color);
   font-weight: 750;
+}
+.compare-team-logo {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+}
+
+.compare-player-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.compare-statistics {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.compare-stat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compare-stat-header {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+}
+
+.compare-stat-label {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted-text-color);
+}
+
+.compare-value-one,
+.compare-value-two {
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-value-one {
+  color: var(--compare-player-one);
+}
+
+.compare-value-two {
+  color: var(--compare-player-two);
+  text-align: right;
+}
+
+.compare-stat-bars {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.compare-bar-track {
+  display: flex;
+  height: 9px;
+  background: var(--border-color);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.compare-bar-left {
+  justify-content: flex-end;
+}
+
+.compare-bar-right {
+  justify-content: flex-start;
+}
+
+.compare-bar-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.compare-fill-one {
+  background: var(--compare-player-one);
+}
+
+.compare-fill-two {
+  background: var(--compare-player-two);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-bar-fill {
+    transition: none;
+  }
+}
+@media (max-width: 600px) {
+  .compare-player-names {
+    grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .compare-player-names > div {
+    min-height: 150px;
+    padding: 16px 8px;
+    gap: 8px;
+  }
+
+  .compare-team-logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .compare-player-names h2 {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
+
+  .compare-player-names p {
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .compare-player-names > span {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+
+  .compare-statistics {
+    padding: 18px 14px;
+    gap: 20px;
+  }
+
+  .compare-stat-label {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .compare-value-one,
+  .compare-value-two {
+    font-size: 15px;
+  }
+
+  .compare-bar-track {
+    height: 7px;
+  }
+
+  .compare-player-select {
+    min-width: 0;
+  }
+
+  .compare-player-select select {
+    width: 100%;
+    min-width: 0;
+  }
 }
