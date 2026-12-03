@@ -6464,7 +6464,124 @@ a:focus-visible {
     padding: 15px;
   }
 }
+.ranking-podium {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(0, 1fr)
+  );
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 28px;
+}
 
+.ranking-podium-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 220px;
+  padding: 24px 16px;
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--card-background);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.ranking-podium-card.rank-1 {
+  min-height: 260px;
+  border-top-color: #d4a72c;
+}
+
+.ranking-podium-card.rank-2 {
+  border-top-color: #94a3b8;
+}
+
+.ranking-podium-card.rank-3 {
+  border-top-color: #b47848;
+}
+
+.ranking-podium-position {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.ranking-podium-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.ranking-podium-card h3 {
+  margin: 4px 0 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.ranking-podium-card p,
+.ranking-podium-stat {
+  margin: 0;
+  color: var(--muted-text-color);
+  font-size: 13px;
+}
+
+.ranking-podium-value {
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 36px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ranking-team img {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+@media (max-width: 600px) {
+  .ranking-podium {
+    gap: 8px;
+  }
+
+  .ranking-podium-card {
+    min-height: 180px;
+    padding: 16px 8px;
+  }
+
+  .ranking-podium-card.rank-1 {
+    min-height: 210px;
+  }
+
+  .ranking-podium-logo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ranking-podium-card h3 {
+    font-size: 13px;
+  }
+
+  .ranking-podium-card p,
+  .ranking-podium-stat {
+    font-size: 11px;
+  }
+
+  .ranking-podium-value {
+    font-size: 28px;
+  }
+}
 /* 10. Spelers vergelijken */
 
 .players-compare-page {
