@@ -102,16 +102,25 @@ export default function PlayersRankingPage({
 
         return matchesCategory && matchesTeam && matchesPosition;
       })
-      .flatMap((player) => {
-        const value = player[activeStatistic];
+      .map((player) => {
+        const rawValue = player[activeStatistic];
 
-        if (typeof value !== "number" || !Number.isFinite(value)) {
-          return [];
-        }
-
-        return [{ player, value }];
+        return {
+          player,
+          value:
+            typeof rawValue === "number" && Number.isFinite(rawValue)
+              ? rawValue
+              : null,
+        };
       })
       .sort((a, b) => {
+        if (a.value === null && b.value === null) {
+          return a.player.id - b.player.id;
+        }
+
+        if (a.value === null) return 1;
+        if (b.value === null) return -1;
+
         return b.value - a.value || a.player.id - b.player.id;
       });
 
@@ -119,14 +128,15 @@ export default function PlayersRankingPage({
 
     return eligiblePlayers
       .map((entry, index) => {
+        if (entry.value === null) {
+          return { ...entry, rank: null };
+        }
+
         if (index === 0 || entry.value !== eligiblePlayers[index - 1].value) {
           rank = index + 1;
         }
 
-        return {
-          ...entry,
-          rank,
-        };
+        return { ...entry, rank };
       })
       .filter(({ player }) => {
         const fullName = `${player.firstname} ${player.lastname}`;
@@ -142,186 +152,186 @@ export default function PlayersRankingPage({
     search,
   ]);
   const topPlayers = rankedPlayers
-  .filter(({ value }) => value > 0)
-  .slice(0, 3);
+    .filter(({ value }) => value !== null && value > 0)
+    .slice(0, 3);
 
   const podiumPlayers =
     topPlayers.length === 3
       ? [topPlayers[1], topPlayers[0], topPlayers[2]]
       : topPlayers;
   return (
-      <main className="players-ranking-page">
-        <header className="players-ranking-header">
-          <h1>{t.playersRankingTitle}</h1>
-          <p>{t.playersRankingDescription}</p>
-        </header>
+    <main className="players-ranking-page">
+      <header className="players-ranking-header">
+        <h1>{t.playersRankingTitle}</h1>
+        <p>{t.playersRankingDescription}</p>
+      </header>
 
-        <div className="ranking-categories" role="tablist">
-          {categories.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={category === item.id}
-              className={category === item.id ? "active" : ""}
-              onClick={() => {
-                setCategory(item.id);
-                setStatistic(rankingOptions[item.id][0].key);
-                setSelectedPosition("all");
-              }}
-            >
-              {t[item.labelKey]}
-            </button>
-          ))}
-        </div>
-
-        <section className="ranking-filters">
-          <label>
-            {t.rankingStatisticLabel}
-            <select
-              value={activeStatistic}
-              onChange={(event) =>
-                setStatistic(event.target.value as keyof Player)
-              }
-            >
-              {availableOptions.map((option) => (
-                <option key={option.key} value={option.key}>
-                  {t[option.labelKey]}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            {t.rankingClubLabel}
-            <select
-              value={selectedTeam}
-              onChange={(event) => setSelectedTeam(event.target.value)}
-            >
-              <option value="all">{t.allTeams}</option>
-              {teams.map((team) => (
-                <option key={team.id} value={team.name}>
-                  {team.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            {t.positionLabel}
-            <select
-              value={category === "keepers" ? "GK" : selectedPosition}
-              disabled={category === "keepers"}
-              onChange={(event) => setSelectedPosition(event.target.value)}
-            >
-              <option value="all">{t.allPositions}</option>
-              <option value="GK">{t.goalkeeperPosition}</option>
-              <option value="DEF">{t.defenderPosition}</option>
-              <option value="MID">{t.midfielderPosition}</option>
-              <option value="ATT">{t.forwardPosition}</option>
-            </select>
-          </label>
-
-          <label>
-            {t.searchPlayerLabel}
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t.searchPlayerPlaceholderPage}
-            />
-          </label>
-        </section>
-        {podiumPlayers.length > 0 && !search.trim() && (
-          <section
-            className="ranking-podium"
-            aria-label={t[activeOption.labelKey]}
+      <div className="ranking-categories" role="tablist">
+        {categories.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={category === item.id}
+            className={category === item.id ? "active" : ""}
+            onClick={() => {
+              setCategory(item.id);
+              setStatistic(rankingOptions[item.id][0].key);
+              setSelectedPosition("all");
+            }}
           >
-            {podiumPlayers.map(({ player, rank, value }) => (
-              <article
-                key={player.id}
-                className={`ranking-podium-card rank-${rank}`}
-              >
-                <span className="ranking-podium-position">#{rank}</span>
-                {teamLogos[player.team] && (
-                  <img
-                    className="ranking-podium-logo"
-                    src={teamLogos[player.team]}
-                    alt={player.team}
-                  />
-                )}
+            {t[item.labelKey]}
+          </button>
+        ))}
+      </div>
 
-                <h3>
-                  {player.firstname} {player.lastname}
-                </h3>
-
-                <p>{player.team}</p>
-
-                <strong className="ranking-podium-value">{value}</strong>
-
-                <span className="ranking-podium-stat">
-                  {t[activeOption.labelKey]}
-                </span>
-              </article>
+      <section className="ranking-filters">
+        <label>
+          {t.rankingStatisticLabel}
+          <select
+            value={activeStatistic}
+            onChange={(event) =>
+              setStatistic(event.target.value as keyof Player)
+            }
+          >
+            {availableOptions.map((option) => (
+              <option key={option.key} value={option.key}>
+                {t[option.labelKey]}
+              </option>
             ))}
-          </section>
-        )}
-        <section className="ranking-table-section">
-          <h2>{t[activeOption.labelKey]}</h2>
+          </select>
+        </label>
 
-          <div className="ranking-table-wrapper">
-            <table className="ranking-table">
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  <th scope="col">{t.player}</th>
-                  <th scope="col">{t.rankingClubLabel}</th>
-                  <th scope="col">{t.positionLabel}</th>
-                  <th scope="col">{t[activeOption.labelKey]}</th>
-                </tr>
-              </thead>
+        <label>
+          {t.rankingClubLabel}
+          <select
+            value={selectedTeam}
+            onChange={(event) => setSelectedTeam(event.target.value)}
+          >
+            <option value="all">{t.allTeams}</option>
+            {teams.map((team) => (
+              <option key={team.id} value={team.name}>
+                {team.name}
+              </option>
+            ))}
+          </select>
+        </label>
 
-              <tbody>
-                {rankedPlayers.length > 0 ? (
-                  rankedPlayers.map(({ player, rank, value }) => {
-                    return (
-                      <tr key={player.id}>
-                        <td>{rank}</td>
-                        <td>
-                          {player.firstname} {player.lastname}
-                        </td>
-                        <td>
-                          <div className="ranking-team">
-                            {teamLogos[player.team] && (
-                              <img
-                                src={teamLogos[player.team]}
-                                alt=""
-                                loading="lazy"
-                              />
-                            )}
+        <label>
+          {t.positionLabel}
+          <select
+            value={category === "keepers" ? "GK" : selectedPosition}
+            disabled={category === "keepers"}
+            onChange={(event) => setSelectedPosition(event.target.value)}
+          >
+            <option value="all">{t.allPositions}</option>
+            <option value="GK">{t.goalkeeperPosition}</option>
+            <option value="DEF">{t.defenderPosition}</option>
+            <option value="MID">{t.midfielderPosition}</option>
+            <option value="ATT">{t.forwardPosition}</option>
+          </select>
+        </label>
 
-                            <span>{player.team}</span>
-                          </div>
-                        </td>
-                        <td>{player.position}</td>
-                        <td className="ranking-stat-value">
-                          {value}
-                          {activeOption.suffixKey
-                            ? t[activeOption.suffixKey]
-                            : ""}
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan={5}>{t.noPlayersFoundMessage}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+        <label>
+          {t.searchPlayerLabel}
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t.searchPlayerPlaceholderPage}
+          />
+        </label>
+      </section>
+      {podiumPlayers.length > 0 && !search.trim() && (
+        <section
+          className="ranking-podium"
+          aria-label={t[activeOption.labelKey]}
+        >
+          {podiumPlayers.map(({ player, rank, value }) => (
+            <article
+              key={player.id}
+              className={`ranking-podium-card rank-${rank}`}
+            >
+              <span className="ranking-podium-position">#{rank}</span>
+              {teamLogos[player.team] && (
+                <img
+                  className="ranking-podium-logo"
+                  src={teamLogos[player.team]}
+                  alt={player.team}
+                />
+              )}
+
+              <h3>
+                {player.firstname} {player.lastname}
+              </h3>
+
+              <p>{player.team}</p>
+
+              <strong className="ranking-podium-value">{value}</strong>
+
+              <span className="ranking-podium-stat">
+                {t[activeOption.labelKey]}
+              </span>
+            </article>
+          ))}
         </section>
-      </main>
+      )}
+      <section className="ranking-table-section">
+        <h2>{t[activeOption.labelKey]}</h2>
+
+        <div className="ranking-table-wrapper">
+          <table className="ranking-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">{t.player}</th>
+                <th scope="col">{t.rankingClubLabel}</th>
+                <th scope="col">{t.positionLabel}</th>
+                <th scope="col">{t[activeOption.labelKey]}</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {rankedPlayers.length > 1 ? (
+                rankedPlayers.map(({ player, rank, value }) => {
+                  return (
+                    <tr key={player.id}>
+                      <td>{rank ?? "-"}</td>
+                      <td>
+                        {player.firstname} {player.lastname}
+                      </td>
+                      <td>
+                        <div className="ranking-team">
+                          {teamLogos[player.team] && (
+                            <img
+                              src={teamLogos[player.team]}
+                              alt=""
+                              loading="lazy"
+                            />
+                          )}
+
+                          <span>{player.team}</span>
+                        </div>
+                      </td>
+                      <td>{player.position}</td>
+                      <td className="ranking-stat-value">
+                        {value ?? "—"}
+                        {value !== null && activeOption.suffixKey
+                          ? t[activeOption.suffixKey]
+                          : ""}
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={5}>{t.noPlayersFoundMessage}</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
   );
 }
