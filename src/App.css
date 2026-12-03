@@ -6171,16 +6171,27 @@ a:focus-visible {
   width: 100%; max-width: 1400px; min-width: 0;
   margin: 0 auto; padding: 24px; text-align: left;
   color: var(--text-color);
+  --ranking-blue: #1e40af;
+  --ranking-action: #2563eb;
+  --ranking-pill: #314b6d;
+  --ranking-pill-text: #f8fafc;
+}
+.app.light .players-ranking-page {
+  --ranking-pill: #e0eaf8;
+  --ranking-pill-text: #1e3a8a;
 }
 .players-ranking-header {
   margin-bottom: 20px; padding: 24px 26px;
   border: 1px solid var(--border-color); border-left: 5px solid var(--accent);
   border-radius: var(--radius-lg);
-  background: linear-gradient(115deg, var(--accent-soft), transparent 75%), var(--card-background);
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(96, 165, 250, .4), transparent 40%),
+    linear-gradient(125deg, transparent 57%, rgba(96, 165, 250, .10) 57% 64%, transparent 64% 70%, rgba(96, 165, 250, .12) 70% 76%, transparent 76%),
+    linear-gradient(110deg, #08245c, #1e40af 65%, #172e5a);
   box-shadow: var(--shadow-card);
 }
-.players-ranking-header h1 { margin: 0 0 5px; font-size: 28px; }
-.players-ranking-header p { margin: 0; color: var(--muted-text-color); font-size: 14px; }
+.players-ranking-header h1 { margin: 0 0 5px; font-size: 28px; color: #fff; }
+.players-ranking-header p { margin: 0; color: #dbeafe; font-size: 14px; }
 .ranking-panel {
   min-width: 0; border: 1px solid var(--border-color);
   border-radius: var(--radius-lg); background: var(--card-background);
@@ -6196,10 +6207,10 @@ a:focus-visible {
 }
 .app .players-ranking-page .ranking-categories button {
   background: transparent; color: var(--muted-text-color);
-  border: 1px solid transparent; border-radius: 0;
+  border: 1px solid transparent; border-radius: var(--radius-sm);
 }
 .app .players-ranking-page .ranking-categories button.active {
-  color: var(--text-color); border-bottom: 3px solid var(--accent);
+  color: #fff; background: var(--ranking-action); border-color: var(--ranking-action);
 }
 .app .players-ranking-page .ranking-stat-options button,
 .app .players-ranking-page .ranking-pagination button,
@@ -6209,7 +6220,7 @@ a:focus-visible {
   border: 1px solid var(--border-color); border-radius: var(--radius-sm);
 }
 .app .players-ranking-page .ranking-stat-options button.active {
-  background: var(--accent-soft); border-color: var(--accent); color: var(--text-color);
+  background: var(--ranking-action); border-color: var(--ranking-action); color: #fff;
 }
 .app .players-ranking-page button:not(:disabled):hover { border-color: var(--accent); }
 .ranking-filters {
@@ -6249,35 +6260,63 @@ a:focus-visible {
 }
 .ranking-club-options { max-height: 250px; overflow-y: auto; display: grid; gap: 2px; }
 .ranking-club-option { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 6px 4px; cursor: pointer; font-weight: 400; }
-.ranking-club-option:hover { background: var(--accent-soft); }
+.ranking-club-option:hover, .ranking-club-option:has(input:checked) { background: var(--accent-soft); border-radius: var(--radius-sm); }
 .app .ranking-club-option input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex: 0 0 18px; margin: 0; padding: 0; accent-color: var(--accent); }
 .ranking-club-option img { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
 .ranking-club-option span { overflow-wrap: anywhere; min-width: 0; }
 .ranking-no-clubs { margin: 8px 0; color: var(--muted-text-color); }
 .app .players-ranking-page .ranking-close-clubs { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
 .ranking-selected-teams { flex-basis: 100%; display: flex; gap: 6px; flex-wrap: wrap; }
-.app .players-ranking-page .ranking-selected-teams button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 5px 10px; font-size: 13px; }
+.app .players-ranking-page .ranking-selected-teams button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 34px;
+  padding: 5px 10px; font-size: 13px;
+  background: var(--accent-soft); border-color: var(--accent); color: var(--text-color);
+}
 .ranking-leader {
   margin: 0 20px 8px; padding: 14px 18px; display: flex; align-items: center; gap: 15px;
-  background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: var(--radius-md);
+  scroll-margin-top: 85px;
+  background:
+    linear-gradient(125deg, transparent 62%, rgba(96, 165, 250, .12) 62% 69%, transparent 69% 74%, rgba(96, 165, 250, .16) 74% 81%, transparent 81%),
+    linear-gradient(110deg, #08245c, #1e40af 70%, #1d4ed8);
+  color: #fff; border: 1px solid #3b82f6; border-left: 5px solid #60a5fa;
+  border-radius: var(--radius-md);
 }
 .ranking-leader img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
 .ranking-leader-player { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
-.ranking-leader-player > span { font-size: 13px; color: var(--muted-text-color); }
-.ranking-leader-player .ranking-leader-label { font-weight: 700; color: var(--text-color); font-size: 12px; }
+.ranking-leader-player > span { font-size: 13px; color: #dbeafe; }
+.ranking-leader-player .ranking-leader-label { font-weight: 700; color: #dbeafe; font-size: 12px; }
 .ranking-leader-player > strong { font-size: 17px; line-height: 1.3; }
-.ranking-leader-value { flex-shrink: 0; font-size: clamp(18px, 3vw, 32px); font-variant-numeric: tabular-nums; color: var(--text-color); }
+.ranking-leader-value {
+  flex: 0 1 auto; min-width: 0; max-width: 42%; padding: 5px 14px;
+  font-size: clamp(18px, 3vw, 32px); font-variant-numeric: tabular-nums;
+  color: #08245c; background: linear-gradient(145deg, #dbeafe, #60a5fa);
+  border-radius: var(--radius-sm); text-align: center; overflow-wrap: anywhere;
+}
 .ranking-table-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 16px 20px 12px; }
-.ranking-table-heading h2 { font-size: 20px; margin: 0; scroll-margin-top: 85px; }
+.ranking-table-heading h2 {
+  font-size: 20px; margin: 0; scroll-margin-top: 85px;
+  border-left: 4px solid var(--accent); padding-left: 10px;
+}
 .ranking-table-heading > span { font-size: 13px; color: var(--muted-text-color); }
 .ranking-table-wrapper { width: 100%; overflow-x: auto; }
 .ranking-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; font-variant-numeric: tabular-nums; text-align: left; color: var(--table-text-color); }
 .ranking-table th, .ranking-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); vertical-align: middle; overflow-wrap: anywhere; }
-.ranking-table thead th { background: var(--secondary-background); color: var(--muted-text-color); font-size: 13px; }
+.ranking-table thead th {
+  background: var(--ranking-blue); color: #fff; font-size: 13px;
+  border-bottom: 2px solid #60a5fa;
+}
 .ranking-table thead th:first-child { width: 10%; text-align: center; }
 .ranking-table thead th:nth-child(3) { width: 18%; text-align: center; }
-.ranking-table thead th:last-child { width: 23%; text-align: right; color: var(--text-color); }
+.ranking-table thead th:last-child { width: 23%; text-align: center; }
+.ranking-table tbody tr:nth-child(even) { background: var(--secondary-background); }
 .ranking-table tbody tr:hover { background: var(--accent-soft); }
+/* Alleen de werkelijke nummer één krijgt de rijaccenten. */
+.ranking-table tbody tr.ranking-first-row {
+  background: color-mix(in srgb, var(--ranking-action) 22%, var(--card-background));
+}
+.ranking-table tbody tr.ranking-first-row .ranking-place {
+  color: var(--text-color); font-weight: 800;
+}
 .ranking-table tbody tr:last-child > * { border-bottom: 0; }
 .ranking-table .ranking-place, .ranking-table .ranking-position { text-align: center; color: var(--muted-text-color); }
 .ranking-player { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -6285,11 +6324,28 @@ a:focus-visible {
 .ranking-player-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
 .ranking-player-name { font-weight: 600; }
 .ranking-player-team { font-size: 12px; font-weight: 400; color: var(--muted-text-color); }
-.ranking-stat-value { text-align: right; font-weight: 700; }
+.ranking-stat-value {
+  position: relative; isolation: isolate; text-align: center; font-weight: 700;
+}
+.ranking-stat-value:not(.ranking-stat-unknown) { color: var(--ranking-pill-text); }
+.ranking-stat-value:not(.ranking-stat-unknown)::before {
+  content: ""; position: absolute; z-index: -1;
+  inset-block: 7px; inset-inline: max(4px, calc((100% - 112px) / 2));
+  border-radius: 999px; background: var(--ranking-pill);
+}
+.ranking-table tbody tr.ranking-first-row .ranking-stat-value {
+  color: #fff;
+}
+.ranking-table tbody tr.ranking-first-row .ranking-stat-value::before {
+  background: var(--ranking-action);
+}
 .ranking-stat-unknown { color: var(--muted-text-color); font-weight: 400; }
 .ranking-table .ranking-empty { padding: 24px; text-align: center; color: var(--muted-text-color); }
 .ranking-pagination { padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; }
 .ranking-pagination-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.app .players-ranking-page .ranking-pagination button:not(:disabled) {
+  background: var(--ranking-action); border-color: var(--ranking-action); color: #fff;
+}
 .ranking-pagination button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 @media (max-width: 600px) {
   .players-ranking-page { padding: 12px 8px; }
@@ -6306,6 +6362,7 @@ a:focus-visible {
   .ranking-leader { margin: 0 10px 6px; padding: 12px; gap: 9px; }
   .ranking-leader img { width: 32px; height: 32px; }
   .ranking-leader-player > strong { font-size: 14px; }
+  .ranking-leader-value { padding: 5px 8px; }
   .ranking-table-heading { padding: 12px; }
   .ranking-table-heading h2 { font-size: 18px; }
   .ranking-table th, .ranking-table td { padding: 10px 6px; font-size: 12px; }

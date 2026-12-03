@@ -121,6 +121,7 @@ export default function PlayersRankingPage({ playerList, teams, language }: Play
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const leaderRef = useRef<HTMLDivElement>(null);
 
   const availableOptions = rankingOptions[category];
   const activeOption = availableOptions.find((option) => option.key === statistic) ?? availableOptions[0];
@@ -174,7 +175,7 @@ export default function PlayersRankingPage({ playerList, teams, language }: Play
     setPage(nextPage);
     requestAnimationFrame(() => {
       headingRef.current?.focus({ preventScroll: true });
-      headingRef.current?.scrollIntoView({ block: "start" });
+      (leaderRef.current ?? headingRef.current)?.scrollIntoView({ block: "start" });
     });
   }
 
@@ -275,8 +276,8 @@ export default function PlayersRankingPage({ playerList, teams, language }: Play
           )}
         </div>
 
-        {leader && leader.value !== null && leader.value > 0 && !query && currentPage === 1 && (
-          <div className="ranking-leader">
+        {leader && leader.value !== null && leader.value > 0 && (
+          <div className="ranking-leader" ref={leaderRef}>
             {teamLogos[leader.player.team] && <img src={teamLogos[leader.player.team]} alt="" />}
             <div className="ranking-leader-player">
               <span className="ranking-leader-label">#1 · {t[activeOption.labelKey]}</span>
@@ -304,7 +305,7 @@ export default function PlayersRankingPage({ playerList, teams, language }: Play
               </thead>
               <tbody>
                 {visiblePlayers.length > 0 ? visiblePlayers.map(({ player, rank, value }) => (
-                  <tr key={player.id}>
+                  <tr key={player.id} className={rank === 1 && value !== null && value > 0 ? "ranking-first-row" : undefined}>
                     <td className="ranking-place">{rank}</td>
                     <th scope="row">
                       <div className="ranking-player">
