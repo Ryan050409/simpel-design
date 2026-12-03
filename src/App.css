@@ -712,33 +712,6 @@ textarea::placeholder {
   font-weight: 700;
 }
 
-.players-ranking-header h1 {
-  margin: 0 0 6px;
-  color: var(--text-color);
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.players-ranking-header p {
-  margin: 0;
-  color: var(--muted-text-color);
-}
-
-.ranking-filters select,
-.ranking-filters input {
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  padding: 9px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background: var(--input-background);
-  color: var(--text-color);
-  font: inherit;
-  font-size: 14px;
-  transition: border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
 
 .players-compare-page .page-header p {
   margin: 0;
@@ -983,9 +956,6 @@ a:focus-visible {
   .match-card-team strong {
     font-size: 12px;
   }
-  .players-ranking-header h1 {
-    font-size: 24px;
-  }
   .matches-page .matches-page-header p {
     font-size: 13px;
   }
@@ -1146,42 +1116,16 @@ a:focus-visible {
     border-color 0.2s ease;
 }
 
-.ranking-categories button {
-  padding: 10px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background: var(--card-background);
-  color: var(--text-color);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease,
-    border-color 0.2s ease;
-}
 
 .admin-empty-state button {
   background: var(--accent, #2563eb);
   color: #fff;
 }
 
-@media (max-width: 600px) {
-  .ranking-categories button {
-    padding: 9px 12px;
-    font-size: 13px;
-  }
-}
 .admin-page button {
   font-family: inherit;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ranking-categories button,
-  .ranking-filters select,
-  .ranking-filters input {
-    transition: none;
-  }
-}
 .admin-primary-button,
 .admin-player-actions button,
 .admin-team-delete,
@@ -1552,27 +1496,6 @@ a:focus-visible {
   color: white;
 }
 
-.ranking-categories button:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.ranking-categories button.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
-  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
-}
-
-.ranking-filters select:focus,
-.ranking-filters input:focus {
-  border-color: var(--accent);
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
 
 .compare-player-select select {
   width: 100%;
@@ -2719,12 +2642,6 @@ a:focus-visible {
   font-size: 1.5rem;
 }
 
-.ranking-table-section h2 {
-  margin: 0 0 14px;
-  color: var(--text-color);
-  font-size: 20px;
-  font-weight: 700;
-}
 
 .compare-player-names > div {
   display: flex;
@@ -2743,11 +2660,6 @@ a:focus-visible {
   transition: transform 0.2s ease;
 }
 
-@media (max-width: 600px) {
-  .ranking-table-section h2 {
-    font-size: 18px;
-  }
-}
 .compare-player-select h2 {
   margin: 0 0 14px;
   color: var(--text-color);
@@ -3870,14 +3782,6 @@ a:focus-visible {
   font-weight: 600;
 }
 
-.ranking-filters label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--text-color);
-  font-size: 13px;
-  font-weight: 600;
-}
 
 .players-compare-page .page-header h1 {
   margin: 0 0 7px;
@@ -5442,27 +5346,6 @@ a:focus-visible {
   color: #ffffff;
 }
 
-.ranking-table th,
-.ranking-table td {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border-color);
-  white-space: nowrap;
-}
-
-.ranking-table thead th {
-  background: var(--secondary-background);
-  color: var(--text-color);
-  font-weight: 700;
-}
-
-.ranking-table tbody tr:nth-child(even) {
-  background: var(--secondary-background);
-}
-
-.ranking-table tbody tr:hover {
-  background: var(--accent-soft);
-  transition: background 0.2s ease;
-}
 
 .audit-log-table tbody tr:hover {
   background: rgba(128, 128, 128, 0.06);
@@ -5473,11 +5356,6 @@ a:focus-visible {
 }
 
 @media (max-width: 600px) {
-  .ranking-table th,
-  .ranking-table td {
-    padding: 11px 12px;
-    font-size: 13px;
-  }
   .standings-header {
     margin-bottom: 16px;
     gap: 6px;
@@ -6290,298 +6168,160 @@ a:focus-visible {
 /* 09. Spelersranglijst */
 
 .players-ranking-page {
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 24px;
+  width: 100%; max-width: 1400px; min-width: 0;
+  margin: 0 auto; padding: 24px; text-align: left;
   color: var(--text-color);
-  text-align: left;
 }
-
 .players-ranking-header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 20px;
+  margin-bottom: 20px; padding: 24px 26px;
+  border: 1px solid var(--border-color); border-left: 5px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(115deg, var(--accent-soft), transparent 75%), var(--card-background);
+  box-shadow: var(--shadow-card);
 }
-
-.ranking-categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
+.players-ranking-header h1 { margin: 0 0 5px; font-size: 28px; }
+.players-ranking-header p { margin: 0; color: var(--muted-text-color); font-size: 14px; }
+.ranking-panel {
+  min-width: 0; border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg); background: var(--card-background);
+  box-shadow: var(--shadow-card);
+}
+.ranking-categories, .ranking-stat-options {
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px;
   border-bottom: 1px solid var(--border-color);
 }
-
-.ranking-filters {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 26px;
-  padding: 20px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--card-background);
-  box-shadow: var(--shadow-card);
-}
-
-.ranking-filters input::placeholder {
-  color: var(--muted-text-color);
-}
-
-.ranking-table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--table-background);
-  box-shadow: var(--shadow-card);
-}
-
-.ranking-table {
-  width: 100%;
-  border-collapse: collapse;
-  color: var(--table-text-color);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  text-align: left;
-}
-
-.ranking-table tbody tr:last-child td {
-  border-bottom: none;
-}
-
-.ranking-table td:first-child {
-  color: var(--accent);
-  font-weight: 800;
-}
-
-.app.dark .players-ranking-page {
-  color: var(--text-color);
-}
-
-.app.dark .ranking-categories button {
-  background: var(--card-background);
-  color: var(--text-color);
-}
-
-.app.dark .ranking-categories button:hover,
-.app.dark .ranking-categories button.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.app.dark .ranking-filters {
-  background: var(--card-background);
-  border-color: var(--border-color);
-}
-
-.app.dark .ranking-filters select,
-.app.dark .ranking-filters input {
-  background: var(--input-background);
-  color: var(--text-color);
-  border-color: var(--border-color);
-  color-scheme: dark;
-}
-
-.app.dark .ranking-filters select option {
-  background: var(--card-background);
-  color: var(--text-color);
-}
-
-.app.dark .ranking-table-wrapper {
-  background: var(--table-background);
-  border-color: var(--border-color);
-}
-
-.app.dark .ranking-table thead th {
-  background: var(--secondary-background);
-  color: var(--text-color);
-}
-
-.app.dark .ranking-table tbody tr:nth-child(even) {
-  background: var(--secondary-background);
-}
-
-.app.dark .ranking-table tbody tr:hover {
-  background: var(--accent-soft);
-}
-
-.ranking-categories button:not(.active):hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-
-.ranking-table tbody tr:nth-child(1) td:first-child {
-  color: #b8860b;
-  font-weight: 800;
-}
-
-.ranking-table tbody tr:nth-child(2) td:first-child {
-  color: #808080;
-  font-weight: 800;
-}
-
-.ranking-table tbody tr:nth-child(3) td:first-child {
-  color: #b87333;
-  font-weight: 800;
-}
-
-.ranking-table tbody td:last-child {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.app.dark .ranking-table tbody tr:nth-child(1) td:first-child {
-  color: #facc15;
-}
-
-.app.dark .ranking-table tbody tr:nth-child(2) td:first-child {
-  color: #c0c0c0;
-}
-
-.app.dark .ranking-table tbody tr:nth-child(3) td:first-child {
-  color: #d99a63;
-}
-
-@media (max-width: 900px) {
-  .ranking-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 600px) {
-  .players-ranking-page {
-    padding: 16px;
-  }
-  .ranking-categories {
-    gap: 6px;
-  }
-  .ranking-filters {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 15px;
-  }
-}
-.ranking-podium {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit, minmax(0, 1fr)
-  );
-  align-items: end;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
-.ranking-podium-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 220px;
-  padding: 24px 16px;
-  border: 1px solid var(--border-color);
-  border-top: 4px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--card-background);
-  box-shadow: var(--shadow-card);
-  text-align: center;
-}
-
-.ranking-podium-card.rank-1 {
-  min-height: 260px;
-  border-top-color: #d4a72c;
-}
-
-.ranking-podium-card.rank-2 {
-  border-top-color: #94a3b8;
-}
-
-.ranking-podium-card.rank-3 {
-  border-top-color: #b47848;
-}
-
-.ranking-podium-position {
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.ranking-podium-logo {
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-}
-
-.ranking-podium-card h3 {
-  margin: 4px 0 0;
-  font-size: 17px;
+.app .players-ranking-page button:not(.modal-close) {
+  font-size: 14px; min-height: 40px; padding: 8px 12px;
   overflow-wrap: anywhere;
 }
-
-.ranking-podium-card p,
-.ranking-podium-stat {
-  margin: 0;
-  color: var(--muted-text-color);
-  font-size: 13px;
+.app .players-ranking-page .ranking-categories button {
+  background: transparent; color: var(--muted-text-color);
+  border: 1px solid transparent; border-radius: 0;
 }
-
-.ranking-podium-value {
-  margin-top: 8px;
-  color: var(--accent);
-  font-size: 36px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+.app .players-ranking-page .ranking-categories button.active {
+  color: var(--text-color); border-bottom: 3px solid var(--accent);
 }
-
-.ranking-team {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.app .players-ranking-page .ranking-stat-options button,
+.app .players-ranking-page .ranking-pagination button,
+.app .players-ranking-page .ranking-selected-teams button,
+.app .players-ranking-page .ranking-clear-teams {
+  color: var(--text-color); background: var(--secondary-background);
+  border: 1px solid var(--border-color); border-radius: var(--radius-sm);
 }
-
-.ranking-team img {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+.app .players-ranking-page .ranking-stat-options button.active {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--text-color);
 }
-
+.app .players-ranking-page button:not(:disabled):hover { border-color: var(--accent); }
+.ranking-filters {
+  display: flex; flex-wrap: wrap; gap: 14px; padding: 16px 20px;
+  align-items: flex-start;
+}
+.ranking-field, .ranking-club-filter {
+  flex: 1 1 170px; min-width: 0;
+  display: flex; flex-direction: column; gap: 5px;
+  font-size: 13px; font-weight: 600;
+}
+.ranking-search { flex-grow: 1.5; }
+.app .ranking-field input, .app .ranking-field select,
+.app .ranking-club-dropdown input[type="search"], .ranking-club-details summary {
+  width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px;
+  border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  background: var(--input-background); color: var(--text-color);
+  font-family: inherit; font-size: 16px; font-weight: 400;
+}
+.app.dark .ranking-field select, .app.dark .ranking-field input, .app.dark .ranking-club-dropdown { color-scheme: dark; }
+.ranking-club-details { position: relative; }
+.ranking-club-details summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  cursor: pointer; list-style: none;
+}
+.ranking-club-details summary::-webkit-details-marker { display: none; }
+.ranking-club-details summary span:first-child { overflow-wrap: anywhere; min-width: 0; }
+.ranking-chevron { flex: 0 0 8px; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.ranking-club-details[open] .ranking-chevron { transform: rotate(225deg); }
+.ranking-club-details summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.ranking-club-dropdown {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0;
+  width: max(100%, 260px); max-width: calc(100vw - 48px);
+  display: grid; gap: 8px; padding: 12px;
+  border: 1px solid var(--border-color); border-radius: var(--radius-md);
+  background: var(--card-background); box-shadow: var(--shadow-card-hover);
+}
+.ranking-club-options { max-height: 250px; overflow-y: auto; display: grid; gap: 2px; }
+.ranking-club-option { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 6px 4px; cursor: pointer; font-weight: 400; }
+.ranking-club-option:hover { background: var(--accent-soft); }
+.app .ranking-club-option input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex: 0 0 18px; margin: 0; padding: 0; accent-color: var(--accent); }
+.ranking-club-option img { width: 24px; height: 24px; object-fit: contain; flex-shrink: 0; }
+.ranking-club-option span { overflow-wrap: anywhere; min-width: 0; }
+.ranking-no-clubs { margin: 8px 0; color: var(--muted-text-color); }
+.app .players-ranking-page .ranking-close-clubs { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+.ranking-selected-teams { flex-basis: 100%; display: flex; gap: 6px; flex-wrap: wrap; }
+.app .players-ranking-page .ranking-selected-teams button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 5px 10px; font-size: 13px; }
+.ranking-leader {
+  margin: 0 20px 8px; padding: 14px 18px; display: flex; align-items: center; gap: 15px;
+  background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: var(--radius-md);
+}
+.ranking-leader img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
+.ranking-leader-player { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.ranking-leader-player > span { font-size: 13px; color: var(--muted-text-color); }
+.ranking-leader-player .ranking-leader-label { font-weight: 700; color: var(--text-color); font-size: 12px; }
+.ranking-leader-player > strong { font-size: 17px; line-height: 1.3; }
+.ranking-leader-value { flex-shrink: 0; font-size: clamp(18px, 3vw, 32px); font-variant-numeric: tabular-nums; color: var(--text-color); }
+.ranking-table-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 16px 20px 12px; }
+.ranking-table-heading h2 { font-size: 20px; margin: 0; scroll-margin-top: 85px; }
+.ranking-table-heading > span { font-size: 13px; color: var(--muted-text-color); }
+.ranking-table-wrapper { width: 100%; overflow-x: auto; }
+.ranking-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; font-variant-numeric: tabular-nums; text-align: left; color: var(--table-text-color); }
+.ranking-table th, .ranking-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); vertical-align: middle; overflow-wrap: anywhere; }
+.ranking-table thead th { background: var(--secondary-background); color: var(--muted-text-color); font-size: 13px; }
+.ranking-table thead th:first-child { width: 10%; text-align: center; }
+.ranking-table thead th:nth-child(3) { width: 18%; text-align: center; }
+.ranking-table thead th:last-child { width: 23%; text-align: right; color: var(--text-color); }
+.ranking-table tbody tr:hover { background: var(--accent-soft); }
+.ranking-table tbody tr:last-child > * { border-bottom: 0; }
+.ranking-table .ranking-place, .ranking-table .ranking-position { text-align: center; color: var(--muted-text-color); }
+.ranking-player { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ranking-player img { width: 28px; height: 28px; flex-shrink: 0; object-fit: contain; }
+.ranking-player-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.ranking-player-name { font-weight: 600; }
+.ranking-player-team { font-size: 12px; font-weight: 400; color: var(--muted-text-color); }
+.ranking-stat-value { text-align: right; font-weight: 700; }
+.ranking-stat-unknown { color: var(--muted-text-color); font-weight: 400; }
+.ranking-table .ranking-empty { padding: 24px; text-align: center; color: var(--muted-text-color); }
+.ranking-pagination { padding: 14px 20px; border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+.ranking-pagination-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ranking-pagination button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 @media (max-width: 600px) {
-  .ranking-podium {
-    gap: 8px;
-  }
-
-  .ranking-podium-card {
-    min-height: 180px;
-    padding: 16px 8px;
-  }
-
-  .ranking-podium-card.rank-1 {
-    min-height: 210px;
-  }
-
-  .ranking-podium-logo {
-    width: 42px;
-    height: 42px;
-  }
-
-  .ranking-podium-card h3 {
-    font-size: 13px;
-  }
-
-  .ranking-podium-card p,
-  .ranking-podium-stat {
-    font-size: 11px;
-  }
-
-  .ranking-podium-value {
-    font-size: 28px;
-  }
+  .players-ranking-page { padding: 12px 8px; }
+  .players-ranking-header { padding: 16px 14px; margin-bottom: 14px; }
+  .players-ranking-header h1 { font-size: 24px; }
+  .ranking-categories, .ranking-stat-options { gap: 5px; padding: 8px 10px; }
+  .ranking-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .players-ranking-page button:not(.modal-close) { font-size: 13px; padding: 7px 9px; }
+  .ranking-filters { padding: 12px; gap: 10px; }
+  .ranking-field, .ranking-club-filter { flex-basis: 140px; }
+  .ranking-search { flex-basis: 100%; }
+  .ranking-club-dropdown { position: static; width: 100%; max-width: none; margin-top: 6px; }
+  .ranking-club-filter:has(details[open]) { flex-basis: 100%; }
+  .ranking-leader { margin: 0 10px 6px; padding: 12px; gap: 9px; }
+  .ranking-leader img { width: 32px; height: 32px; }
+  .ranking-leader-player > strong { font-size: 14px; }
+  .ranking-table-heading { padding: 12px; }
+  .ranking-table-heading h2 { font-size: 18px; }
+  .ranking-table th, .ranking-table td { padding: 10px 6px; font-size: 12px; }
+  .ranking-table thead th { font-size: 11px; }
+  .ranking-table thead th:first-child { width: 11%; }
+  .ranking-table thead th:nth-child(3) { width: 16%; }
+  .ranking-table thead th:last-child { width: 25%; }
+  .ranking-player { gap: 6px; }
+  .ranking-player img { width: 21px; height: 21px; }
+  .ranking-player-team { font-size: 11px; }
+  .ranking-pagination { padding: 12px; justify-content: center; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .players-ranking-page button { transition: none; }
+}
+
 /* 10. Spelers vergelijken */
 
 .players-compare-page {

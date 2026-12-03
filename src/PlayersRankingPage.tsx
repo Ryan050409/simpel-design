@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { translations, type Language } from "./translations";
-import type { Player, Team } from "./types";
+import type { Player, PlayerPosition, Team } from "./types";
 import teamLogos from "./teamLogos";
+
 type PlayersRankingPageProps = {
   playerList: Player[];
   teams: Team[];
@@ -10,38 +11,42 @@ type PlayersRankingPageProps = {
 
 type RankingCategory = "general" | "attack" | "defense" | "keepers";
 type RankingTranslationKey = keyof typeof translations.nl;
-const positionGroups: Record<string, string[]> = {
+type RankingStatistic = Exclude<
+  keyof Player,
+  "id" | "firstname" | "lastname" | "team" | "position" | "number"
+>;
+type PositionFilter = "all" | "GK" | "DEF" | "MID" | "ATT";
+type RankingOption = {
+  key: RankingStatistic;
+  labelKey: RankingTranslationKey;
+  suffixKey?: RankingTranslationKey;
+};
+
+const PAGE_SIZE = 25;
+const locales: Record<Language, string> = {
+  nl: "nl-NL",
+  en: "en-GB",
+  de: "de-DE",
+  fr: "fr-FR",
+  sp: "es-ES",
+  pt: "pt-PT",
+};
+const positionGroups: Record<Exclude<PositionFilter, "all">, PlayerPosition[]> = {
   GK: ["GK"],
   DEF: ["CB", "LB", "RB", "LWB", "RWB"],
   MID: ["CDM", "CM", "CAM", "LM", "RM"],
   ATT: ["LW", "RW", "CF", "ST"],
 };
-
-const categories: {
-  id: RankingCategory;
-  labelKey: RankingTranslationKey;
-}[] = [
+const categories: { id: RankingCategory; labelKey: RankingTranslationKey }[] = [
   { id: "general", labelKey: "rankingCategoryGeneral" },
   { id: "attack", labelKey: "playerAttackingSection" },
   { id: "defense", labelKey: "playerDefendingSection" },
   { id: "keepers", labelKey: "playerGoalkeeperSection" },
 ];
-
-const rankingOptions: Record<
-  RankingCategory,
-  {
-    key: keyof Player;
-    labelKey: RankingTranslationKey;
-    suffixKey?: RankingTranslationKey;
-  }[]
-> = {
+const rankingOptions: Record<RankingCategory, RankingOption[]> = {
   general: [
     { key: "matches", labelKey: "matchesStat" },
-    {
-      key: "minutesPlayed",
-      labelKey: "minutesStat",
-      suffixKey: "rankingMinutesSuffix",
-    },
+    { key: "minutesPlayed", labelKey: "minutesStat", suffixKey: "rankingMinutesSuffix" },
   ],
   attack: [
     { key: "goals", labelKey: "goalsStat" },
@@ -63,102 +68,116 @@ const rankingOptions: Record<
     { key: "goalsConceded", labelKey: "goalsConcededStat" },
   ],
 };
-export default function PlayersRankingPage({
-  playerList,
-  teams,
-  language,
-}: PlayersRankingPageProps) {
+
+function normalizeSearch(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+}
+
+function buildRanking(
+  playerList: Player[],
+  statistic: RankingStatistic,
+  category: RankingCategory,
+  selectedTeams: string[],
+  position: PositionFilter,
+  locale: string,
+) {
+  const collator = new Intl.Collator(locale, { sensitivity: "base" });
+
+  return playerList
+    .filter((player) =>
+      (category !== "keepers" || player.position === "GK") &&
+      (selectedTeams.length === 0 || selectedTeams.includes(player.team)) &&
+      (position === "all" || positionGroups[position].includes(player.position)),
+    )
+    .map((player) => {
+      const rawValue = player[statistic];
+      const value = typeof rawValue === "number" && Number.isFinite(rawValue)
+        ? rawValue
+        : null;
+      return { player, value };
+    })
+    .sort((a, b) => {
+      if (a.value === null && b.value !== null) return 1;
+      if (a.value !== null && b.value === null) return -1;
+      if (a.value !== null && b.value !== null && a.value !== b.value) {
+        return b.value - a.value;
+      }
+      return collator.compare(a.player.lastname, b.player.lastname) ||
+        collator.compare(a.player.firstname, b.player.firstname) ||
+        a.player.id - b.player.id;
+    })
+    .map((entry, index) => ({ ...entry, rank: index + 1 }));
+}
+
+export default function PlayersRankingPage({ playerList, teams, language }: PlayersRankingPageProps) {
   const t = translations[language];
+  const locale = locales[language];
   const [category, setCategory] = useState<RankingCategory>("general");
-  const [statistic, setStatistic] = useState<keyof Player>("matches");
-  const [selectedTeam, setSelectedTeam] = useState("all");
-  const [selectedPosition, setSelectedPosition] = useState("all");
+  const [statistic, setStatistic] = useState<RankingStatistic>("matches");
+  const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
+  const [teamSearch, setTeamSearch] = useState("");
+  const clubFilterRef = useRef<HTMLDetailsElement>(null);
+  const [selectedPosition, setSelectedPosition] = useState<PositionFilter>("all");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   const availableOptions = rankingOptions[category];
+  const activeOption = availableOptions.find((option) => option.key === statistic) ?? availableOptions[0];
+  const activeStatistic = activeOption.key;
+  const effectivePosition = category === "keepers" ? "GK" : selectedPosition;
+  const rankedPlayers = useMemo(
+    () => buildRanking(playerList, activeStatistic, category, selectedTeams, effectivePosition, locale),
+    [playerList, activeStatistic, category, selectedTeams, effectivePosition, locale],
+  );
 
-  const activeStatistic = availableOptions.some(
-    (option) => option.key === statistic,
-  )
-    ? statistic
-    : availableOptions[0].key;
+  const query = normalizeSearch(search);
+  const filteredPlayers = useMemo(
+    () => rankedPlayers.filter(({ player }) =>
+      normalizeSearch(`${player.firstname} ${player.lastname} ${player.team}`).includes(query),
+    ),
+    [rankedPlayers, query],
+  );
+  const pageCount = Math.max(1, Math.ceil(filteredPlayers.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const visiblePlayers = filteredPlayers.slice(start, start + PAGE_SIZE);
+  const leader = rankedPlayers[0];
+  const visibleTeams = teams.filter((team) => normalizeSearch(team.name).includes(normalizeSearch(teamSearch)))
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
+  const numberFormat = new Intl.NumberFormat(locale);
+  const formatValue = (value: number | null) => value === null
+    ? "—"
+    : numberFormat.format(value) + (activeOption.suffixKey ? t[activeOption.suffixKey] : "");
 
-  const activeOption =
-    availableOptions.find((option) => option.key === activeStatistic) ??
-    availableOptions[0];
+  function toggleTeam(team: string) {
+    setSelectedTeams((previous) => previous.includes(team)
+      ? previous.filter((name) => name !== team)
+      : [...previous, team]);
+    setPage(1);
+  }
 
-  const rankedPlayers = useMemo(() => {
-    const eligiblePlayers = playerList
-      .filter((player) => {
-        const matchesCategory =
-          category !== "keepers" || player.position === "GK";
+  function clearTeams() {
+    setSelectedTeams([]);
+    setTeamSearch("");
+    setPage(1);
+  }
 
-        const matchesTeam =
-          selectedTeam === "all" || player.team === selectedTeam;
+  function closeClubFilter() {
+    if (clubFilterRef.current) {
+      clubFilterRef.current.open = false;
+      clubFilterRef.current.querySelector("summary")?.focus();
+    }
+  }
 
-        const matchesPosition =
-          selectedPosition === "all" ||
-          positionGroups[selectedPosition]?.includes(player.position);
+  function goToPage(nextPage: number) {
+    setPage(nextPage);
+    requestAnimationFrame(() => {
+      headingRef.current?.focus({ preventScroll: true });
+      headingRef.current?.scrollIntoView({ block: "start" });
+    });
+  }
 
-        return matchesCategory && matchesTeam && matchesPosition;
-      })
-      .map((player) => {
-        const rawValue = player[activeStatistic];
-
-        return {
-          player,
-          value:
-            typeof rawValue === "number" && Number.isFinite(rawValue)
-              ? rawValue
-              : null,
-        };
-      })
-      .sort((a, b) => {
-        if (a.value === null && b.value === null) {
-          return a.player.id - b.player.id;
-        }
-
-        if (a.value === null) return 1;
-        if (b.value === null) return -1;
-
-        return b.value - a.value || a.player.id - b.player.id;
-      });
-
-    let rank = 0;
-
-    return eligiblePlayers
-      .map((entry, index) => {
-        if (entry.value === null) {
-          return { ...entry, rank: null };
-        }
-
-        if (index === 0 || entry.value !== eligiblePlayers[index - 1].value) {
-          rank = index + 1;
-        }
-
-        return { ...entry, rank };
-      })
-      .filter(({ player }) => {
-        const fullName = `${player.firstname} ${player.lastname}`;
-
-        return fullName.toLowerCase().includes(search.trim().toLowerCase());
-      });
-  }, [
-    playerList,
-    activeStatistic,
-    category,
-    selectedTeam,
-    selectedPosition,
-    search,
-  ]);
-  const topPlayers = rankedPlayers
-    .filter(({ value }) => value !== null && value > 0)
-    .slice(0, 3);
-
-  const podiumPlayers =
-    topPlayers.length === 3
-      ? [topPlayers[1], topPlayers[0], topPlayers[2]]
-      : topPlayers;
   return (
     <main className="players-ranking-page">
       <header className="players-ranking-header">
@@ -166,171 +185,158 @@ export default function PlayersRankingPage({
         <p>{t.playersRankingDescription}</p>
       </header>
 
-      <div className="ranking-categories" role="tablist">
-        {categories.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={category === item.id}
-            className={category === item.id ? "active" : ""}
-            onClick={() => {
-              setCategory(item.id);
-              setStatistic(rankingOptions[item.id][0].key);
-              setSelectedPosition("all");
-            }}
-          >
-            {t[item.labelKey]}
-          </button>
-        ))}
-      </div>
-
-      <section className="ranking-filters">
-        <label>
-          {t.rankingStatisticLabel}
-          <select
-            value={activeStatistic}
-            onChange={(event) =>
-              setStatistic(event.target.value as keyof Player)
-            }
-          >
-            {availableOptions.map((option) => (
-              <option key={option.key} value={option.key}>
-                {t[option.labelKey]}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          {t.rankingClubLabel}
-          <select
-            value={selectedTeam}
-            onChange={(event) => setSelectedTeam(event.target.value)}
-          >
-            <option value="all">{t.allTeams}</option>
-            {teams.map((team) => (
-              <option key={team.id} value={team.name}>
-                {team.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label>
-          {t.positionLabel}
-          <select
-            value={category === "keepers" ? "GK" : selectedPosition}
-            disabled={category === "keepers"}
-            onChange={(event) => setSelectedPosition(event.target.value)}
-          >
-            <option value="all">{t.allPositions}</option>
-            <option value="GK">{t.goalkeeperPosition}</option>
-            <option value="DEF">{t.defenderPosition}</option>
-            <option value="MID">{t.midfielderPosition}</option>
-            <option value="ATT">{t.forwardPosition}</option>
-          </select>
-        </label>
-
-        <label>
-          {t.searchPlayerLabel}
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t.searchPlayerPlaceholderPage}
-          />
-        </label>
-      </section>
-      {podiumPlayers.length > 0 && !search.trim() && (
-        <section
-          className="ranking-podium"
-          aria-label={t[activeOption.labelKey]}
-        >
-          {podiumPlayers.map(({ player, rank, value }) => (
-            <article
-              key={player.id}
-              className={`ranking-podium-card rank-${rank}`}
+      <section className="ranking-panel">
+        <div className="ranking-categories" role="group" aria-label={t.playersRankingTitle}>
+          {categories.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={category === item.id}
+              className={category === item.id ? "active" : ""}
+              onClick={() => {
+                if (category === item.id) return;
+                setCategory(item.id);
+                setStatistic(rankingOptions[item.id][0].key);
+                setSelectedPosition("all");
+                setPage(1);
+              }}
             >
-              <span className="ranking-podium-position">#{rank}</span>
-              {teamLogos[player.team] && (
-                <img
-                  className="ranking-podium-logo"
-                  src={teamLogos[player.team]}
-                  alt={player.team}
-                />
-              )}
-
-              <h3>
-                {player.firstname} {player.lastname}
-              </h3>
-
-              <p>{player.team}</p>
-
-              <strong className="ranking-podium-value">{value}</strong>
-
-              <span className="ranking-podium-stat">
-                {t[activeOption.labelKey]}
-              </span>
-            </article>
+              {t[item.labelKey]}
+            </button>
           ))}
-        </section>
-      )}
-      <section className="ranking-table-section">
-        <h2>{t[activeOption.labelKey]}</h2>
-
-        <div className="ranking-table-wrapper">
-          <table className="ranking-table">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">{t.player}</th>
-                <th scope="col">{t.rankingClubLabel}</th>
-                <th scope="col">{t.positionLabel}</th>
-                <th scope="col">{t[activeOption.labelKey]}</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {rankedPlayers.length > 1 ? (
-                rankedPlayers.map(({ player, rank, value }) => {
-                  return (
-                    <tr key={player.id}>
-                      <td>{rank ?? "-"}</td>
-                      <td>
-                        {player.firstname} {player.lastname}
-                      </td>
-                      <td>
-                        <div className="ranking-team">
-                          {teamLogos[player.team] && (
-                            <img
-                              src={teamLogos[player.team]}
-                              alt=""
-                              loading="lazy"
-                            />
-                          )}
-
-                          <span>{player.team}</span>
-                        </div>
-                      </td>
-                      <td>{player.position}</td>
-                      <td className="ranking-stat-value">
-                        {value ?? "—"}
-                        {value !== null && activeOption.suffixKey
-                          ? t[activeOption.suffixKey]
-                          : ""}
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={5}>{t.noPlayersFoundMessage}</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
         </div>
+
+        <div className="ranking-stat-options" role="group" aria-label={t.rankingStatisticLabel}>
+          {availableOptions.map((option) => (
+            <button key={option.key} type="button" aria-pressed={activeStatistic === option.key}
+              className={activeStatistic === option.key ? "active" : ""}
+              onClick={() => { setStatistic(option.key); setPage(1); }}>
+              {t[option.labelKey]}
+            </button>
+          ))}
+        </div>
+        <div className="ranking-filters">
+          <div className="ranking-club-filter">
+            <span id="ranking-club-label" className="ranking-filter-label">{t.rankingClubLabel}</span>
+            <details ref={clubFilterRef} className="ranking-club-details" onKeyDown={(event) => {
+              if (event.key === "Escape") { event.stopPropagation(); closeClubFilter(); }
+            }}>
+              <summary aria-labelledby="ranking-club-label ranking-club-selection">
+                <span id="ranking-club-selection">{selectedTeams.length === 0 ? t.compareAllTeams
+                  : selectedTeams.length === 1 ? selectedTeams[0]
+                  : t.selectedTeamsCount.replace("{count}", numberFormat.format(selectedTeams.length))}</span>
+                <span className="ranking-chevron" aria-hidden="true" />
+              </summary>
+              <div className="ranking-club-dropdown">
+                <input type="search" aria-label={t.searchTeam} placeholder={t.searchClubPlaceholder}
+                  value={teamSearch} onChange={(event) => setTeamSearch(event.target.value)} />
+                <button type="button" className="ranking-clear-teams" onClick={clearTeams}>{t.showAllTeams}</button>
+                <div className="ranking-club-options">
+                  {visibleTeams.length > 0 ? visibleTeams.map((team) => (
+                    <label key={team.id} className="ranking-club-option">
+                      <input type="checkbox" checked={selectedTeams.includes(team.name)} onChange={() => toggleTeam(team.name)} />
+                      {teamLogos[team.name] && <img src={teamLogos[team.name]} alt="" />}
+                      <span>{team.name}</span>
+                    </label>
+                  )) : <p className="ranking-no-clubs">{t.noTeamsFound}</p>}
+                </div>
+                <button type="button" className="ranking-close-clubs" onClick={closeClubFilter}>{t.close}</button>
+              </div>
+            </details>
+          </div>
+          {category !== "keepers" && (
+            <label className="ranking-field">
+              {t.positionLabel}
+              <select value={selectedPosition} onChange={(event) => {
+                setSelectedPosition(event.target.value as PositionFilter); setPage(1);
+              }}>
+                <option value="all">{t.allPositions}</option>
+                <option value="GK">{t.goalkeeperPosition}</option>
+                <option value="DEF">{t.defenderPosition}</option>
+                <option value="MID">{t.midfielderPosition}</option>
+                <option value="ATT">{t.forwardPosition}</option>
+              </select>
+            </label>
+          )}
+          <label className="ranking-field ranking-search">
+            {t.searchPlayerLabel} / {t.searchTeam}
+            <input type="search" value={search} placeholder={`${t.player} / ${t.rankingClubLabel}`} onChange={(event) => {
+              setSearch(event.target.value); setPage(1);
+            }} />
+          </label>
+          {selectedTeams.length > 0 && (
+            <div className="ranking-selected-teams">
+              {selectedTeams.map((team) => (
+                <button key={team} type="button" aria-label={`${t.deleteItem}: ${team}`} onClick={() => toggleTeam(team)}>
+                  {team}<span aria-hidden="true">×</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {leader && leader.value !== null && leader.value > 0 && !query && currentPage === 1 && (
+          <div className="ranking-leader">
+            {teamLogos[leader.player.team] && <img src={teamLogos[leader.player.team]} alt="" />}
+            <div className="ranking-leader-player">
+              <span className="ranking-leader-label">#1 · {t[activeOption.labelKey]}</span>
+              <strong>{leader.player.firstname} {leader.player.lastname}</strong>
+              <span>{leader.player.team}</span>
+            </div>
+            <strong className="ranking-leader-value">{formatValue(leader.value)}</strong>
+          </div>
+        )}
+
+        <section className="ranking-table-section" aria-labelledby="ranking-heading">
+          <div className="ranking-table-heading">
+            <h2 id="ranking-heading" ref={headingRef} tabIndex={-1}>{t[activeOption.labelKey]}</h2>
+            <span aria-live="polite">{t.resultsCount}: {numberFormat.format(filteredPlayers.length)}</span>
+          </div>
+          <div className="ranking-table-wrapper">
+            <table className="ranking-table" aria-labelledby="ranking-heading">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">{t.player}</th>
+                  <th scope="col">{t.positionLabel}</th>
+                  <th scope="col" aria-sort="descending">{t[activeOption.labelKey]}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visiblePlayers.length > 0 ? visiblePlayers.map(({ player, rank, value }) => (
+                  <tr key={player.id}>
+                    <td className="ranking-place">{rank}</td>
+                    <th scope="row">
+                      <div className="ranking-player">
+                        {teamLogos[player.team] && <img src={teamLogos[player.team]} alt="" loading="lazy" />}
+                        <div className="ranking-player-text">
+                          <span className="ranking-player-name">{player.firstname} {player.lastname}</span>
+                          <span className="ranking-player-team">{player.team}</span>
+                        </div>
+                      </div>
+                    </th>
+                    <td className="ranking-position">{player.position}</td>
+                    <td className={`ranking-stat-value${value === null ? " ranking-stat-unknown" : ""}`}>
+                      {formatValue(value)}
+                    </td>
+                  </tr>
+                )) : (
+                  <tr><td className="ranking-empty" colSpan={4}>{t.noPlayersFoundMessage}</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          {pageCount > 1 && (
+            <div className="ranking-pagination">
+              <span aria-live="polite">{numberFormat.format(start + 1)}–{numberFormat.format(start + visiblePlayers.length)} / {numberFormat.format(filteredPlayers.length)}</span>
+              <div className="ranking-pagination-controls">
+                <button type="button" disabled={currentPage === 1} onClick={() => goToPage(currentPage - 1)}>{t.previous}</button>
+                <span>{numberFormat.format(currentPage)} / {numberFormat.format(pageCount)}</span>
+                <button type="button" disabled={currentPage === pageCount} onClick={() => goToPage(currentPage + 1)}>{t.next}</button>
+              </div>
+            </div>
+          )}
+        </section>
       </section>
     </main>
   );
