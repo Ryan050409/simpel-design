@@ -184,6 +184,8 @@ export default function AdminPage({
   const [showTeamForm, setShowTeamForm] = useState(false);
   const [newTeamName, setNewTeamName] = useState("");
   const [teamError, setTeamError] = useState("");
+  const [isSavingTeam, setIsSavingTeam] = useState(false);
+  const [deletingTeamId, setDeletingTeamId] = useState<number | null>(null);
   const [auditRefreshKey, setAuditRefreshKey] = useState(0);
   const canManagePlayers = hasPermission(role, "players.manage");
   const canManageMatches = hasPermission(role, "matches.manage");
@@ -349,10 +351,12 @@ export default function AdminPage({
       alert("Wedstrijd verwijderen is mislukt. Probeer het opnieuw.");
     }
   }
-
   async function addTeam(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canManageTeams) return;
+
+    if (!canManageTeams || isSavingTeam) return;
+
+    setTeamError("");
 
     const name = newTeamName.trim();
 
@@ -361,10 +365,16 @@ export default function AdminPage({
       return;
     }
 
-    if (teams.some((item) => item.name.toLowerCase() === name.toLowerCase())) {
+    if (
+      teams.some(
+        (item) => item.name.trim().toLowerCase() === name.toLowerCase(),
+      )
+    ) {
       setTeamError(t.teamExists);
       return;
     }
+
+    setIsSavingTeam(true);
 
     try {
       const newTeam = await createTeamRequest(name);
@@ -372,17 +382,17 @@ export default function AdminPage({
       setTeams((current) => [...current, newTeam]);
       refreshAuditLogs();
       setNewTeamName("");
-      setTeamError("");
       setShowTeamForm(false);
       setTeamSearch("");
     } catch (error) {
       console.error("Fout bij toevoegen van team:", error);
-      setTeamError("Het team kon niet worden toegevoegd.");
+      setTeamError(locale.teamSaveError);
+    } finally {
+      setIsSavingTeam(false);
     }
   }
-
   async function deleteTeam(teamToDelete: Team) {
-    if (!canManageTeams) return;
+    if (!canManageTeams || deletingTeamId !== null) return;
 
     const playersInTeam = playerList.filter(
       (player) => player.team === teamToDelete.name,
@@ -407,6 +417,7 @@ export default function AdminPage({
       window.alert(
         `${teamToDelete.name}\n\n${reasons.join("\n")}\n\n${t.linkedDataWarning}`,
       );
+
       return;
     }
 
@@ -414,20 +425,25 @@ export default function AdminPage({
       return;
     }
 
+    setDeletingTeamId(teamToDelete.id);
+
     try {
       await deleteTeamRequest(teamToDelete.id);
-      refreshAuditLogs();
 
       setTeams((current) =>
         current.filter((item) => item.id !== teamToDelete.id),
       );
+
+      refreshAuditLogs();
 
       if (selectedTeam === teamToDelete.name) {
         returnToTeams();
       }
     } catch (error) {
       console.error("Fout bij verwijderen van team:", error);
-      window.alert("Het team kon niet uit de database worden verwijderd.");
+      window.alert(locale.teamDeleteError);
+    } finally {
+      setDeletingTeamId(null);
     }
   }
 
@@ -608,6 +624,7 @@ export default function AdminPage({
               <button
                 type="button"
                 className="admin-primary-button"
+                disabled={isSavingTeam}
                 onClick={() => {
                   setTeamError("");
                   setShowTeamForm((current) => !current);
@@ -633,11 +650,17 @@ export default function AdminPage({
                   }}
                   placeholder={t.teamPlaceholder}
                   maxLength={80}
+                  disabled={isSavingTeam}
                   required
                 />
 
-                <button type="submit" className="admin-primary-button">
-                  {t.saveTeam}
+                <button
+                  type="submit"
+                  className="admin-primary-button"
+                  disabled={isSavingTeam}
+                  aria-busy={isSavingTeam}
+                >
+                  {isSavingTeam ? locale.teamSaving : t.saveTeam}
                 </button>
               </div>
 
@@ -713,9 +736,13 @@ export default function AdminPage({
                         type="button"
                         className="admin-team-delete"
                         onClick={() => deleteTeam(item)}
+                        disabled={deletingTeamId !== null}
+                        aria-busy={deletingTeamId === item.id}
                         aria-label={`${t.delete} ${item.name}`}
                       >
-                        {t.delete}
+                        {deletingTeamId === item.id
+                          ? locale.teamDeleting
+                          : t.delete}
                       </button>
                     )}
                   </article>
@@ -975,7 +1002,10 @@ export default function AdminPage({
               {teamMatches.length > 0 ? (
                 <div className="admin-player-list">
                   {teamMatches.map((match) => (
-                    <article className="admin-player-row admin-match-row" key={match.id}>
+                    <article
+                      className="admin-player-row admin-match-row"
+                      key={match.id}
+                    >
                       <div className="admin-player-info">
                         <strong>
                           {match.home} {match.homeGoals} – {match.awayGoals}{" "}
