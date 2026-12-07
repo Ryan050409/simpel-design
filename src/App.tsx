@@ -28,18 +28,22 @@ import ClubDetailPage from "./ClubDetailPage";
 function AppContent() {
   const location = useLocation();
 
-  const isCompetitieActive = 
-  ["/wedstrijden", "/stand", "/competitie/clubs"].some ( 
-    (path) => 
-      location.pathname === path || 
-    location.pathname.startsWith(`${path}/`)
+  const isCompetitieActive = [
+    "/wedstrijden",
+    "/stand",
+    "/competitie/clubs",
+  ].some(
+    (path) =>
+      location.pathname === path || location.pathname.startsWith(`${path}/`),
   );
 
-  const isSpelersActive = 
-  ["/spelers", "/spelersranglijst", "spelers-vergelijken/"].some( 
-    (path) => 
-      location.pathname === path || 
-    location.pathname.startsWith (`${path}/`)
+  const isSpelersActive = [
+    "/spelers",
+    "/spelersranglijst",
+    "spelers-vergelijken/",
+  ].some(
+    (path) =>
+      location.pathname === path || location.pathname.startsWith(`${path}/`),
   );
 
   const [team, setTeam] = useState(() => {
@@ -62,9 +66,9 @@ function AppContent() {
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
     return localStorage.getItem("accessToken") !== null;
   });
-  const [currentUser, setCurrentUser] = useState < 
-  Awaited<ReturnType<typeof getCurrentUserRequest>> | null 
-  >(null);
+  const [currentUser, setCurrentUser] = useState<Awaited<
+    ReturnType<typeof getCurrentUserRequest>
+  > | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [loginEmail, setLoginEmail] = useState(" ");
@@ -141,29 +145,29 @@ function AppContent() {
     localStorage.setItem("language", language);
   }, [language]);
 
-useEffect(() => {
-  if (!isLoggedIn) {
-    setCurrentUser(null);
-    setIsAuthLoading(false);
-    return;
-  }
-
-  setIsAuthLoading(true);
-
-  getCurrentUserRequest()
-    .then((user) => {
-      setCurrentUser(user);
-    })
-    .catch((error) => {
-      console.error("Gebruiker ophalen mislukt:", error);
+  useEffect(() => {
+    if (!isLoggedIn) {
       setCurrentUser(null);
-      setIsLoggedIn(false);
-      localStorage.removeItem("accessToken");
-    })
-    .finally(() => {
       setIsAuthLoading(false);
-    });
-}, [isLoggedIn]);
+      return;
+    }
+
+    setIsAuthLoading(true);
+
+    getCurrentUserRequest()
+      .then((user) => {
+        setCurrentUser(user);
+      })
+      .catch((error) => {
+        console.error("Gebruiker ophalen mislukt:", error);
+        setCurrentUser(null);
+        setIsLoggedIn(false);
+        localStorage.removeItem("accessToken");
+      })
+      .finally(() => {
+        setIsAuthLoading(false);
+      });
+  }, [isLoggedIn]);
   const closeNavigationMenus = () => {
     setShowMobileMenu(false);
     setShowProfileMenu(false);
@@ -240,40 +244,39 @@ useEffect(() => {
   useEffect(() => {
     if (
       location.pathname === "/admin" &&
-      (!isLoggedIn || 
+      (!isLoggedIn ||
         (currentUser !== null && !currentUser.roles.includes("Admin")))
-      ){
+    ) {
       window.history.replaceState(null, "", "/");
       window.dispatchEvent(new PopStateEvent("popstate"));
     }
   }, [isLoggedIn, currentUser, location.pathname]);
 
-  const isAdmin = 
-  isLoggedIn && currentUser?.roles.includes("Admin") === true;
+  const isAdmin = isLoggedIn && currentUser?.roles.includes("Admin") === true;
   const t = translations[language];
-const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
-  event.preventDefault();
+  const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-  try {
-    setLoginError("");
+    try {
+      setLoginError("");
 
-    const result = await loginRequest(loginEmail, loginPassword);
+      const result = await loginRequest(loginEmail, loginPassword);
 
-    localStorage.setItem("accessToken", result.accessToken);
+      localStorage.setItem("accessToken", result.accessToken);
 
-    setIsLoggedIn(true);
-    setShowLoginForm(false);
-    setShowProfileMenu(false);
+      setIsLoggedIn(true);
+      setShowLoginForm(false);
+      setShowProfileMenu(false);
 
-    setLoginPassword("");
-  } catch (error) {
-    setLoginError(
-      error instanceof Error
-        ? error.message
-        : "Er is iets misgegaan tijdens het inloggen.",
-    );
-  }
-};
+      setLoginPassword("");
+    } catch (error) {
+      setLoginError(
+        error instanceof Error
+          ? error.message
+          : "Er is iets misgegaan tijdens het inloggen.",
+      );
+    }
+  };
 
   return (
     <div className={`app ${theme}`}>
@@ -673,8 +676,8 @@ const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
         <Route
           path="/admin"
           element={
-            isAuthLoading ? ( 
-            <div>Laden...</div>
+            isAuthLoading ? (
+              <div>Laden...</div>
             ) : isAdmin ? (
               <AdminPage
                 role={isAdmin ? "admin" : "player"}
@@ -716,6 +719,7 @@ const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
             <ClubDetailPage
               teams={teams}
               matches={matches}
+              playerList={playerList}
               favoriteTeam={team}
               onSetFavorite={setTeam}
               language={language}
@@ -728,7 +732,6 @@ const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
 }
 
 function App() {
-  
   return (
     <BrowserRouter>
       <AppContent />

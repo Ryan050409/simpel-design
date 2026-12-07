@@ -7161,20 +7161,23 @@ a:focus-visible {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  border: 1px solid var(--border-color, #dfe3eb);
-  border-radius: 50%;
-  background: var(--club-logo-bg, #f0f3f9);
-  color: var(--club-navy);
-  font-weight: 900;
-  letter-spacing: -0.04em;
   width: 104px;
   height: 104px;
   border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);
   color: #fff;
   font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
 }
 
+.club-detail-logo img {
+  display: block;
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
 .club-detail-back {
   display: inline-flex;
   align-items: center;
@@ -7281,7 +7284,8 @@ a:focus-visible {
   text-align: right;
 }
 
-.club-match-row time {
+.club-match-row time,
+.club-match-date {
   color: var(--text-secondary, #697386);
   font-size: 0.82rem;
   white-space: nowrap;
@@ -7295,6 +7299,358 @@ a:focus-visible {
   color: #d5e2ff;
 }
 
+/* Cluboverzicht */
+
+.club-overview {
+  --club-result-win: #166534;
+  --club-result-draw: #475569;
+  --club-result-loss: #b91c1c;
+}
+
+.club-overview-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.club-summary-card,
+.club-overview-card,
+.club-highlight-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-background);
+  color: var(--text-color);
+}
+
+.club-summary-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  border-top: 3px solid var(--club-accent);
+}
+
+.club-summary-card > span {
+  color: var(--text-secondary, #64748b);
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.club-summary-card > strong {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.club-summary-card small {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.club-summary-link {
+  text-decoration: none;
+}
+
+.club-summary-link:hover {
+  border-color: var(--club-accent);
+}
+
+.club-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.club-overview-card h2 {
+  margin: 0 0 20px;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.club-overview-card .club-detail-empty {
+  margin: 0;
+}
+
+/* Recente vorm */
+
+.club-form-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.club-form-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.club-form-result {
+  display: flex;
+  width: 100%;
+  min-height: 62px;
+  box-sizing: border-box;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  color: #fff;
+}
+
+.club-form-result > span {
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.club-form-result > strong {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.club-overview .is-win {
+  background: var(--club-result-win);
+}
+
+.club-overview .is-draw {
+  background: var(--club-result-draw);
+}
+
+.club-overview .is-loss {
+  background: var(--club-result-loss);
+}
+
+.club-form-item img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.club-form-opponent {
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Volgende wedstrijd */
+
+.club-next-match {
+  display: grid;
+  gap: 18px;
+  text-align: center;
+}
+
+.club-next-match-meta {
+  color: var(--text-secondary, #64748b);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.club-next-match-teams {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.club-next-match-team {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.club-next-match-team img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.club-next-match-versus {
+  color: var(--text-secondary, #64748b);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* Uitblinkers */
+
+.club-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.club-highlight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-left: 4px solid var(--accent);
+}
+
+.club-highlight-label {
+  color: var(--text-secondary, #64748b);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.club-highlight-value {
+  color: var(--accent);
+  font-size: 2.5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.club-highlight-unit {
+  color: var(--text-secondary, #64748b);
+  font-size: 0.85rem;
+}
+
+.club-highlight-players {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border-color);
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Seizoensprestaties */
+
+.club-performance-bar {
+  display: flex;
+  height: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.club-performance-bar > span {
+  flex-basis: 0;
+}
+
+.club-season-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Tabbladen */
+
+.club-detail-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-background);
+}
+
+.app .club-detail-page .club-detail-tab {
+  position: relative;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 0.9rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.app .club-detail-page .club-detail-tab:hover {
+  background: var(--accent-soft);
+}
+
+.app .club-detail-page .club-detail-tab.is-active {
+  background: var(--accent-soft);
+  color: var(--club-accent);
+}
+
+.club-detail-tab.is-active::after {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--club-accent);
+  content: "";
+}
+
+.club-detail-tab:focus-visible {
+  outline: 3px solid var(--club-accent);
+  outline-offset: 2px;
+}
+
+/* Spelersselectie */
+
+.club-squad-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.club-squad-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-background);
+}
+
+.club-squad-number {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.club-squad-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-color);
+  font-size: 0.95rem;
+}
+
+.club-squad-position {
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-color);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 @media (max-width: 900px) {
   .club-detail-header {
     flex-wrap: wrap;
@@ -7305,6 +7661,9 @@ a:focus-visible {
   .club-stats-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .club-overview-grid {
+  grid-template-columns: 1fr;
+}
 }
 @media (max-width: 600px) {
   .club-detail-header {
@@ -7347,9 +7706,22 @@ a:focus-visible {
   .club-match-teams {
     gap: 8px;
   }
-  .club-match-row time {
-    font-size: 0.78rem;
-  }
+  .club-match-row time,
+.club-match-date {
+  font-size: 0.78rem;
+}
+.club-detail-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.club-squad-row {
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.club-squad-name {
+  font-size: 0.85rem;
+}
 }
 @media (max-width: 320px) {
   .club-detail-header {
@@ -7364,6 +7736,45 @@ a:focus-visible {
   .club-detail-title {
     flex-basis: calc(100% - 68px);
   }
+
+.club-overview-summary {
+  gap: 8px;
+}
+
+.club-summary-card {
+  padding: 12px 8px;
+}
+
+.club-summary-card > span {
+  font-size: 0.75rem;
+}
+
+.club-summary-card > strong {
+  font-size: 1.5rem;
+}
+
+.club-overview-card,
+.club-highlight-card {
+  padding: 16px;
+}
+
+.club-form-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.club-highlights-grid {
+  gap: 10px;
+}
+
+.club-next-match-team img {
+  width: 44px;
+  height: 44px;
+}
+
+.club-season-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 }
 
 /* 13. Beheercentrum */
