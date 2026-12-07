@@ -16,7 +16,7 @@ function getPositionGroup(position: PlayerPosition) {
   }
 
   if (["CDM", "CM", "CAM", "LM", "RM"].includes(position)) {
-    return "Midfielder";
+    return "midfielder";
   }
   return "attacker";
 }
@@ -325,31 +325,48 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
 
                 <div className="players">
                   {teamPlayers.map((player) => (
-                    <div className="player-card player-card-v2" key={player.id}>
+                    <div
+                      className={`player-card player-card-v2 position-${getPositionGroup(player.position)}`}
+                      key={player.id}
+                    >
                       <div className="player-card-header">
-                        <div>
-                          <div className="player-fullname-row">
-                            <h2 className="player-name-v2">
-                              {player.firstname} {player.lastname}
-                            </h2>
+                        <div className="player-card-top">
+                          <span className="player-position">
+                            {player.position}
+                          </span>
 
-                            <span className="player-number player-number-v2">
-                              #{player.number}
-                            </span>
-                          </div>
+                          {teamLogos[player.team] && (
+                            <img
+                              className="player-card-logo"
+                              src={teamLogos[player.team]}
+                              alt={player.team}
+                              loading="lazy"
+                            />
+                          )}
+                        </div>
+
+                        <div className="player-shirt">
+                          <svg viewBox="0 0 64 66" aria-hidden="true">
+                            <path
+                              d="M22 8 L9 14 L2 31 L14 37 L18 29
+           L18 61 L46 61 L46 29 L50 37
+           L62 31 L55 14 L42 8 Q32 20 22 8Z"
+                              className="player-shirt-shape"
+                            />
+
+                            <text x="32" y="43" textAnchor="middle">
+                              {player.number}
+                            </text>
+                          </svg>
+                        </div>
+
+                        <div className="player-card-identity">
+                          <h2 className="player-name-v2">
+                            {player.firstname} {player.lastname}
+                          </h2>
 
                           <p className="player-team">{player.team}</p>
                         </div>
-
-                        <button
-                          type="button"
-                          className="player-info-button"
-                          aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
-                          title={t.playerDetails}
-                          onClick={() => setSelectedPlayer(player)}
-                        >
-                          i
-                        </button>
                       </div>
 
                       <div className="player-position">{player.position}</div>
@@ -423,16 +440,17 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                           <strong>{player.minutesPlayed ?? 0}</strong>
                           <span>{statLabels.minutes}</span>
                         </div>
-                        <button
-                          type="button"
-                          className="player-profile-link"
-                          onClick={() => setSelectedPlayer(player)}
-                          aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
-                        >
-                          {t.playerDetails}
-                          <span aria-hidden="true">→</span>
-                        </button>
                       </div>
+
+                      <button
+                        type="button"
+                        className="player-profile-link"
+                        onClick={() => setSelectedPlayer(player)}
+                        aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
+                      >
+                        {t.playerDetails}
+                        <span aria-hidden="true">→</span>
+                      </button>
                     </div>
                   ))}
                 </div>
