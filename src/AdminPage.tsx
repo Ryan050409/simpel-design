@@ -165,6 +165,7 @@ export default function AdminPage({
   const [showMatchForm, setShowMatchForm] = useState(false);
   const [editingMatch, setEditingMatch] = useState<Match | null>(null);
   const [matchSearch, setMatchSearch] = useState("");
+  const [matchdayFilter, setMatchdayFilter] = useState("");
 
   const [teamSearch, setTeamSearch] = useState("");
   const [showTeamForm, setShowTeamForm] = useState(false);
@@ -190,6 +191,7 @@ export default function AdminPage({
     setActiveTeamSection(null);
     setPlayerSearch("");
     setMatchSearch("");
+    setMatchdayFilter("");
     setTeamSearch("");
     setShowTeamForm(false);
     setTeamError("");
@@ -202,6 +204,7 @@ export default function AdminPage({
     setActiveTeamSection(null);
     setPlayerSearch("");
     setMatchSearch("");
+    setMatchdayFilter("");
     closePlayerForm();
     closeMatchForm();
   }
@@ -210,6 +213,7 @@ export default function AdminPage({
     setActiveTeamSection(section);
     setPlayerSearch("");
     setMatchSearch("");
+    setMatchdayFilter("");
     closePlayerForm();
     closeMatchForm();
   }
@@ -453,11 +457,24 @@ export default function AdminPage({
           ),
         )
     : [];
-
+  const availableMatchdays = [
+    ...new Set(
+      matches
+        .filter(
+          (match) => match.home === selectedTeam || match.away === selectedTeam,
+        )
+        .map((match) => match.matchday)
+        .filter((matchday) => matchday > 0),
+    ),
+  ].sort((a, b) => a - b);
   const teamMatches = selectedTeam
     ? matches
         .filter(
           (match) => match.home === selectedTeam || match.away === selectedTeam,
+        )
+        .filter(
+          (match) =>
+            matchdayFilter === "" || match.matchday === Number(matchdayFilter),
         )
         .filter((match) => {
           const search = matchSearch.trim().toLowerCase();
@@ -921,7 +938,22 @@ export default function AdminPage({
                     placeholder={t.searchMatchPlaceholder}
                   />
                 </label>
+                <label htmlFor="admin-matchday-filter">
+                  {locale.matchdayLabel}
 
+                  <select
+                    id="admin-matchdayFilter"
+                    value={matchdayFilter}
+                    onChange={(event) => setMatchdayFilter(event.target.value)}
+                  >
+                    <option value="">{locale.allMatchdays}</option>
+                    {availableMatchdays.map((matchday) => (
+                      <option key={matchday} value={matchday}>
+                        {locale.matchdayLabel} {matchday}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <span className="admin-player-count" aria-live="polite">
                   {teamMatches.length} {t.matchesDisplayed}
                 </span>
@@ -938,7 +970,7 @@ export default function AdminPage({
                         </strong>
 
                         <div className="admin-player-meta">
-                          <span>{match.date}</span>
+                          <span>{locale.matchdayLabel}{match.date}</span>
                           <span>
                             {match.home === selectedTeam
                               ? t.homeMatch
@@ -1019,9 +1051,7 @@ export default function AdminPage({
       )}
       {role === "admin" && (
         <div className="admin-panel">
-          <AuditLogPanel 
-          refreshKey={auditRefreshKey}
-          language={language} />
+          <AuditLogPanel refreshKey={auditRefreshKey} language={language} />
         </div>
       )}
       <section

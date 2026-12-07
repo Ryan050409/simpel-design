@@ -28,6 +28,20 @@ import ClubDetailPage from "./ClubDetailPage";
 function AppContent() {
   const location = useLocation();
 
+  const isCompetitieActive = 
+  ["/wedstrijden", "/stand", "/competitie/clubs"].some ( 
+    (path) => 
+      location.pathname === path || 
+    location.pathname.startsWith(`${path}/`)
+  );
+
+  const isSpelersActive = 
+  ["/spelers", "/spelersranglijst", "spelers-vergelijken/"].some( 
+    (path) => 
+      location.pathname === path || 
+    location.pathname.startsWith (`${path}/`)
+  );
+
   const [team, setTeam] = useState(() => {
     return localStorage.getItem("favoriteTeam") || "Feyenoord";
   });
@@ -348,7 +362,7 @@ const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
         <div className="nav-dropdown" ref={competitieMenuRef}>
           <button
             type="button"
-            className="nav-dropdown-trigger"
+            className={`nav-dropdown-trigger ${isCompetitieActive ? "active" : ""}`}
             aria-expanded={showCompetitieMenu}
             aria-haspopup="true"
             onClick={() => {
@@ -385,7 +399,7 @@ const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
         <div className="nav-dropdown" ref={spelersMenuRef}>
           <button
             type="button"
-            className="nav-dropdown-trigger"
+            className={`nav-dropdown-trigger ${isSpelersActive ? "active" : ""}`}
             aria-expanded={showSpelersMenu}
             aria-haspopup="true"
             onClick={() => {

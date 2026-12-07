@@ -1339,7 +1339,9 @@ a:focus-visible {
   transform: translateY(-2px);
 }
 
-.nav a.active {
+.nav a.active, 
+.nav .nav-dropdown-trigger.active, 
+.nav .nav-dropdown-content a.active {
   background: #2563eb;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
@@ -1894,7 +1896,8 @@ a:focus-visible {
     text-decoration: none;
     white-space: nowrap;
   }
-  .nav.mobile-menu-open > a.active {
+  .nav.mobile-menu-open > a.active, 
+  .nav-mobile-menu-open .nav-dropdown-trigger.active {
     background: rgb(255 255 255 / 10%);
     color: #fff;
     box-shadow: none;
@@ -3819,6 +3822,7 @@ a:focus-visible {
 
 .admin-team-toolbar input,
 .admin-player-toolbar input,
+.admin-player-toolbar select,
 .admin-team-form input {
   width: 100%;
   min-width: 0;
@@ -7606,6 +7610,7 @@ a:focus-visible {
 
 .app:not(.light) .admin-page .admin-team-toolbar input,
 .app:not(.light) .admin-page .admin-player-toolbar input,
+.app:not(.light) .admin-page .admin-player-toolbar select,
 .app:not(.light) .admin-page .admin-team-form input {
   background: #0f172a;
   color: #f8fafc;
