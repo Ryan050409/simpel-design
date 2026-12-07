@@ -4,7 +4,7 @@ import type { Match, Player, Team } from "./types";
 import { translations, type Language } from "./translations";
 import teamLogos from "./teamLogos";
 import { MatchCenter } from "./MatchesPage";
-import { PlayerDetails} from "./PlayersPage";
+import { PlayerDetails } from "./PlayersPage";
 
 type ClubTab = "overview" | "matches" | "squad" | "statistics";
 type ClubDetailPageProps = {
@@ -63,6 +63,8 @@ function calculateClubStats(matches: Match[], clubName: string) {
   let goalsFor = 0;
   let goalsAgainst = 0;
   let played = 0;
+  let cleanSheets = 0;
+  let failedToScore = 0;
 
   for (const match of matches) {
     const isHome = match.home === clubName;
@@ -73,12 +75,19 @@ function calculateClubStats(matches: Match[], clubName: string) {
     }
 
     const scored = isHome ? match.homeGoals : match.awayGoals;
-
     const conceded = isHome ? match.awayGoals : match.homeGoals;
 
     played++;
     goalsFor += scored;
     goalsAgainst += conceded;
+
+    if (conceded === 0) {
+      cleanSheets++;
+    }
+
+    if (scored === 0) {
+      failedToScore++;
+    }
 
     if (scored > conceded) {
       wins++;
@@ -89,6 +98,8 @@ function calculateClubStats(matches: Match[], clubName: string) {
     }
   }
 
+  const points = wins * 3 + draws;
+
   return {
     played,
     wins,
@@ -97,8 +108,72 @@ function calculateClubStats(matches: Match[], clubName: string) {
     goalsFor,
     goalsAgainst,
     goalDifference: goalsFor - goalsAgainst,
-    points: wins * 3 + draws,
+    points,
+    cleanSheets,
+    failedToScore,
+    winRate: played > 0 ? wins / played : null,
+    pointsPerMatch: played > 0 ? points / played : null,
+    goalsForPerMatch: played > 0 ? goalsFor / played : null,
+    goalsAgainstPerMatch: played > 0 ? goalsAgainst / played : null,
   };
+}
+function ClubResultChart({ 
+  stats, 
+  language,
+}: { 
+  stats : ReturnType<typeof calculateClubStats>; 
+  language: Language;
+}) { 
+  const t = translations[language];
+
+  if ( stats.played === 0) { 
+    return null;
+  }
+
+  const results = [ 
+    { 
+      id: "win", 
+      label: t.wins, 
+      value: stats.wins,
+    },
+    { 
+      id: "loss", 
+      label: t.losses,
+      value: stats.losses
+    },
+  ];
+
+  return ( 
+    <div className="club-result-chart"> 
+    <div className="club-performance-bar" aria-hidden="true">
+      {results.map((result) => ( 
+        <span 
+        key={result.id}
+        className={`is-${result.id}`}
+        style={{ flexGrow: result.value}} 
+        />
+      ))}      
+    </div>
+      <ul className="club-result-legend"> 
+        {results.map((result) => ( 
+          <li key={result.id}> 
+          <span 
+          className={`club-result-dot is-${result.id}`} 
+          aria-hidden="true"
+          />
+
+          <span>{result.label}</span>
+
+          <strong> 
+            {new Intl.NumberFormat( 
+              localeByLanguage[language],
+            ).format(result.value)}
+          </strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 function getLeaguePosition(
   teams: Team[],
@@ -255,7 +330,15 @@ function ClubDetailPage({
   );
 
   const stats = calculateClubStats(competitionMatches, club.name);
+  const homeStats = calculateClubStats(
+    competitionMatches.filter((match) => match.home === club.name),
+    club.name,
+  );
 
+  const awayStats = calculateClubStats(
+    competitionMatches.filter((match) => match.away === club.name),
+    club.name,
+  );
   const leaguePosition = getLeaguePosition(teams, matches, club.name);
 
   const recentForm = competitionMatches
@@ -406,10 +489,87 @@ function ClubDetailPage({
     { label: t.losses, value: stats.losses },
   ];
 
-  const goalStatistics = [
-    { label: t.goalsFor, value: stats.goalsFor },
-    { label: t.goalsAgainst, value: stats.goalsAgainst },
-  ];
+  
+const numberFormatter = new Intl.NumberFormat(
+  localeByLanguage[language],
+  { maximumFractionDigits: 2 },
+);
+
+const percentageFormatter = new Intl.NumberFormat(
+  localeByLanguage[language],
+  {
+    style: "percent",
+    maximumFractionDigits: 1,
+  },
+);
+
+const formatStat = (value: number | null, percentage = false) => {
+  if (value === null) {
+    return "—";
+  }
+
+  return (percentage ? percentageFormatter : numberFormatter).format(value);
+};
+
+const performanceStatistics = [
+  {
+    label: t.played,
+    value: formatStat(stats.played),
+  },
+  {
+    label: t.points,
+    value: formatStat(stats.points),
+  },
+  {
+    label: t.winPercentage,
+    value: formatStat(stats.winRate, true),
+  },
+  {
+    label: t.clubPointsPerMatch,
+    value: formatStat(stats.pointsPerMatch),
+  },
+];
+
+const goalStatistics = [
+  {
+    label: t.goalsFor,
+    value: formatStat(stats.goalsFor),
+  },
+  {
+    label: t.goalsAgainst,
+    value: formatStat(stats.goalsAgainst),
+  },
+  {
+    label: t.clubGoalsForPerMatch,
+    value: formatStat(stats.goalsForPerMatch),
+  },
+  {
+    label: t.clubGoalsAgainstPerMatch,
+    value: formatStat(stats.goalsAgainstPerMatch),
+  },
+  {
+    label: t.cleanSheets,
+    value: formatStat(stats.cleanSheets),
+  },
+  {
+    label: t.clubFailedToScore,
+    value: formatStat(stats.failedToScore),
+  },
+];
+
+const venueStatistics = [
+  {
+    id: "home",
+    label: t.homeLabel,
+    stats: homeStats,
+  },
+  {
+    id: "away",
+    label: t.awayLabel,
+    stats: awayStats,
+  },
+];
+
 
   return (
     <main className="club-detail-page">
@@ -887,9 +1047,39 @@ function ClubDetailPage({
           )}
         </section>
       )}
-      {activeTab === "statistics" && (
+      
+{activeTab === "statistics" && (
+  <div className="club-statistics">
+    <section className="club-detail-section">
+      <h2>{t.clubMatchStatistics}</h2>
+
+      {stats.played === 0 ? (
+        <p className="club-detail-empty">
+          {t.clubNoValidResults}
+        </p>
+      ) : (
+        <>
+          <div className="club-stats-grid club-statistics-summary">
+            {performanceStatistics.map((stat) => (
+              <article className="club-stat-card" key={stat.label}>
+                <span>{stat.label}</span>
+                <strong>{stat.value}</strong>
+              </article>
+            ))}
+          </div>
+
+          <ClubResultChart
+            stats={stats}
+            language={language}
+          />
+        </>
+      )}
+    </section>
+
+    {stats.played > 0 && (
+      <>
         <section className="club-detail-section">
-          <h2>{t.goals}</h2>
+          <h2>{t.clubGoalStatistics}</h2>
 
           <div className="club-stats-grid">
             {goalStatistics.map((stat) => (
@@ -900,16 +1090,82 @@ function ClubDetailPage({
             ))}
           </div>
         </section>
-      )}{" "}
-      {selectedMatch && (
-        <MatchCenter
-          key={selectedMatch.id}
-          selectedMatch={selectedMatch}
-          matches={matches}
-          language={language}
-          onClose={() => setSelectedMatch(null)}
-        />
-      )}
+
+        <section className="club-detail-section">
+          <h2>{t.clubHomeAwayPerformance}</h2>
+
+          <div className="club-statistics-venue-grid">
+            {venueStatistics.map((venue) => {
+              const statistics = venue.stats;
+
+              const rows = [
+                {
+                  label: t.played,
+                  value: formatStat(statistics.played),
+                },
+                {
+                  label: t.points,
+                  value: formatStat(statistics.points),
+                },
+                {
+                  label: t.winPercentage,
+                  value: formatStat(statistics.winRate, true),
+                },
+                {
+                  label: t.clubPointsPerMatch,
+                  value: formatStat(statistics.pointsPerMatch),
+                },
+                {
+                  label: t.goalsFor,
+                  value: formatStat(statistics.goalsFor),
+                },
+                {
+                  label: t.goalsAgainst,
+                  value: formatStat(statistics.goalsAgainst),
+                },
+                {
+                  label: t.cleanSheets,
+                  value: formatStat(statistics.cleanSheets),
+                },
+              ];
+
+              return (
+                <article
+                  className="club-statistics-venue-card"
+                  key={venue.id}
+                >
+                  <h3>{venue.label}</h3>
+
+                  {statistics.played === 0 ? (
+                    <p className="club-detail-empty">
+                      {t.clubNoValidResults}
+                    </p>
+                  ) : (
+                    <>
+                      <ClubResultChart
+                        stats={statistics}
+                        language={language}
+                      />
+
+                      <dl className="club-statistics-breakdown">
+                        {rows.map((row) => (
+                          <div key={row.label}>
+                            <dt>{row.label}</dt>
+                            <dd>{row.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </>
+    )}
+  </div>
+)}
 
       {selectedPlayer && (
         <PlayerDetails
