@@ -5839,31 +5839,6 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.player-shirt {
-  flex-shrink: 0;
-  width: 52px;
-  height: 56px;
-}
-
-.player-shirt svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.player-shirt-shape {
-  fill: var(--secondary-background);
-  stroke: var(--position-color, var(--accent));
-  stroke-width: 1.5px;
-  stroke-linejoin: round;
-}
-
-.player-shirt text {
-  fill: var(--text-color);
-  font-size: 20px;
-  font-weight: 800;
-}
-
 .player-card-club {
   display: flex;
   align-items: center;
@@ -5952,11 +5927,6 @@ a:focus-visible {
   padding: 14px 18px;
   border-top: 1px solid var(--border-color);
   border-left: 3px solid var(--position-color, var(--accent));
-}
-
-.players-list .player-shirt {
-  width: 40px;
-  height: 44px;
 }
 
 .players-list .player-stats {
@@ -6452,11 +6422,6 @@ a:focus-visible {
 
   .players-page .player-card-header {
     gap: 8px;
-  }
-
-  .player-shirt {
-    width: 44px;
-    height: 48px;
   }
 
   .player-stats {

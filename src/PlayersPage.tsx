@@ -136,7 +136,25 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           </strong>
         </div>
       </div>
+      <div className="players-view-switch">
+        <button
+          type="button"
+          className={viewMode === "cards" ? "active" : ""}
+          aria-pressed={viewMode === "cards"}
+          onClick={() => setViewMode("cards")}
+        >
+          ▦ {t.playersCardsView}
+        </button>
 
+        <button
+          type="button"
+          className={viewMode === "list" ? "active" : ""}
+          aria-pressed={viewMode === "list"}
+          onClick={() => setViewMode("list")}
+        >
+          ☰ {t.playersListView}
+        </button>
+      </div>
       <div className="player-search">
         <label htmlFor="player-search-input">{t.searchPlayerLabel}</label>
         <input
@@ -323,7 +341,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                   </span>
                 </div>
 
-                <div className="players">
+                <div className={`players players-${viewMode}`}>
                   {teamPlayers.map((player) => (
                     <div
                       className={`player-card player-card-v2 position-${getPositionGroup(player.position)}`}
@@ -334,42 +352,33 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                           <span className="player-position">
                             {player.position}
                           </span>
-
-                          {teamLogos[player.team] && (
-                            <img
-                              className="player-card-logo"
-                              src={teamLogos[player.team]}
-                              alt={player.team}
-                              loading="lazy"
-                            />
-                          )}
-                        </div>
-
-                        <div className="player-shirt">
-                          <svg viewBox="0 0 64 66" aria-hidden="true">
-                            <path
-                              d="M22 8 L9 14 L2 31 L14 37 L18 29
-           L18 61 L46 61 L46 29 L50 37
-           L62 31 L55 14 L42 8 Q32 20 22 8Z"
-                              className="player-shirt-shape"
-                            />
-
-                            <text x="32" y="43" textAnchor="middle">
-                              {player.number}
-                            </text>
-                          </svg>
                         </div>
 
                         <div className="player-card-identity">
-                          <h2 className="player-name-v2">
-                            {player.firstname} {player.lastname}
-                          </h2>
+                          <div className="player-fullname-row">
+                            <h2 className="player-name-v2">
+                              {player.firstname} {player.lastname}
+                            </h2>
 
-                          <p className="player-team">{player.team}</p>
+                            <span className="player-number player-number-v2">
+                              #{player.number}
+                            </span>
+                          </div>
+
+                          <div className="player-card-club">
+                            {teamLogos[player.team] && (
+                              <img
+                                className="player-card-logo-inline"
+                                src={teamLogos[player.team]}
+                                alt=""
+                                loading="lazy"
+                              />
+                            )}
+
+                            <span>{player.team}</span>
+                          </div>
                         </div>
                       </div>
-
-                      <div className="player-position">{player.position}</div>
 
                       <div className="player-stats">
                         {/* Aanvallers en middenvelders */}
