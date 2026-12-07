@@ -42,66 +42,68 @@ function PlayerForm({
   );
 
   const [newPlayerGoals, setNewPlayerGoals] = useState(
-    editingPlayer ? String(editingPlayer.goals) : "",
+    editingPlayer?.goals?.toString() ?? "",
   );
 
   const [newPlayerAssists, setNewPlayerAssists] = useState(
-    editingPlayer ? String(editingPlayer.assists) : "",
+    editingPlayer?.assists?.toString() ?? "",
   );
 
   const [newPlayerMatches, setNewPlayerMatches] = useState(
-    editingPlayer ? String(editingPlayer.matches) : "",
+    editingPlayer?.matches?.toString() ?? "",
   );
 
   const [newPlayerMinutesPlayed, setNewPlayerMinutesPlayed] = useState(
-    editingPlayer ? String(editingPlayer.minutesPlayed) : "",
+    editingPlayer?.minutesPlayed?.toString() ?? "",
   );
 
   const [newPlayerTackle, setNewPlayerTackle] = useState(
-    editingPlayer ? String(editingPlayer.tackles ?? "") : "",
+    editingPlayer?.tackles?.toString() ?? "",
   );
 
   const [newPlayerInterceptions, setNewPlayerInterceptions] = useState(
-    editingPlayer ? String(editingPlayer.interceptions ?? "") : "",
+    editingPlayer?.interceptions?.toString() ?? "",
   );
 
   const [newPlayerBlocks, setNewPlayerBlocks] = useState(
-    editingPlayer ? String(editingPlayer.blocks ?? "") : "",
+    editingPlayer?.blocks?.toString() ?? "",
   );
 
   const [newPlayerClearances, setNewPlayerClearances] = useState(
-    editingPlayer ? String(editingPlayer.clearances ?? "") : "",
+    editingPlayer?.clearances?.toString() ?? "",
   );
 
   const [newPlayerDuelsWon, setNewPlayerDuelsWon] = useState(
-    editingPlayer ? String(editingPlayer.duelsWon ?? "") : "",
+    editingPlayer?.duelsWon?.toString() ?? "",
   );
 
   const [newPlayerFouls, setNewPlayerFouls] = useState(
-    editingPlayer ? String(editingPlayer.fouls ?? "") : "",
+    editingPlayer?.fouls?.toString() ?? "",
   );
 
   const [newPlayerCleanSheets, setNewPlayerCleanSheets] = useState(
-    editingPlayer ? String(editingPlayer.cleanSheets ?? "") : "",
+    editingPlayer?.cleanSheets?.toString() ?? "",
   );
 
   const [newPlayerSaves, setNewPlayerSaves] = useState(
-    editingPlayer ? String(editingPlayer.saves ?? "") : "",
+    editingPlayer?.saves?.toString() ?? "",
   );
 
   const [newPlayerOneVsOneSaves, setNewPlayerOneVsOneSaves] = useState(
-    editingPlayer ? String(editingPlayer.oneVSOneSaves ?? "") : "",
+    editingPlayer?.oneVSOneSaves?.toString() ?? "",
   );
 
   const [newPlayerPenaltySaves, setNewPlayerPenaltySaves] = useState(
-    editingPlayer ? String(editingPlayer.penaltySaves ?? "") : "",
+    editingPlayer?.penaltySaves?.toString() ?? "",
   );
 
   const [newPlayerGoalsConceded, setNewPlayerGoalsConceded] = useState(
-    editingPlayer ? String(editingPlayer.goalsConceded ?? "") : "",
+    editingPlayer?.goalsConceded?.toString() ?? "",
   );
 
   const [warning, setWarning] = useState("");
+
+  const [isSaving, setIsSaving] = useState(false);
 
   function goToNextStep() {
     if (
@@ -119,14 +121,18 @@ function PlayerForm({
   }
 
   async function savePlayer() {
+    if (isSaving) return;
+
+    setWarning("");
+
     if (
-      newPlayerFirstName.trim() === "" ||
-      newPlayerLastName.trim() === "" ||
-      newPlayerTeam.trim() === "" ||
-      newPlayerPosition.trim() === "" ||
-      newPlayerNumber.trim() === "" ||
-      newPlayerMatches.trim() === "" ||
-      newPlayerMinutesPlayed.trim() === "" 
+      !newPlayerFirstName.trim() ||
+      !newPlayerLastName.trim() ||
+      !newPlayerTeam.trim() ||
+      !newPlayerPosition.trim() ||
+      !newPlayerNumber.trim() ||
+      !newPlayerMatches.trim() ||
+      !newPlayerMinutesPlayed.trim()
     ) {
       setWarning(t.playerRequiredFields);
       return;
@@ -151,10 +157,21 @@ function PlayerForm({
       newPlayerGoalsConceded,
     ];
 
-    if (numericValues.some((value) => Number(value) < 0)) {
-      setWarning(t.playerNegativeNumbers);
+    const hasInvalidNumbers = numericValues.some((value) => {
+      if (value.trim() === "") return false;
+
+      const number = Number(value);
+
+      return !Number.isInteger(number) || number < 0 || number > 2147483647;
+    });
+
+    if (hasInvalidNumbers) {
+      setWarning(t.playerInvalidNumbers);
       return;
     }
+
+    const parseOptionalNumber = (value: string): number | null =>
+      value.trim() === "" ? null : Number(value);
 
     const newPlayer: Omit<Player, "id"> = {
       firstname: newPlayerFirstName.trim(),
@@ -163,24 +180,26 @@ function PlayerForm({
       position: newPlayerPosition.trim() as PlayerPosition,
       number: Number(newPlayerNumber),
 
-      goals: Number(newPlayerGoals),
-      assists: Number(newPlayerAssists),
+      goals: parseOptionalNumber(newPlayerGoals),
+      assists: parseOptionalNumber(newPlayerAssists),
       matches: Number(newPlayerMatches),
       minutesPlayed: Number(newPlayerMinutesPlayed),
 
-      tackles: Number(newPlayerTackle),
-      interceptions: Number(newPlayerInterceptions),
-      blocks: Number(newPlayerBlocks),
-      clearances: Number(newPlayerClearances),
-      duelsWon: Number(newPlayerDuelsWon),
-      fouls: Number(newPlayerFouls),
+      tackles: parseOptionalNumber(newPlayerTackle),
+      interceptions: parseOptionalNumber(newPlayerInterceptions),
+      blocks: parseOptionalNumber(newPlayerBlocks),
+      clearances: parseOptionalNumber(newPlayerClearances),
+      duelsWon: parseOptionalNumber(newPlayerDuelsWon),
+      fouls: parseOptionalNumber(newPlayerFouls),
 
-      cleanSheets: Number(newPlayerCleanSheets),
-      saves: Number(newPlayerSaves),
-      oneVSOneSaves: Number(newPlayerOneVsOneSaves),
-      penaltySaves: Number(newPlayerPenaltySaves),
-      goalsConceded: Number(newPlayerGoalsConceded),
+      cleanSheets: parseOptionalNumber(newPlayerCleanSheets),
+      saves: parseOptionalNumber(newPlayerSaves),
+      oneVSOneSaves: parseOptionalNumber(newPlayerOneVsOneSaves),
+      penaltySaves: parseOptionalNumber(newPlayerPenaltySaves),
+      goalsConceded: parseOptionalNumber(newPlayerGoalsConceded),
     };
+
+    setIsSaving(true);
 
     try {
       await onSave(newPlayer);
@@ -188,7 +207,9 @@ function PlayerForm({
       closeModal();
     } catch (error) {
       console.error("Fout bij opslaan van speler:", error);
-      setWarning("De speler kon niet worden opgeslagen.");
+      setWarning(t.playerSaveError);
+    } finally {
+      setIsSaving(false);
     }
   }
   function goBack() {
@@ -212,7 +233,11 @@ function PlayerForm({
           {editingPlayer ? t.playerFormEditTitle : t.playerFormAddTitle}
         </h2>
 
-        {warning && <p className="warning">{warning}</p>}
+        {warning && (
+          <p className="warning" role="alert">
+            {warning}
+          </p>
+        )}
 
         {formStep === 1 && (
           <>
@@ -524,8 +549,14 @@ function PlayerForm({
                 type="button"
                 className="save-player-button"
                 onClick={savePlayer}
+                disabled={isSaving}
+                aria-busy={isSaving}
               >
-                {editingPlayer ? t.save : t.playerSave}
+                {isSaving
+                  ? t.playerSaving
+                  : editingPlayer
+                    ? t.save
+                    : t.playerSave}
               </button>
             </div>
           </>

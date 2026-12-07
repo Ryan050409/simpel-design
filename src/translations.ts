@@ -514,6 +514,10 @@ const translationCatalog = {
     playerRequiredFields: "Vul alle verplichte velden in!",
     playerNegativeNumbers: "Getallen kunnen niet negatief zijn!",
     playerSave: "Speler opslaan",
+    playerInvalidNumbers:
+      "Gebruik alleen geldige, niet-negatieve gehele getallen.",
+    playerSaveError: "De speler kon niet worden opgeslagen.",
+    playerSaving: "Opslaan...",
     playerNext: "Volgende",
     playerPrevious: "Vorige",
     playersCompareTitle: "Spelers vergelijken",
@@ -540,6 +544,14 @@ const translationCatalog = {
     matchSameTeamError: "Een team kan niet tegen zichzelf spelen!",
     matchNegativeGoalsError: "Het aantal doelpunten kan niet negatief zijn!",
     matchSave: "Wedstrijd opslaan",
+    matchIncompleteScoreError:
+      "Vul beide doelpuntenvelden in of laat ze allebei leeg.",
+    matchInvalidGoalsError:
+      "Doelpunten moeten niet-negatieve gehele getallen zijn.",
+    matchInvalidMatchdayError:
+      "De speelronde moet een geheel getal tussen 1 en 34 zijn.",
+    matchSaveError: "Wedstrijd opslaan is mislukt. Probeer het opnieuw.",
+    matchSaving: "Opslaan...",
 
     // ==================== ALGEMENE FORMULIERACTIES ====================
     save: "Opslaan",
@@ -1260,6 +1272,9 @@ const translationCatalog = {
     playerRequiredFields: "Please fill in all required fields!",
     playerNegativeNumbers: "Numbers cannot be negative!",
     playerSave: "Save player",
+    playerInvalidNumbers: "Use only valid, non-negative integers.",
+    playerSaveError: "The player could not be saved.",
+    playerSaving: "Saving...",
     playerNext: "Next",
     playerPrevious: "Previous",
     playersCompareTitle: "Compare players",
@@ -1286,6 +1301,12 @@ const translationCatalog = {
     matchSameTeamError: "A team cannot play against itself!",
     matchNegativeGoalsError: "The number of goals cannot be negative!",
     matchSave: "Save match",
+    matchIncompleteScoreError: "Enter both scores or leave both fields empty.",
+    matchInvalidGoalsError: "Goals must be non-negative whole numbers.",
+    matchInvalidMatchdayError:
+      "The matchday must be a whole number between 1 and 34.",
+    matchSaveError: "Failed to save the match. Please try again.",
+    matchSaving: "Saving...",
 
     // ==================== GENERAL FORM ACTIONS ====================
     save: "Save",
@@ -2055,6 +2076,9 @@ const translationCatalog = {
     playerRequiredFields: "Bitte fülle alle Pflichtfelder aus!",
     playerNegativeNumbers: "Negative Zahlen sind nicht erlaubt!",
     playerSave: "Spieler speichern",
+    playerInvalidNumbers: "Verwende nur gültige, nichtnegative ganze Zahlen.",
+    playerSaveError: "Der Spieler konnte nicht gespeichert werden.",
+    playerSaving: "Wird gespeichert...",
     playerNext: "Weiter",
     playerPrevious: "Zurück",
     playersCompareTitle: "Spieler vergleichen",
@@ -2082,6 +2106,14 @@ const translationCatalog = {
     matchSameTeamError: "Ein Team kann nicht gegen sich selbst spielen!",
     matchNegativeGoalsError: "Die Anzahl der Tore darf nicht negativ sein!",
     matchSave: "Spiel speichern",
+    matchIncompleteScoreError:
+      "Gib beide Torzahlen ein oder lasse beide Felder leer.",
+    matchInvalidGoalsError: "Tore müssen nichtnegative ganze Zahlen sein.",
+    matchInvalidMatchdayError:
+      "Der Spieltag muss eine ganze Zahl zwischen 1 und 34 sein.",
+    matchSaveError:
+      "Das Spiel konnte nicht gespeichert werden. Versuche es erneut.",
+    matchSaving: "Wird gespeichert...",
 
     // ==================== FORMULARE: ALLGEMEINE AKTIONEN ====================
     requiredField: "Pflichtfeld",
@@ -2805,6 +2837,10 @@ const translationCatalog = {
     playerRequiredFields: "Veuillez remplir tous les champs obligatoires !",
     playerNegativeNumbers: "Les nombres ne peuvent pas être négatifs !",
     playerSave: "Enregistrer le joueur",
+    playerInvalidNumbers:
+      "Utilisez uniquement des nombres entiers positifs ou nuls.",
+    playerSaveError: "Le joueur n'a pas pu être enregistré.",
+    playerSaving: "Enregistrement...",
     playerNext: "Suivant",
     playerPrevious: "Précédent",
     playersCompareTitle: "Comparer les joueurs",
@@ -2831,6 +2867,14 @@ const translationCatalog = {
     matchSameTeamError: "Une équipe ne peut pas jouer contre elle-même !",
     matchNegativeGoalsError: "Le nombre de buts ne peut pas être négatif !",
     matchSave: "Enregistrer le match",
+    matchIncompleteScoreError:
+      "Saisissez les deux scores ou laissez les deux champs vides.",
+    matchInvalidGoalsError:
+      "Les buts doivent être des nombres entiers positifs ou nuls.",
+    matchInvalidMatchdayError:
+      "La journée doit être un nombre entier compris entre 1 et 34.",
+    matchSaveError: "Impossible d’enregistrer le match. Veuillez réessayer.",
+    matchSaving: "Enregistrement...",
 
     // ==================== GENERAL FORM ACTIONS ====================
     save: "Enregistrer",
@@ -3557,6 +3601,9 @@ const translationCatalog = {
     playerRequiredFields: "¡Completa todos los campos obligatorios!",
     playerNegativeNumbers: "¡Los números no pueden ser negativos!",
     playerSave: "Guardar jugador",
+    playerInvalidNumbers: "Utiliza únicamente números enteros no negativos.",
+    playerSaveError: "No se pudo guardar el jugador.",
+    playerSaving: "Guardando...",
     playerNext: "Siguiente",
     playerPrevious: "Anterior",
     playersCompareTitle: "Comparar jugadores",
@@ -3583,6 +3630,13 @@ const translationCatalog = {
     matchSameTeamError: "¡Un equipo no puede jugar contra sí mismo!",
     matchNegativeGoalsError: "¡El número de goles no puede ser negativo!",
     matchSave: "Guardar partido",
+    matchIncompleteScoreError:
+      "Introduce ambos marcadores o deja ambos campos vacíos.",
+    matchInvalidGoalsError: "Los goles deben ser números enteros no negativos.",
+    matchInvalidMatchdayError:
+      "La jornada debe ser un número entero entre 1 y 34.",
+    matchSaveError: "No se pudo guardar el partido. Inténtalo de nuevo.",
+    matchSaving: "Guardando...",
 
     // ==================== GENERAL FORM ACTIONS ====================
     save: "Guardar",
@@ -4316,6 +4370,9 @@ const translationCatalog = {
     playerRequiredFields: "Preencha todos os campos obrigatórios!",
     playerNegativeNumbers: "Os números não podem ser negativos!",
     playerSave: "Guardar jogador",
+    playerInvalidNumbers: "Utilize apenas números inteiros não negativos.",
+    playerSaveError: "Não foi possível guardar o jogador.",
+    playerSaving: "A guardar...",
     playerNext: "Seguinte",
     playerPrevious: "Anterior",
     playersCompareTitle: "Comparar jogadores",
@@ -4342,6 +4399,14 @@ const translationCatalog = {
     matchSameTeamError: "Uma equipa não pode jogar contra si própria!",
     matchNegativeGoalsError: "O número de golos não pode ser negativo!",
     matchSave: "Guardar jogo",
+    matchIncompleteScoreError:
+      "Introduza ambos os resultados ou deixe ambos os campos vazios.",
+    matchInvalidGoalsError:
+      "Os golos devem ser números inteiros não negativos.",
+    matchInvalidMatchdayError:
+      "A jornada deve ser um número inteiro entre 1 e 34.",
+    matchSaveError: "Não foi possível guardar o jogo. Tente novamente.",
+    matchSaving: "A guardar...",
 
     // ==================== GENERAL FORM ACTIONS ====================
     save: "Guardar",

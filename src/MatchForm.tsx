@@ -26,57 +26,94 @@ function MatchForm({
   const [away, setAway] = useState(editingMatch?.away ?? "");
 
   const [homeGoals, setHomeGoals] = useState(
-    editingMatch ? String(editingMatch.homeGoals) : "",
+    editingMatch?.homeGoals?.toString() ?? "",
   );
 
   const [awayGoals, setAwayGoals] = useState(
-    editingMatch ? String(editingMatch.awayGoals) : "",
+    editingMatch?.awayGoals?.toString() ?? "",
   );
+
   const [matchday, setMatchday] = useState(
-    editingMatch ? String(editingMatch.matchday) : "",
+    editingMatch?.matchday?.toString() ?? "",
   );
+
   const [date, setDate] = useState(
-    editingMatch?.date ?? new Date().toISOString().split("T")[0],
+    editingMatch?.date.slice(0, 10) ?? new Date().toLocaleDateString("sv-SE"),
   );
 
   const [warning, setWarning] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   async function saveMatch() {
-    if (
-      home.trim() === "" ||
-      away.trim() === "" ||
-      matchday.trim() === "" ||
-      date === ""
-    ) {
+    if (isSaving) return;
+
+    setWarning("");
+
+    const homeTeam = home.trim();
+    const awayTeam = away.trim();
+
+    const parsedHomeGoals = homeGoals.trim() === "" ? null : Number(homeGoals);
+
+    const parsedAwayGoals = awayGoals.trim() === "" ? null : Number(awayGoals);
+
+    const parsedMatchday = Number(matchday);
+
+    if (!homeTeam || !awayTeam || !matchday.trim() || !date) {
       setWarning(t.matchRequiredFields);
       return;
     }
-    if (
-      (homeGoals.trim() === "" && awayGoals.trim() !== "") ||
-      (homeGoals.trim() !== "" && awayGoals.trim() === "")
-    ) {
-      setWarning("Vul beide doelpuntenvelden in of laat ze allebei leeg.");
-      return;
-    }
-    if (home.trim().toLowerCase() === away.trim().toLowerCase()) {
+
+    if (homeTeam.toLowerCase() === awayTeam.toLowerCase()) {
       setWarning(t.matchSameTeamError);
       return;
     }
 
-    if (Number(homeGoals) < 0 || Number(awayGoals) < 0) {
-      setWarning(t.matchNegativeGoalsError);
+    if ((parsedHomeGoals === null) !== (parsedAwayGoals === null)) {
+      setWarning(t.matchIncompleteScoreError);
       return;
     }
-const matchData = {
-  home: home.trim(),
-  away: away.trim(),
-  homeGoals: homeGoals.trim() === "" ? null : Number(homeGoals),
-  awayGoals: awayGoals.trim() === "" ? null : Number(awayGoals),
-  matchday: Number(matchday),
-  date,
-  homeLineup: null,
-  awayLineup: null,
-};
+
+    const isValidGoalCount = (value: number | null) =>
+      value === null ||
+      (Number.isInteger(value) && value >= 0 && value <= 2147483647);
+
+    if (
+      !isValidGoalCount(parsedHomeGoals) ||
+      !isValidGoalCount(parsedAwayGoals)
+    ) {
+      setWarning(t.matchInvalidGoalsError);
+      return;
+    }
+
+    if (
+      !Number.isInteger(parsedMatchday) ||
+      parsedMatchday < 1 ||
+      parsedMatchday > 34
+    ) {
+      setWarning(t.matchInvalidMatchdayError);
+      return;
+    }
+
+    const matchDate = editingMatch
+      ? `${date}${editingMatch.date.slice(10)}`
+      : date;
+
+    const matchData: Omit<Match, "id"> = {
+      home: homeTeam,
+      away: awayTeam,
+      homeGoals: parsedHomeGoals,
+      awayGoals: parsedAwayGoals,
+      matchday: parsedMatchday,
+      date: matchDate,
+      venue: editingMatch?.venue ?? null,
+      city: editingMatch?.city ?? null,
+      attendance: editingMatch?.attendance ?? null,
+      homeLineup: editingMatch?.homeLineup ?? null,
+      awayLineup: editingMatch?.awayLineup ?? null,
+    };
+
+    setIsSaving(true);
+
     try {
       let savedMatch: Match;
 
@@ -107,10 +144,11 @@ const matchData = {
       closeModal();
     } catch (error) {
       console.error("Fout bij opslaan van wedstrijd:", error);
-      setWarning("Wedstrijd opslaan is mislukt. Probeer het opnieuw.");
+      setWarning(t.matchSaveError);
+    } finally {
+      setIsSaving(false);
     }
   }
-
   return (
     <div className="modal-overlay">
       <div className="modal">
@@ -127,7 +165,11 @@ const matchData = {
           {editingMatch ? t.matchFormEditTitle : t.matchFormAddTitle}
         </h2>
 
-        {warning && <p className="warning">{warning}</p>}
+        {warning && (
+          <p className="warning" role="alert">
+            {warning}
+          </p>
+        )}
 
         <div className="form-grid">
           <div className="form-field">
@@ -183,7 +225,7 @@ const matchData = {
             />
           </div>
           <div className="form-field">
-            <label htmlFor="match-matchday">Speelronde</label>
+            <label htmlFor="match-matchday">{t.matchdayLabel}</label>
             <input
               id="match-matchday"
               type="number"
@@ -208,8 +250,10 @@ const matchData = {
           type="button"
           className="save-player-button"
           onClick={saveMatch}
+          disabled={isSaving}
+          aria-busy={isSaving}
         >
-          {editingMatch ? t.save : t.matchSave}
+          {isSaving ? t.matchSaving : editingMatch ? t.save : t.matchSave}
         </button>
       </div>
     </div>
