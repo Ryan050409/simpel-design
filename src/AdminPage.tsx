@@ -133,7 +133,20 @@ export default function AdminPage({
     matchSingular: locale.adminMatchSingular,
     matchPlural: locale.adminMatchPlural,
   };
-
+  const matchDateFormatter = new Intl.DateTimeFormat(
+    {
+      nl: "nl-NL",
+      en: "en-GB",
+      de: "de-DE",
+      fr: "fr-FR",
+      sp: "es-ES",
+      pt: "pt-PT",
+    }[language],
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    },
+  );
   const positionLabels: Record<string, string> = {
     Keeper: locale.goalkeeperPosition,
     Verdediger: locale.defenderPosition,
@@ -927,7 +940,7 @@ export default function AdminPage({
                 )}
               </div>
 
-              <div className="admin-player-toolbar">
+              <div className="admin-player-toolbar admin-match-toolbar">
                 <label htmlFor="admin-match-search">
                   {t.searchMatch}
                   <input
@@ -942,7 +955,7 @@ export default function AdminPage({
                   {locale.matchdayLabel}
 
                   <select
-                    id="admin-matchdayFilter"
+                    id="admin-matchday-Filter"
                     value={matchdayFilter}
                     onChange={(event) => setMatchdayFilter(event.target.value)}
                   >
@@ -962,7 +975,7 @@ export default function AdminPage({
               {teamMatches.length > 0 ? (
                 <div className="admin-player-list">
                   {teamMatches.map((match) => (
-                    <article className="admin-player-row" key={match.id}>
+                    <article className="admin-player-row admin-match-row" key={match.id}>
                       <div className="admin-player-info">
                         <strong>
                           {match.home} {match.homeGoals} – {match.awayGoals}{" "}
@@ -970,7 +983,13 @@ export default function AdminPage({
                         </strong>
 
                         <div className="admin-player-meta">
-                          <span>{locale.matchdayLabel}{match.date}</span>
+                          <span className="admin-matchday-badge">
+                            {locale.matchdayLabel} {match.matchday}
+                          </span>
+
+                          <span>
+                            {matchDateFormatter.format(new Date(match.date))}
+                          </span>
                           <span>
                             {match.home === selectedTeam
                               ? t.homeMatch
