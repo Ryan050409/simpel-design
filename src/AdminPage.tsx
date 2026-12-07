@@ -201,36 +201,32 @@ export default function AdminPage({
     setEditingMatch(null);
   }
 
-  function returnToTeams() {
-    setSelectedTeam(null);
-    setActiveTeamSection(null);
+  function resetTeamSection() {
     setPlayerSearch("");
     setMatchSearch("");
     setMatchdayFilter("");
+    closePlayerForm();
+    closeMatchForm();
+  }
+
+  function returnToTeams() {
+    setSelectedTeam(null);
+    setActiveTeamSection(null);
     setTeamSearch("");
     setShowTeamForm(false);
     setTeamError("");
-    closePlayerForm();
-    closeMatchForm();
+    resetTeamSection();
   }
 
   function changeSelectedTeam(teamName: string) {
     setSelectedTeam(teamName);
     setActiveTeamSection(null);
-    setPlayerSearch("");
-    setMatchSearch("");
-    setMatchdayFilter("");
-    closePlayerForm();
-    closeMatchForm();
+    resetTeamSection();
   }
 
   function selectTeamSection(section: Exclude<TeamSection, null>) {
     setActiveTeamSection(section);
-    setPlayerSearch("");
-    setMatchSearch("");
-    setMatchdayFilter("");
-    closePlayerForm();
-    closeMatchForm();
+    resetTeamSection();
   }
   function refreshAuditLogs() {
     setAuditRefreshKey((current) => current + 1);
@@ -335,8 +331,8 @@ export default function AdminPage({
       typeof match.awayGoals === "number";
 
     const message = hasResult
-      ? `Weet je zeker dat je ${match.home} - ${match.away} wilt verwijderen?`
-      : `Weet je zeker dat je ${match.home} - ${match.away} wilt verwijderen?`;
+      ? `${t.playedMatchWarning}\n\n${t.deletePlayedMatchConfirm}\n\n${match.home} - ${match.away}`
+      : `${t.deleteMatchConfirm}\n\n${match.home} - ${match.away}`;
 
     if (!window.confirm(message)) return;
 
@@ -465,12 +461,14 @@ export default function AdminPage({
   const filteredTeams = sortedTeams.filter((item) =>
     item.name.toLowerCase().includes(teamSearch.trim().toLowerCase()),
   );
+  const normalizedPlayerSearch = playerSearch.trim().toLowerCase();
+  const normalizedMatchSearch = matchSearch.trim().toLowerCase();
 
   const teamPlayers = selectedTeam
     ? playerList
         .filter((player) => player.team === selectedTeam)
         .filter((player) => {
-          const search = playerSearch.trim().toLowerCase();
+          const search = normalizedPlayerSearch;
           const fullName =
             `${player.firstname} ${player.lastname}`.toLowerCase();
 
@@ -506,7 +504,7 @@ export default function AdminPage({
             matchdayFilter === "" || match.matchday === Number(matchdayFilter),
         )
         .filter((match) => {
-          const search = matchSearch.trim().toLowerCase();
+          const search = normalizedMatchSearch;
 
           return (
             match.home.toLowerCase().includes(search) ||
@@ -982,7 +980,7 @@ export default function AdminPage({
                   {locale.matchdayLabel}
 
                   <select
-                    id="admin-matchday-Filter"
+                    id="admin-matchday-filter"
                     value={matchdayFilter}
                     onChange={(event) => setMatchdayFilter(event.target.value)}
                   >
