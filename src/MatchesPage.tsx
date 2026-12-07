@@ -120,9 +120,7 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
   const [selectedTeams, setSelectedTeams] = useState<string[]>([team]);
   const [selectedMatchDays, setSelectedMatchDays] = useState<number[]>([]);
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
-  const [activeMatchTab, setActiveMatchTab] = useState<
-    "overview" | "lineups" | "stats"
-  >("overview");
+  
 
   const availableTeams = Array.from(
     new Set(matches.flatMap((match) => [match.home, match.away])),
@@ -140,9 +138,6 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
 
   const [venueFilter, setVenueFilter] = useState<"all" | "home" | "away">(
     "all",
-  );
-  const [selectedLineupTeam, setSelectedLineupTeam] = useState<"home" | "away">(
-    "home",
   );
   const visibleMatches = matches.filter((match) => {
     const matchesTeam =
@@ -502,10 +497,47 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
         )}
       </section>
 
-      {selectedMatch && (
+      
+{selectedMatch && (
+  <MatchCenter
+    key={selectedMatch.id}
+    selectedMatch={selectedMatch}
+    matches={matches}
+    language={language}
+    onClose={() => setSelectedMatch(null)}
+  />
+)}
+    </main>
+  );
+}
+
+type MatchCenterProps = {
+  selectedMatch: Match;
+  matches: Match[];
+  language: Language;
+  onClose: () => void;
+};
+
+export function MatchCenter({
+  selectedMatch,
+  matches,
+  language,
+  onClose,
+}: MatchCenterProps) {
+  const t = translations[language];
+
+  const [activeMatchTab, setActiveMatchTab] = useState<
+    "overview" | "lineups" | "stats"
+  >("overview");
+
+  const [selectedLineupTeam, setSelectedLineupTeam] =
+    useState<"home" | "away">("home");
+
+  return (
+
         <div
           className="match-modal-overlay"
-          onClick={() => setSelectedMatch(null)}
+          onClick={onClose}
         >
           <section
             className="match-modal"
@@ -517,8 +549,8 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
             <button
               type="button"
               className="match-modal-close"
-              onClick={() => setSelectedMatch(null)}
-              aria-label="Sluiten"
+              onClick={onClose}
+              aria-label={t.closeButton}
             >
               ×
             </button>
@@ -867,8 +899,4 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
           </section>
         </div>
       )}
-    </main>
-  );
-}
-
 export default MatchesPage;

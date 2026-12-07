@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import type { Match, Player, Team } from "./types";
 import { translations, type Language } from "./translations";
 import teamLogos from "./teamLogos";
+import { MatchCenter } from "./MatchesPage";
 
 type ClubTab = "overview" | "matches" | "squad" | "statistics";
 type ClubDetailPageProps = {
@@ -157,6 +158,27 @@ function getClubLeaders(players: Player[], statistics: "goals" | "assists") {
     players: leaders,
   };
 }
+function isUpcomingMatch(match: Match, now: Date): boolean {
+  const timestamp = getMatchTimestamp(match);
+
+  if (
+    !Number.isFinite(timestamp) ||
+    match.homeGoals !== null ||
+    match.awayGoals !== null
+  ) {
+    return false;
+  }
+
+  const matchDate = new Date(timestamp);
+  const today = new Date(now);
+
+  today.setHours(0, 0, 0, 0);
+
+  const hasKickoffTime =
+    matchDate.getHours() !== 0 || matchDate.getMinutes() !== 0;
+
+  return timestamp >= (hasKickoffTime ? now.getTime() : today.getTime());
+}
 function ClubDetailPage({
   teams,
   matches,
@@ -168,6 +190,10 @@ function ClubDetailPage({
   const t = translations[language];
 
   const [activeTab, setActiveTab] = useState<ClubTab>("overview");
+  const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [clubMatchFilter, setClubMatchFilter] = useState<
+    "all" | "played" | "upcoming"
+  >("all");
 
   const { clubId } = useParams<{ clubId: string }>();
 
@@ -225,34 +251,64 @@ function ClubDetailPage({
       };
     });
 
+  const now = new Date();
 
-    const now  = new Date(); 
-    const today = new Date(now);
-    today.setHours(0, 0, 0, 0);
+  const nextMatch = competitionMatches.find((match) =>
+    isUpcomingMatch(match, now),
+  );
 
-    const nextMatch = competitionMatches.find((match) => {
-      const timestamp = getMatchTimestamp(match); 
+  const playedMatches = clubMatches.filter(hasValidScore).sort((a, b) => {
+    const dateA = getMatchTimestamp(a);
+    const dateB = getMatchTimestamp(b);
 
-      if ( 
-        !Number.isFinite(timestamp) || 
-        match.homeGoals !== null || 
-        match.awayGoals !== null
-      ) { 
-        return false;
-      }
+    if (dateA === dateB) {
+      return b.matchday - a.matchday || b.id - a.id;
+    }
 
-      const matchDate = new Date(timestamp);
+    if (!Number.isFinite(dateA)) return 1;
+    if (!Number.isFinite(dateB)) return -1;
 
-      const hasKickoffTime = 
-      matchDate.getHours() !== 0 || 
-      matchDate.getMinutes() !== 0; 
+    return dateB - dateA;
+  });
 
-      return timestamp >= ( 
-        hasKickoffTime 
-        ? now.getTime() 
-        : today.getTime()
-      );
-    });
+  const upcomingMatches = clubMatches.filter((match) =>
+    isUpcomingMatch(match, now),
+  );
+
+  const unknownMatches = clubMatches.filter(
+    (match) => !hasValidScore(match) && !isUpcomingMatch(match, now),
+  );
+
+  const matchFilters = [
+    { id: "all", label: t.allMatches },
+    { id: "played", label: t.matchResults },
+    { id: "upcoming", label: t.upcomingMatches },
+  ] as const;
+
+  const matchGroups = [
+    {
+      id: "upcoming",
+      label: t.upcomingMatches,
+      matches: upcomingMatches,
+    },
+    {
+      id: "played",
+      label: t.matchResults,
+      matches: playedMatches,
+    },
+    {
+      id: "unknown",
+      label: t.noResult,
+      matches: unknownMatches,
+    },
+  ];
+
+  const visibleMatchGroups = matchGroups.filter(
+    (group) =>
+      group.matches.length > 0 &&
+      (clubMatchFilter === "all" || clubMatchFilter === group.id),
+  );
+
   const isFavorite = favoriteTeam === club.name;
   const clubLogo = teamLogos[club.name];
   const tabs: { id: ClubTab; label: string }[] = [
@@ -269,26 +325,26 @@ function ClubDetailPage({
         a.number - b.number ||
         a.lastname.localeCompare(b.lastname, localeByLanguage[language]),
     );
-    const clubHighlights = [
-  {
-    id: "goals",
-    label: t.topScorer,
-    unit: t.goals,
-    ...getClubLeaders(clubPlayers, "goals"),
-  },
-  {
-    id: "assists",
-    label: t.mostAssists,
-    unit: t.assists,
-    ...getClubLeaders(clubPlayers, "assists"),
-  },
-];
+  const clubHighlights = [
+    {
+      id: "goals",
+      label: t.topScorer,
+      unit: t.goals,
+      ...getClubLeaders(clubPlayers, "goals"),
+    },
+    {
+      id: "assists",
+      label: t.mostAssists,
+      unit: t.assists,
+      ...getClubLeaders(clubPlayers, "assists"),
+    },
+  ];
   const matchStatistics = [
-  { label: t.played, value: stats.played },
-  { label: t.wins, value: stats.wins },
-  { label: t.drawResult, value: stats.draws },
-  { label: t.losses, value: stats.losses },
-];
+    { label: t.played, value: stats.played },
+    { label: t.wins, value: stats.wins },
+    { label: t.drawResult, value: stats.draws },
+    { label: t.losses, value: stats.losses },
+  ];
 
   const goalStatistics = [
     { label: t.goalsFor, value: stats.goalsFor },
@@ -300,7 +356,6 @@ function ClubDetailPage({
       <Link className="club-detail-back" to="/competitie/clubs">
         ← {t.backToClubs}
       </Link>
-
       <header className="club-detail-header">
         <div className="club-detail-logo" aria-hidden="true">
           {clubLogo ? (
@@ -327,7 +382,6 @@ function ClubDetailPage({
           {isFavorite ? `★ ${t.favoriteClub}` : `☆ ${t.makeFavoriteClub}`}
         </button>
       </header>
-
       <div className="club-detail-tabs" role="group" aria-label={t.clubProfile}>
         {tabs.map((tab) => (
           <button
@@ -343,291 +397,366 @@ function ClubDetailPage({
           </button>
         ))}
       </div>
+      {activeTab === "overview" && (
+        <div className="club-overview">
+          <section className="club-detail-section">
+            <div className="club-overview-summary">
+              <Link to="/stand" className="club-summary-card club-summary-link">
+                <span>{t.positionLabel}</span>
 
-      
-{activeTab === "overview" && (
-  <div className="club-overview">
-    <section className="club-detail-section">
-      <div className="club-overview-summary">
-        <Link
-          to="/stand"
-          className="club-summary-card club-summary-link"
-        >
-          <span>{t.positionLabel}</span>
+                <strong>
+                  {leaguePosition !== null ? `#${leaguePosition}` : "—"}
+                </strong>
 
-          <strong>
-            {leaguePosition !== null
-              ? `#${leaguePosition}`
-              : "—"}
-          </strong>
+                <small>{t.standings} →</small>
+              </Link>
 
-          <small>{t.standings} →</small>
-        </Link>
+              <article className="club-summary-card">
+                <span>{t.points}</span>
+                <strong>{stats.points}</strong>
+              </article>
 
-        <article className="club-summary-card">
-          <span>{t.points}</span>
-          <strong>{stats.points}</strong>
-        </article>
+              <article className="club-summary-card">
+                <span>{t.goalDifference}</span>
 
-        <article className="club-summary-card">
-          <span>{t.goalDifference}</span>
+                <strong>
+                  {stats.goalDifference > 0 ? "+" : ""}
+                  {stats.goalDifference}
+                </strong>
+              </article>
+            </div>
+          </section>
 
-          <strong>
-            {stats.goalDifference > 0 ? "+" : ""}
-            {stats.goalDifference}
-          </strong>
-        </article>
-      </div>
-    </section>
+          <div className="club-overview-grid">
+            {/* Recente vorm */}
 
-    <div className="club-overview-grid">
-      {/* Recente vorm */}
+            <section className="club-overview-card">
+              <h2>{t.clubRecentForm}</h2>
 
-      <section className="club-overview-card">
-        <h2>{t.clubRecentForm}</h2>
+              {recentForm.length === 0 ? (
+                <p className="club-detail-empty">{t.clubNoRecentForm}</p>
+              ) : (
+                <ul className="club-form-list">
+                  {recentForm.map((match) => {
+                    const resultLabel =
+                      match.result === "win"
+                        ? t.resultWon
+                        : match.result === "draw"
+                          ? t.resultDraw
+                          : t.resultLost;
 
-        {recentForm.length === 0 ? (
-          <p className="club-detail-empty">
-            {t.clubNoRecentForm}
-          </p>
-        ) : (
-          <ul className="club-form-list">
-            {recentForm.map((match) => {
-              const resultLabel =
-                match.result === "win"
-                  ? t.resultWon
-                  : match.result === "draw"
-                    ? t.resultDraw
-                    : t.resultLost;
+                    return (
+                      <li className="club-form-item" key={match.id}>
+                        <div className={`club-form-result is-${match.result}`}>
+                          <span>{resultLabel}</span>
 
-              return (
-                <li
-                  className="club-form-item"
-                  key={match.id}
-                >
-                  <div
-                    className={`club-form-result is-${match.result}`}
-                  >
-                    <span>{resultLabel}</span>
+                          <strong>
+                            {match.scored} - {match.conceded}
+                          </strong>
+                        </div>
 
-                    <strong>
-                      {match.scored} - {match.conceded}
-                    </strong>
+                        {teamLogos[match.opponent] && (
+                          <img
+                            src={teamLogos[match.opponent]}
+                            alt=""
+                            loading="lazy"
+                          />
+                        )}
+
+                        <span className="club-form-opponent">
+                          {match.opponent}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            {/* Volgende wedstrijd */}
+
+            <section className="club-overview-card">
+              <h2>{t.clubNextMatch}</h2>
+
+              {nextMatch ? (
+                <div className="club-next-match">
+                  <span className="club-next-match-meta">
+                    {t.matchdayLabel} {nextMatch.matchday}
+                  </span>
+
+                  <div className="club-next-match-teams">
+                    <div className="club-next-match-team">
+                      {teamLogos[nextMatch.home] && (
+                        <img src={teamLogos[nextMatch.home]} alt="" />
+                      )}
+
+                      <strong>{nextMatch.home}</strong>
+                    </div>
+
+                    <span className="club-next-match-versus">
+                      {t.versusLabel}
+                    </span>
+
+                    <div className="club-next-match-team">
+                      {teamLogos[nextMatch.away] && (
+                        <img src={teamLogos[nextMatch.away]} alt="" />
+                      )}
+
+                      <strong>{nextMatch.away}</strong>
+                    </div>
                   </div>
 
-                  {teamLogos[match.opponent] && (
-                    <img
-                      src={teamLogos[match.opponent]}
-                      alt=""
-                      loading="lazy"
-                    />
-                  )}
-
-                  <span className="club-form-opponent">
-                    {match.opponent}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      {/* Volgende wedstrijd */}
-
-      <section className="club-overview-card">
-        <h2>{t.clubNextMatch}</h2>
-
-        {nextMatch ? (
-          <div className="club-next-match">
-            <span className="club-next-match-meta">
-              {t.matchdayLabel} {nextMatch.matchday}
-            </span>
-
-            <div className="club-next-match-teams">
-              <div className="club-next-match-team">
-                {teamLogos[nextMatch.home] && (
-                  <img
-                    src={teamLogos[nextMatch.home]}
-                    alt=""
-                  />
-                )}
-
-                <strong>{nextMatch.home}</strong>
-              </div>
-
-              <span className="club-next-match-versus">
-                {t.versusLabel}
-              </span>
-
-              <div className="club-next-match-team">
-                {teamLogos[nextMatch.away] && (
-                  <img
-                    src={teamLogos[nextMatch.away]}
-                    alt=""
-                  />
-                )}
-
-                <strong>{nextMatch.away}</strong>
-              </div>
-            </div>
-
-            <time
-              className="club-next-match-meta"
-              dateTime={nextMatch.date}
-            >
-              {new Intl.DateTimeFormat(
-                localeByLanguage[language],
-                {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                  ...(new Date(nextMatch.date).getHours() !== 0 ||
-                  new Date(nextMatch.date).getMinutes() !== 0
-                    ? {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      }
-                    : {}),
-                },
-              ).format(new Date(nextMatch.date))}
-            </time>
+                  <time
+                    className="club-next-match-meta"
+                    dateTime={nextMatch.date}
+                  >
+                    {new Intl.DateTimeFormat(localeByLanguage[language], {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      ...(new Date(nextMatch.date).getHours() !== 0 ||
+                      new Date(nextMatch.date).getMinutes() !== 0
+                        ? {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }
+                        : {}),
+                    }).format(new Date(nextMatch.date))}
+                  </time>
+                </div>
+              ) : (
+                <p className="club-detail-empty">{t.clubNoNextMatch}</p>
+              )}
+            </section>
           </div>
-        ) : (
-          <p className="club-detail-empty">
-            {t.clubNoNextMatch}
-          </p>
-        )}
-      </section>
-    </div>
 
-    {/* Uitblinkers */}
+          {/* Uitblinkers */}
 
-    <section className="club-detail-section">
-      <h2>{t.highlights}</h2>
+          <section className="club-detail-section">
+            <h2>{t.highlights}</h2>
 
-      <div className="club-highlights-grid">
-        {clubHighlights.map((highlight) => (
-          <article
-            className="club-highlight-card"
-            key={highlight.id}
-          >
-            <span className="club-highlight-label">
-              {highlight.label}
-            </span>
+            <div className="club-highlights-grid">
+              {clubHighlights.map((highlight) => (
+                <article className="club-highlight-card" key={highlight.id}>
+                  <span className="club-highlight-label">
+                    {highlight.label}
+                  </span>
 
-            <strong className="club-highlight-value">
-              {highlight.value ?? "—"}
-            </strong>
+                  <strong className="club-highlight-value">
+                    {highlight.value ?? "—"}
+                  </strong>
 
-            <span className="club-highlight-unit">
-              {highlight.unit}
-            </span>
+                  <span className="club-highlight-unit">{highlight.unit}</span>
 
-            {highlight.players.length > 0 && (
-              <ul className="club-highlight-players">
-                {highlight.players.map((player) => (
-                  <li key={player.id}>
-                    {player.firstname} {player.lastname}
-                  </li>
-                ))}
-              </ul>
+                  {highlight.players.length > 0 && (
+                    <ul className="club-highlight-players">
+                      {highlight.players.map((player) => (
+                        <li key={player.id}>
+                          {player.firstname} {player.lastname}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+
+          {/* Seizoensprestaties */}
+
+          <section className="club-detail-section">
+            <h2>{t.clubMatchStatistics}</h2>
+
+            {stats.played > 0 && (
+              <div className="club-performance-bar" aria-hidden="true">
+                <span className="is-win" style={{ flexGrow: stats.wins }} />
+
+                <span className="is-draw" style={{ flexGrow: stats.draws }} />
+
+                <span className="is-loss" style={{ flexGrow: stats.losses }} />
+              </div>
             )}
-          </article>
-        ))}
-      </div>
-    </section>
 
-    {/* Seizoensprestaties */}
-
-    <section className="club-detail-section">
-      <h2>{t.clubMatchStatistics}</h2>
-
-      {stats.played > 0 && (
-        <div
-          className="club-performance-bar"
-          aria-hidden="true"
-        >
-          <span
-            className="is-win"
-            style={{ flexGrow: stats.wins }}
-          />
-
-          <span
-            className="is-draw"
-            style={{ flexGrow: stats.draws }}
-          />
-
-          <span
-            className="is-loss"
-            style={{ flexGrow: stats.losses }}
-          />
+            <div className="club-stats-grid club-season-grid">
+              {matchStatistics.map((stat) => (
+                <article className="club-stat-card" key={stat.label}>
+                  <span>{stat.label}</span>
+                  <strong>{stat.value}</strong>
+                </article>
+              ))}
+            </div>
+          </section>
         </div>
       )}
-
-      <div className="club-stats-grid club-season-grid">
-        {matchStatistics.map((stat) => (
-          <article
-            className="club-stat-card"
-            key={stat.label}
-          >
-            <span>{stat.label}</span>
-            <strong>{stat.value}</strong>
-          </article>
-        ))}
-      </div>
-    </section>
-  </div>
-)}
-
-
       {activeTab === "matches" && (
         <section className="club-detail-section">
           <h2>
             {t.matchesForClub} {club.name}
           </h2>
 
-          {clubMatches.length === 0 ? (
-            <p className="club-detail-empty">{t.noMatchesForClub}</p>
+          <div
+            className="club-match-filters"
+            role="group"
+            aria-label={t.matchesFilterTitle}
+          >
+            {matchFilters.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                className={`club-match-filter ${
+                  clubMatchFilter === filter.id ? "is-active" : ""
+                }`}
+                aria-pressed={clubMatchFilter === filter.id}
+                onClick={() => setClubMatchFilter(filter.id)}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+
+          {visibleMatchGroups.length === 0 ? (
+            <p className="club-detail-empty">{t.noMatchesFound}</p>
           ) : (
-            <div className="club-matches-list">
-              {clubMatches.map((match) => {
-                const hasScore = hasValidScore(match);
+            visibleMatchGroups.map((group) => (
+              <section className="club-match-group" key={group.id}>
+                <h3>
+                  {group.label}
+                  <span>{group.matches.length}</span>
+                </h3>
 
-                const hasValidDate = Number.isFinite(getMatchTimestamp(match));
+                <div className="club-matches-list">
+                  {group.matches.map((match) => {
+                    const hasScore = hasValidScore(match);
+                    const isHome = match.home === club.name;
 
-                return (
-                  <article className="club-match-row" key={match.id}>
-                    <div className="club-match-teams">
-                      <span>{match.home}</span>
+                    const hasValidDate = Number.isFinite(
+                      getMatchTimestamp(match),
+                    );
 
-                      <strong>
-                        {hasScore
-                          ? `${match.homeGoals} - ${match.awayGoals}`
-                          : t.versusLabel}
-                      </strong>
+                    const result = hasScore
+                      ? match.homeGoals === match.awayGoals
+                        ? "draw"
+                        : (
+                              isHome
+                                ? match.homeGoals > match.awayGoals
+                                : match.awayGoals > match.homeGoals
+                            )
+                          ? "win"
+                          : "loss"
+                      : null;
 
-                      <span>{match.away}</span>
-                    </div>
+                    const resultLabel =
+                      result === "win"
+                        ? t.resultWon
+                        : result === "draw"
+                          ? t.resultDraw
+                          : result === "loss"
+                            ? t.resultLost
+                            : group.label;
 
-                    {hasValidDate ? (
-                      <time dateTime={match.date}>
-                        {new Date(match.date).toLocaleDateString(
-                          localeByLanguage[language],
-                        )}
-                      </time>
-                    ) : (
-                      <span className="club-match-date">{t.unknownDate}</span>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+                    return (
+                      <article className="club-match-row" key={match.id}>
+                        <div className="club-match-meta">
+                          <span>
+                            {match.matchday > 0
+                              ? `${t.matchdayLabel} ${match.matchday}`
+                              : "—"}
+                          </span>
+
+                          <span>{isHome ? t.homeMatch : t.awayMatch}</span>
+                        </div>
+
+                        <div className="club-match-teams">
+                          <div className="club-match-team">
+                            {teamLogos[match.home] && (
+                              <img
+                                src={teamLogos[match.home]}
+                                alt=""
+                                loading="lazy"
+                              />
+                            )}
+
+                            <span>{match.home}</span>
+                          </div>
+
+                          <strong
+                            className={`club-match-score ${
+                              result ? `is-${result}` : ""
+                            }`}
+                          >
+                            {hasScore
+                              ? `${match.homeGoals} - ${match.awayGoals}`
+                              : group.id === "upcoming"
+                                ? t.versusLabel
+                                : "—"}
+                          </strong>
+
+                          <div className="club-match-team">
+                            {teamLogos[match.away] && (
+                              <img
+                                src={teamLogos[match.away]}
+                                alt=""
+                                loading="lazy"
+                              />
+                            )}
+
+                            <span>{match.away}</span>
+                          </div>
+                        </div>
+
+                        <div className="club-match-meta">
+                          {hasValidDate ? (
+                            <time dateTime={match.date}>
+                              {new Intl.DateTimeFormat(
+                                localeByLanguage[language],
+                                {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                  ...(new Date(match.date).getHours() !== 0 ||
+                                  new Date(match.date).getMinutes() !== 0
+                                    ? {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      }
+                                    : {}),
+                                },
+                              ).format(new Date(match.date))}
+                            </time>
+                          ) : (
+                            <span className="club-match-date">
+                              {t.unknownDate}
+                            </span>
+                          )}
+
+                          <span
+                            className={`club-match-result ${
+                              result ? `is-${result}` : ""
+                            }`}
+                          >
+                            {resultLabel}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="club-match-open"
+                          onClick={() => setSelectedMatch(match)}
+                          aria-haspopup="dialog"
+                          aria-label={`${t.viewMatchDetails}: ${match.home} - ${match.away}`}
+                        >
+                          {t.viewMatchDetails} →
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
           )}
         </section>
       )}
-
       {activeTab === "squad" && (
         <section className="club-detail-section">
           <h2>
@@ -653,7 +782,6 @@ function ClubDetailPage({
           )}
         </section>
       )}
-
       {activeTab === "statistics" && (
         <section className="club-detail-section">
           <h2>{t.goals}</h2>
@@ -667,6 +795,15 @@ function ClubDetailPage({
             ))}
           </div>
         </section>
+      )}{" "}
+      {selectedMatch && (
+        <MatchCenter
+          key={selectedMatch.id}
+          selectedMatch={selectedMatch}
+          matches={matches}
+          language={language}
+          onClose={() => setSelectedMatch(null)}
+        />
       )}
     </main>
   );

@@ -916,14 +916,14 @@ a:focus-visible {
 
 .club-match-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   padding: 18px 20px;
-  border: 1px solid var(--border-color, #e1e5ed);
+  border: 1px solid var(--border-color);
   border-radius: 14px;
-  background: var(--card-bg, #fff);
-  transition: border-color 0.2s ease,
+  background: var(--card-background);
+  transition:
+    border-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
@@ -7280,10 +7280,6 @@ a:focus-visible {
   min-width: 0;
 }
 
-.club-match-teams span:last-child {
-  text-align: right;
-}
-
 .club-match-row time,
 .club-match-date {
   color: var(--text-secondary, #697386);
@@ -7301,7 +7297,7 @@ a:focus-visible {
 
 /* Cluboverzicht */
 
-.club-overview {
+.club-detail-page {
   --club-result-win: #166534;
   --club-result-draw: #475569;
   --club-result-loss: #b91c1c;
@@ -7651,6 +7647,142 @@ a:focus-visible {
   font-weight: 700;
 }
 
+/* Wedstrijdentabblad */
+
+.club-match-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.app .club-detail-page .club-match-filter {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--card-background);
+  color: var(--text-color);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.app .club-detail-page .club-match-filter:hover {
+  border-color: var(--accent);
+}
+
+.app .club-detail-page .club-match-filter.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.club-match-group {
+  margin-bottom: 30px;
+}
+
+.club-match-group h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+}
+
+.club-match-group h3 > span {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.club-match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-secondary, #64748b);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.club-match-team {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.club-match-team:last-child {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.club-match-team img {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.club-match-team > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.club-match-score {
+  min-width: 72px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.club-detail-page .club-match-score.is-win,
+.club-match-result.is-win {
+  background: var(--club-result-win);
+  color: #fff;
+}
+
+.club-detail-page .club-match-score.is-draw,
+.club-match-result.is-draw {
+  background: var(--club-result-draw);
+  color: #fff;
+}
+
+.club-detail-page .club-match-score.is-loss,
+.club-match-result.is-loss {
+  background: var(--club-result-loss);
+  color: #fff;
+}
+
+.club-match-result {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.app .club-detail-page .club-match-open {
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.app .club-detail-page .club-match-open:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
 @media (max-width: 900px) {
   .club-detail-header {
     flex-wrap: wrap;
@@ -7721,6 +7853,36 @@ a:focus-visible {
 
 .club-squad-name {
   font-size: 0.85rem;
+}
+.club-match-team {
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.club-match-team:last-child {
+  flex-direction: column;
+  text-align: center;
+}
+
+.club-match-team img {
+  width: 30px;
+  height: 30px;
+}
+
+.club-match-score {
+  min-width: 52px;
+  padding: 8px 6px;
+}
+
+.club-match-filters {
+  gap: 6px;
+}
+
+.app .club-detail-page .club-match-filter {
+  flex: 1 1 auto;
+  padding: 10px 8px;
+  font-size: 0.8rem;
 }
 }
 @media (max-width: 320px) {
