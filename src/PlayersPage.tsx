@@ -136,6 +136,8 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           </strong>
         </div>
       </div>
+      <div className="players-filter-panel">
+  <div className="players-filter-heading">
       <div className="players-view-switch">
         <button
           type="button"
@@ -155,6 +157,12 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           ☰ {t.playersListView}
         </button>
       </div>
+      <div className="players-filter-results" aria-live="polite">
+  <strong>{filteredPlayers.length}</strong>{" "}
+  {t.resultsCount.toLowerCase()}
+</div>
+</div>
+<div className="player-filters">
       <div className="player-search">
         <label htmlFor="player-search-input">{t.searchPlayerLabel}</label>
         <input
@@ -165,7 +173,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           onChange={(event) => setSearchTerm(event.target.value)}
         />
       </div>
-      <div className="player-filters">
+      
         <div className="player-filter">
           <label htmlFor="player-position-filter">{t.filterByPosition}</label>
 
@@ -281,6 +289,8 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           )}
         </div>
       </div>
+      <div className="players-team-shortcuts">
+  <h3>{t.clubsLabel}</h3>
       <nav className="players-team-navigation" aria-label={t.players}>
         {teams
           .slice()
@@ -298,6 +308,8 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
             </button>
           ))}
       </nav>
+      </div>
+      </div>
       {showScrollTop && (
         <button
           type="button"
