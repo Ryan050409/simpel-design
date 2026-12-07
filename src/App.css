@@ -5567,16 +5567,201 @@ a:focus-visible {
 
 /* 08. Spelerspagina en spelerdetails */
 
+/* Spelerspagina - header en overzicht */
+
 .players-page-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
   width: 100%;
-  margin: 0 auto 8px;
+  margin-bottom: 16px;
+  padding: 24px;
+  background: linear-gradient(
+    110deg,
+    var(--accent-soft),
+    var(--card-background)
+  );
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
   text-align: left;
 }
 
+.players-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.players-overview-card {
+  --overview-accent: #3b82f6;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--overview-accent);
+  border-radius: 12px;
+}
+
+.overview-green {
+  --overview-accent: #22c55e;
+}
+
+.overview-orange {
+  --overview-accent: #f59e0b;
+}
+
+.players-overview-card span {
+  color: var(--muted-text-color);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.players-overview-card strong {
+  color: var(--text-color);
+  font-size: 28px;
+  font-weight: 800;
+}
+/* Spelerspagina - zoekfuncties */
+
+.players-filter-panel {
+  padding: 20px;
+  margin-bottom: 20px;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.players-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.players-filter-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.players-view-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--secondary-background);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+}
+
+.app .players-page .players-view-switch button {
+  min-height: 36px;
+  padding: 7px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted-text-color);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.app .players-page .players-view-switch button.active {
+  background: #2563eb;
+  color: white;
+}
+
+.players-view-switch button:hover {
+  border-color: var(--accent);
+}
+
+.player-search {
+  width: 100%;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.players-filter-panel .player-search label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.players-filter-panel .player-search input {
+  width: 100%;
+  max-width: none;
+  min-height: 46px;
+}
+
+.players-filter-panel .player-filters {
+  margin: 0 0 14px;
+}
+
+.players-filter-panel .player-filter {
+  flex: 1 1 180px;
+  text-align: left;
+}
+
+.players-filter-panel .player-filter select,
+.players-filter-panel .team-filter-button {
+  min-height: 46px;
+}
+
+.players-filter-results {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  color: var(--muted-text-color);
+  font-size: 13px;
+}
+/* Spelerspagina - clubs */
+
+.players-team-navigation button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.players-team-navigation img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.players-team-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  background: linear-gradient(
+    110deg,
+    var(--accent-soft),
+    var(--card-background)
+  );
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent);
+  border-radius: 12px;
+}
+
+.players-team-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.players-team-identity img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.players-team-identity h2 {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
 .players-by-team {
   width: 100%;
   max-width: 1100px;
@@ -5587,17 +5772,205 @@ a:focus-visible {
   margin-bottom: 40px;
   scroll-margin-top: 100px;
 }
+/* Spelerspagina - positiekleuren */
 
-.players-team-header {
+.position-goalkeeper {
+  --position-color: #eab308;
+}
+
+.position-defender {
+  --position-color: #60a5fa;
+}
+
+.position-midfielder {
+  --position-color: #22c55e;
+}
+
+.position-attacker {
+  --position-color: #f87171;
+}
+
+.app.light .position-goalkeeper {
+  --position-color: #a16207;
+}
+
+.app.light .position-defender {
+  --position-color: #1d4ed8;
+}
+
+.app.light .position-midfielder {
+  --position-color: #15803d;
+}
+
+.app.light .position-attacker {
+  --position-color: #dc2626;
+}
+
+/* Spelerspagina - spelerskaarten */
+
+.players-page .player-card-v2 {
+  border-top: 3px solid var(--position-color, var(--accent));
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.players-page .player-card-v2:hover {
+  transform: translateY(-3px);
+  border-color: var(--position-color, var(--accent));
+  box-shadow: var(--shadow-card-hover);
+}
+
+.players-page .player-card-header {
+  align-items: center;
+  gap: 12px;
+}
+
+.player-card-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.players-page .player-name-v2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.player-shirt {
+  flex-shrink: 0;
+  width: 52px;
+  height: 56px;
+}
+
+.player-shirt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.player-shirt-shape {
+  fill: var(--secondary-background);
+  stroke: var(--position-color, var(--accent));
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+}
+
+.player-shirt text {
+  fill: var(--text-color);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.player-card-club {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--muted-text-color);
+  font-size: 12px;
+}
+
+.player-card-club img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.players-page .player-card-v2 .player-position {
+  flex-shrink: 0;
+  align-self: center;
+  margin: 0;
+  padding: 5px 8px;
+  background: var(--secondary-background);
+  color: var(--position-color, var(--accent));
+  border-color: var(--position-color, var(--accent));
+  font-size: 11px;
+}
+
+.players-page .player-card-v2 .player-stat {
+  padding: 12px 8px;
+  text-align: left;
+}
+
+.players-page .player-card-v2 .player-stat:first-child strong {
+  color: var(--position-color, var(--accent));
+}
+
+.players-page .player-card-v2 .player-stat span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app .players-page .player-profile-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-color);
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 0 2px;
+  background: transparent;
+  color: var(--accent);
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  border-radius: 0;
+  font-size: 12px;
+  text-align: left;
 }
 
+.players-page .player-profile-link:hover {
+  text-decoration: underline;
+}
+
+.players-page .player-details-modal .player-details-position {
+  color: var(--position-color, var(--accent));
+  border: 1px solid var(--position-color, var(--accent));
+}
+
+.players-page .player-details-team img {
+  width: 28px;
+  height: 28px;
+}
+/* Spelerspagina - lijstweergave */
+
+.players.players-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.players-list .player-card-v2 {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr)
+    minmax(0, 1.5fr)
+    minmax(100px, 0.5fr);
+
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-color);
+  border-left: 3px solid var(--position-color, var(--accent));
+}
+
+.players-list .player-shirt {
+  width: 40px;
+  height: 44px;
+}
+
+.players-list .player-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.players-page .players-list .player-profile-link {
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  gap: 8px;
+}
 .players-team-header span {
   color: var(--muted-text-color);
   font-size: 13px;
@@ -5606,27 +5979,6 @@ a:focus-visible {
 
 .players-team-section .players {
   margin: 0;
-}
-
-.players-page .player-info-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 2px solid #2563eb;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #1d4ed8;
-  font-size: 19px;
-  font-weight: 800;
-  font-family: Georgia, serif;
-  cursor: pointer;
-  transition: background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
 }
 
 .players-page .player-info-button:hover {
@@ -5640,11 +5992,7 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-.player-search {
-  width: 100%;
-  margin: 0 0 20px;
-  text-align: right;
-}
+
 
 .player-filters {
   display: flex;
@@ -5972,200 +6320,187 @@ a:focus-visible {
   background: #2563eb;
   color: #ffffff;
 }
+/* Spelerspagina - tablet */
 
 @media (max-width: 900px) {
   .players {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .players-list .player-card-v2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 }
+
 @media (max-width: 768px) {
-  .players-page-header {
-    display: flex;
-    align-items: stretch;
-    flex-direction: column;
-    text-align: center;
-  }
-  .player-search {
-    text-align: center;
-  }
   .player-card {
-    margin-left: 0;
-    margin-right: 0;
     padding: 15px;
   }
+
   .modal .player-stats {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
   }
+
   .modal input {
     width: 100%;
   }
 }
-.clubs-search input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 16px;
-  border: 1px solid var(--border-color, #dfe3eb);
-  border-radius: 12px;
-  background: var(--input-bg, var(--card-bg, #fff));
-  color: var(--text-color, #172033);
-  font: inherit;
-  transition: border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-@media (max-width: 600px) {
-  .player-details-header {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .player-card-header > div:first-child {
-    min-width: 0;
-  }
-  .admin-team-card-content > span {
-    display: block;
-    margin-top: 4px;
-    font-size: 12px;
-    line-height: 1.5;
-  }
-  .players-page {
-    width: calc(100% - 36px);
-    max-width: 350px;
-    margin: 0 auto;
-    padding: 0;
-  }
-  .players-page-header h1 {
-    font-size: 23px;
-  }
-  .players-by-team {
-    width: 100%;
-    margin: 20px auto;
-  }
-  .players-team-section {
-    margin-bottom: 24px;
-  }
-  .players-team-header {
-    gap: 8px;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-  }
-  .players-team-header h2 {
-    font-size: 17px;
-  }
-  .player-search {
-    margin-bottom: 14px;
-    text-align: left;
-  }
-  .player-search input {
-    max-width: none;
-    box-sizing: border-box;
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-  .player-filters {
-    gap: 9px;
-    margin-top: 12px;
-    margin-bottom: 16px;
-  }
-  .player-filter {
-    flex-basis: 100%;
-    gap: 4px;
-  }
-  .player-filter select {
-    min-height: 39px;
-    padding: 7px 10px;
-    font-size: 13px;
-  }
-  .player-card {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    border-radius: 12px;
-  }
-  .player-card-header {
-    gap: 8px;
-  }
-  .player-card h2 {
-    font-size: 17px;
-  }
-  .players-page .player-info-button {
-    width: 32px;
-    height: 32px;
-    font-size: 16px;
-  }
-  .player-stats {
-    gap: 6px;
-    margin-top: 12px;
-  }
-  .player-stat {
-    padding: 8px 5px;
-    border-radius: 7px;
-  }
-}
-.club-stat-card span {
-  color: var(--text-secondary, #697386);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.club-match-teams span {
-  overflow-wrap: anywhere;
-  font-size: 0.92rem;
-  font-weight: 700;
-}
 
 @media (max-width: 700px) {
-  .players-page-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
   .players {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .player-card {
-    width: 100%;
-    box-sizing: border-box;
-  }
+
   .player-details-stats {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Spelerspagina - mobiel */
+
+@media (max-width: 600px) {
+  .players-page {
+    width: calc(100% - 24px);
+    max-width: none;
+  }
+
+  .players-page-header {
+    padding: 16px;
+  }
+
+  .players-page-header h1 {
+    font-size: 23px;
+  }
+
+  .players-overview {
+    gap: 8px;
+  }
+
+  .players-overview-card {
+    padding: 10px;
+  }
+
+  .players-overview-card span {
+    font-size: 11px;
+  }
+
+  .players-overview-card strong {
+    font-size: 22px;
+  }
+
+  .players-filter-panel {
+    padding: 14px;
+  }
+
+  .players-filter-heading h2 {
+    font-size: 16px;
+  }
+
+  .players-view-switch {
+    width: 100%;
+  }
+
+  .players-view-switch button {
+    flex: 1;
+  }
+
+  .players-filter-panel .player-filter {
+    flex-basis: 100%;
+  }
+
+  .player-filters {
+    gap: 9px;
+  }
+
+  .players-by-team {
+    margin: 20px auto;
+  }
+
+  .players-team-section {
+    margin-bottom: 24px;
+  }
+
+  .players-team-header {
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .players-team-header h2 {
+    font-size: 17px;
+  }
+
+  .players-team-header span {
+    font-size: 11px;
+  }
+
+  .players-team-identity img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .players {
+    gap: 10px;
+  }
+
+  .player-card {
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .players-page .player-card-header {
+    gap: 8px;
+  }
+
+  .player-shirt {
+    width: 44px;
+    height: 48px;
+  }
+
+  .player-stats {
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .players-page .player-card-v2 .player-stat {
+    padding: 10px 8px;
+  }
+
+  .player-stats span {
+    font-size: 11px;
+  }
+
+  .players-list .player-card-v2 {
+    padding: 12px;
+  }
+
+  .players-list .player-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .player-details-header {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
 @media (max-width: 380px) {
   .player-details-name-row {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 600px) {
-  .club-stat-card span {
-    font-size: 0.82rem;
+
+/* Toegankelijkheid */
+
+@media (prefers-reduced-motion: reduce) {
+  .players-page .player-card-v2 {
+    transition: none;
   }
-  .club-match-teams span {
-    font-size: 0.82rem;
-  }
-  .players-page-header {
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .players {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-    margin: 12px auto;
-  }
-}
-@media (max-width: 320px) {
-  .club-stat-card span {
-    font-size: 0.62rem;
-    line-height: 1.3;
-  }
-}
-@media (max-width: 600px) {
-  .players-team-header span {
-    font-size: 11px;
-  }
-  .player-stats span {
-    font-size: 9px;
+
+  .players-page .player-card-v2:hover {
+    transform: none;
   }
 }
 
@@ -6730,7 +7065,45 @@ a:focus-visible {
   background: var(--club-accent);
   color: #fff;
 }
+.clubs-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color, #dfe3eb);
+  border-radius: 12px;
+  background: var(--input-bg, var(--card-bg, #fff));
+  color: var(--text-color, #172033);
+  font: inherit;
+  transition: border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
 
+.club-stat-card span {
+  color: var(--text-secondary, #697386);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.club-match-teams span {
+  overflow-wrap: anywhere;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .club-stat-card span,
+  .club-match-teams span {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 320px) {
+  .club-stat-card span {
+    font-size: 0.62rem;
+    line-height: 1.3;
+  }
+}
 @media (max-width: 900px) {
   .clubs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -8005,7 +8378,14 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
+@media (max-width: 600px) {
+  .admin-team-card-content > span {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
 /* 14. Auditlog */
 
 .audit-log-panel {

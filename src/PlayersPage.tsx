@@ -1,16 +1,28 @@
 import { useState, useEffect } from "react";
 import type { Player, Team, PlayerPosition } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
+import teamLogos from "./teamLogos.ts";
 
 type PlayersPageProps = {
   playerList: Player[];
   teams: Team[];
   language: Language;
 };
+function getPositionGroup(position: PlayerPosition) {
+  if (position === "GK") return "goalkeeper";
 
+  if (["CB", "LB", "RB", "LWB", "RWB"].includes(position)) {
+    return "defender";
+  }
+
+  if (["CDM", "CM", "CAM", "LM", "RM"].includes(position)) {
+    return "Midfielder";
+  }
+  return "attacker";
+}
 function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
   const t = translations[language];
-
+  const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [positionFilter, setPositionFilter] = useState<PlayerPosition | "all">(
@@ -103,6 +115,25 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
         <div>
           <h1>👥 {t.players}</h1>
           <p>{t.playersDescriptionPage}</p>
+        </div>
+      </div>
+
+      <div className="players-overview">
+        <div className="players-overview-card overview-blue">
+          <span>👥 {t.players}</span>
+          <strong>{playerList.length}</strong>
+        </div>
+
+        <div className="players-overview-card overview-green">
+          <span>🛡️{t.clubsLabel}</span>
+          <strong>{teams.length}</strong>
+        </div>
+
+        <div className="players-overview-card overview-orange">
+          <span>📋 {t.playersPositionsLabel}</span>
+          <strong>
+            {new Set(playerList.map((player) => player.position)).size}
+          </strong>
         </div>
       </div>
 
@@ -392,6 +423,15 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                           <strong>{player.minutesPlayed ?? 0}</strong>
                           <span>{statLabels.minutes}</span>
                         </div>
+                        <button
+                          type="button"
+                          className="player-profile-link"
+                          onClick={() => setSelectedPlayer(player)}
+                          aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
+                        >
+                          {t.playerDetails}
+                          <span aria-hidden="true">→</span>
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -404,7 +444,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
       {selectedPlayer && (
         <div className="modal-overlay" onClick={() => setSelectedPlayer(null)}>
           <div
-            className="modal player-details-modal"
+            className={`modal player-details-modal position-${getPositionGroup(selectedPlayer.position)}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="player-details-title"
@@ -431,8 +471,13 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                   </span>
                 </div>
 
-                <p className="player-details-team">{selectedPlayer.team}</p>
+                <div className="player-card-club player-details-team">
+                  {teamLogos[selectedPlayer.team] && (
+                    <img src={teamLogos[selectedPlayer.team]} alt="" />
+                  )}
 
+                  <span>{selectedPlayer.team}</span>
+                </div>
                 <span className="player-details-position">
                   {selectedPlayer.position}
                 </span>

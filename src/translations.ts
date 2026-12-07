@@ -475,7 +475,9 @@ const translationCatalog = {
     cleanSheetsStat: "Clean sheets",
     penaltySavesStat: "Penalty's gestopt",
     goalsConcededStat: "Tegengoals",
-
+    playersPositionsLabel: "Posities",
+    playersCardsView: "Kaarten",
+    playersListView: "Lijst",
     // ==================== SPELERSFORMULIER ====================
     playerFormAddTitle: "Speler toevoegen",
     playerFormEditTitle: "Speler bewerken",
@@ -688,7 +690,7 @@ const translationCatalog = {
     rankingClubLabel: "Club",
     rankingStatisticColumn: "Statistiek",
     rankingMinutesSuffix: " min",
-        // ==================== ACTIVITEITENLOGBOEK ====================
+    // ==================== ACTIVITEITENLOGBOEK ====================
     auditLogTitle: "Activiteitenlogboek",
     auditLogDescription: "Bekijk wijzigingen binnen de Football Tracker.",
     auditLogRefresh: "Vernieuwen",
@@ -701,7 +703,8 @@ const translationCatalog = {
     auditLogLoading: "Activiteiten laden...",
     auditLogError: "Activiteitenlogboek ophalen mislukt.",
     auditLogNoResults: "Geen activiteiten gevonden",
-    auditLogNoResultsDescription: "Er zijn geen activiteiten die aan de filters voldoen.",
+    auditLogNoResultsDescription:
+      "Er zijn geen activiteiten die aan de filters voldoen.",
     auditLogDateTime: "Datum en tijd",
     auditLogUser: "Gebruiker",
     auditLogName: "Naam",
@@ -1199,7 +1202,9 @@ const translationCatalog = {
     cleanSheetsStat: "Clean sheets",
     penaltySavesStat: "Penalties saved",
     goalsConcededStat: "Goals conceded",
-
+    playersPositionsLabel: "Positions",
+    playersCardsView: "Cards",
+    playersListView: "List",
     // ==================== PLAYER FORM ====================
     playerFormAddTitle: "Add player",
     playerFormEditTitle: "Edit player",
@@ -1410,7 +1415,7 @@ const translationCatalog = {
     rankingClubLabel: "Club",
     rankingStatisticColumn: "Statistic",
     rankingMinutesSuffix: " min",
-        // ==================== ACTIVITY LOG ====================
+    // ==================== ACTIVITY LOG ====================
     auditLogTitle: "Activity log",
     auditLogDescription: "View changes within the Football Tracker.",
     auditLogRefresh: "Refresh",
@@ -1938,7 +1943,9 @@ const translationCatalog = {
     cleanSheetsStat: "Zu-Null-Spiele",
     penaltySavesStat: "Gehaltene Elfmeter",
     goalsConcededStat: "Gegentore",
-
+    playersPositionsLabel: "Positionen",
+    playersCardsView: "Karten",
+    playersListView: "Liste",
     // ==================== SPIELERSEITE: DETAILANSICHT ====================
     playersDescriptionPage: "Sieh dir die Spieler und ihre Statistiken an.",
     searchForPlayer: "Spieler suchen",
@@ -2173,7 +2180,7 @@ const translationCatalog = {
     rankingClubLabel: "Verein",
     rankingStatisticColumn: "Statistik",
     rankingMinutesSuffix: " Min.",
-        // ==================== AKTIVITÄTSPROTOKOLL ====================
+    // ==================== AKTIVITÄTSPROTOKOLL ====================
     auditLogTitle: "Aktivitätsprotokoll",
     auditLogDescription: "Änderungen im Football Tracker anzeigen.",
     auditLogRefresh: "Aktualisieren",
@@ -2186,7 +2193,8 @@ const translationCatalog = {
     auditLogLoading: "Aktivitäten werden geladen...",
     auditLogError: "Aktivitätsprotokoll konnte nicht geladen werden.",
     auditLogNoResults: "Keine Aktivitäten gefunden",
-    auditLogNoResultsDescription: "Keine Aktivitäten entsprechen den ausgewählten Filtern.",
+    auditLogNoResultsDescription:
+      "Keine Aktivitäten entsprechen den ausgewählten Filtern.",
     auditLogDateTime: "Datum und Uhrzeit",
     auditLogUser: "Benutzer",
     auditLogName: "Name",
@@ -2700,7 +2708,9 @@ const translationCatalog = {
     cleanSheetsStat: "Matchs sans encaisser de but",
     penaltySavesStat: "Penaltys arrêtés",
     goalsConcededStat: "Buts encaissés",
-
+    playersPositionsLabel: "Postes",
+    playersCardsView: "Cartes",
+    playersListView: "Liste",
     // ==================== PLAYER FORM ====================
     playerFormAddTitle: "Ajouter un joueur",
     playerFormEditTitle: "Modifier un joueur",
@@ -2913,11 +2923,12 @@ const translationCatalog = {
     rankingClubLabel: "Club",
     rankingStatisticColumn: "Statistique",
     rankingMinutesSuffix: " min",
-        // ==================== JOURNAL D’ACTIVITÉ ====================
+    // ==================== JOURNAL D’ACTIVITÉ ====================
     auditLogTitle: "Journal d’activité",
     auditLogDescription: "Consultez les modifications dans Football Tracker.",
     auditLogRefresh: "Actualiser",
-    auditLogSearchPlaceholder: "Rechercher un utilisateur, un club ou un joueur...",
+    auditLogSearchPlaceholder:
+      "Rechercher un utilisateur, un club ou un joueur...",
     auditLogAction: "Action",
     auditLogEntity: "Élément",
     auditLogAllActions: "Toutes les actions",
@@ -2926,7 +2937,8 @@ const translationCatalog = {
     auditLogLoading: "Chargement des activités...",
     auditLogError: "Impossible de charger le journal d’activité.",
     auditLogNoResults: "Aucune activité trouvée",
-    auditLogNoResultsDescription: "Aucune activité ne correspond aux filtres sélectionnés.",
+    auditLogNoResultsDescription:
+      "Aucune activité ne correspond aux filtres sélectionnés.",
     auditLogDateTime: "Date et heure",
     auditLogUser: "Utilisateur",
     auditLogName: "Nom",
@@ -3430,7 +3442,9 @@ const translationCatalog = {
     cleanSheetsStat: "Partidos sin encajar goles",
     penaltySavesStat: "Penaltis parados",
     goalsConcededStat: "Goles encajados",
-
+    playersPositionsLabel: "Posiciones",
+    playersCardsView: "Tarjetas",
+    playersListView: "Lista",
     // ==================== PLAYER FORM ====================
     playerFormAddTitle: "Añadir jugador",
     playerFormEditTitle: "Editar jugador",
@@ -3642,7 +3656,7 @@ const translationCatalog = {
     rankingClubLabel: "Club",
     rankingStatisticColumn: "Estadística",
     rankingMinutesSuffix: " min",
-        // ==================== REGISTRO DE ACTIVIDAD ====================
+    // ==================== REGISTRO DE ACTIVIDAD ====================
     auditLogTitle: "Registro de actividad",
     auditLogDescription: "Consulta los cambios en Football Tracker.",
     auditLogRefresh: "Actualizar",
@@ -3655,7 +3669,8 @@ const translationCatalog = {
     auditLogLoading: "Cargando actividades...",
     auditLogError: "No se pudo cargar el registro de actividad.",
     auditLogNoResults: "No se encontraron actividades",
-    auditLogNoResultsDescription: "Ninguna actividad coincide con los filtros seleccionados.",
+    auditLogNoResultsDescription:
+      "Ninguna actividad coincide con los filtros seleccionados.",
     auditLogDateTime: "Fecha y hora",
     auditLogUser: "Usuario",
     auditLogName: "Nombre",
@@ -4166,7 +4181,9 @@ const translationCatalog = {
     cleanSheetsStat: "Jogos sem sofrer golos",
     penaltySavesStat: "Penáltis defendidos",
     goalsConcededStat: "Golos sofridos",
-
+    playersPositionsLabel: "Posições",
+    playersCardsView: "Cartões",
+    playersListView: "Lista",
     // ==================== PLAYER FORM ====================
     playerFormAddTitle: "Adicionar jogador",
     playerFormEditTitle: "Editar jogador",
@@ -4380,7 +4397,7 @@ const translationCatalog = {
     rankingClubLabel: "Clube",
     rankingStatisticColumn: "Estatística",
     rankingMinutesSuffix: " min",
-        // ==================== REGISTO DE ATIVIDADE ====================
+    // ==================== REGISTO DE ATIVIDADE ====================
     auditLogTitle: "Registo de atividade",
     auditLogDescription: "Consulte as alterações no Football Tracker.",
     auditLogRefresh: "Atualizar",
@@ -4393,7 +4410,8 @@ const translationCatalog = {
     auditLogLoading: "A carregar atividades...",
     auditLogError: "Não foi possível carregar o registo de atividade.",
     auditLogNoResults: "Nenhuma atividade encontrada",
-    auditLogNoResultsDescription: "Nenhuma atividade corresponde aos filtros selecionados.",
+    auditLogNoResultsDescription:
+      "Nenhuma atividade corresponde aos filtros selecionados.",
     auditLogDateTime: "Data e hora",
     auditLogUser: "Utilizador",
     auditLogName: "Nome",
@@ -4435,5 +4453,4 @@ export const translations = {
     ...translationCatalog.de,
   },
 } as const;
-export const auditLogTranslations = {
-};
+export const auditLogTranslations = {};
