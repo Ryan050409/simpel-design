@@ -91,23 +91,16 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
       }
     });
 
-  const statLabels = {
-    goals: t.goalsStat,
-    assists: t.assistsStat,
-    tackles: t.tacklesStat,
-    interceptions: t.interceptionsStat,
-    saves: t.savesStat,
-    oneVsOne: t.oneVsOneSavesStat,
-    matches: t.matchesStat,
-    minutes: t.minutesStat,
-    blocks: t.blocksStat,
-    clearances: t.clearancesStat,
-    duelsWon: t.duelsWonStat,
-    fouls: t.foulsStat,
-    cleanSheets: t.cleanSheetsStat,
-    penaltySaves: t.penaltySavesStat,
-    goalsConceded: t.goalsConcededStat,
-  };
+const statLabels = {
+  goals: t.goalsStat,
+  assists: t.assistsStat,
+  tackles: t.tacklesStat,
+  interceptions: t.interceptionsStat,
+  saves: t.savesStat,
+  oneVsOne: t.oneVsOneSavesStat,
+  matches: t.matchesStat,
+  minutes: t.minutesStat,
+};
 
   return (
     <div className="players-page">
@@ -481,136 +474,195 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
       </div>
 
       {selectedPlayer && (
-        <div className="modal-overlay" onClick={() => setSelectedPlayer(null)}>
-          <div
-            className={`modal player-details-modal position-${getPositionGroup(selectedPlayer.position)}`}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="player-details-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              className="modal-close"
-              type="button"
-              aria-label={t.closePlayerDetails}
-              onClick={() => setSelectedPlayer(null)}
-            >
-              ×
-            </button>
-
-            <div className="player-details-header">
-              <div className="player-details-info">
-                <div className="player-details-name-row">
-                  <h2 id="player-details-title">
-                    {selectedPlayer.firstname} {selectedPlayer.lastname}
-                  </h2>
-
-                  <span className="player-details-number">
-                    #{selectedPlayer.number}
-                  </span>
-                </div>
-
-                <div className="player-card-club player-details-team">
-                  {teamLogos[selectedPlayer.team] && (
-                    <img src={teamLogos[selectedPlayer.team]} alt="" />
-                  )}
-
-                  <span>{selectedPlayer.team}</span>
-                </div>
-                <span className="player-details-position">
-                  {selectedPlayer.position}
-                </span>
-              </div>
-            </div>
-
-            <div className="player-details-section">
-              <h3>{t.playerFormGeneralSection}</h3>
-              <div className="player-details-stats">
-                <div className="player-stat">
-                  <strong>{selectedPlayer.matches}</strong>
-                  <span>{statLabels.matches}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.minutesPlayed}</strong>
-                  <span>{statLabels.minutes}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="player-details-section">
-              <h3>{t.playerAttackingSection}</h3>
-              <div className="player-details-stats">
-                <div className="player-stat">
-                  <strong>{selectedPlayer.goals}</strong>
-                  <span>{statLabels.goals}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.assists}</strong>
-                  <span>{statLabels.assists}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="player-details-section">
-              <h3>{t.playerDefendingSection}</h3>
-              <div className="player-details-stats">
-                <div className="player-stat">
-                  <strong>{selectedPlayer.tackles ?? 0}</strong>
-                  <span>{statLabels.tackles}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.interceptions ?? 0}</strong>
-                  <span>{statLabels.interceptions}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.blocks ?? 0}</strong>
-                  <span>{statLabels.blocks}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.clearances ?? 0}</strong>
-                  <span>{statLabels.clearances}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.duelsWon ?? 0}</strong>
-                  <span>{statLabels.duelsWon}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.fouls ?? 0}</strong>
-                  <span>{statLabels.fouls}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="player-details-section">
-              <h3>{t.playerGoalkeeperSection}</h3>
-              <div className="player-details-stats">
-                <div className="player-stat">
-                  <strong>{selectedPlayer.saves ?? 0}</strong>
-                  <span>{statLabels.saves}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.oneVSOneSaves ?? 0}</strong>
-                  <span>{statLabels.oneVsOne}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.cleanSheets ?? 0}</strong>
-                  <span>{statLabels.cleanSheets}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.penaltySaves ?? 0}</strong>
-                  <span>{statLabels.penaltySaves}</span>
-                </div>
-                <div className="player-stat">
-                  <strong>{selectedPlayer.goalsConceded ?? 0}</strong>
-                  <span>{statLabels.goalsConceded}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PlayerDetails
+          key={selectedPlayer.id}
+          selectedPlayer={selectedPlayer}
+          language={language}
+          onClose={() => setSelectedPlayer(null)}
+        />
       )}
     </div>
   );
 }
 
+type PlayerDetailsProps = {
+  selectedPlayer: Player;
+  language: Language;
+  onClose: () => void;
+};
+
+export function PlayerDetails({
+  selectedPlayer,
+  language,
+  onClose,
+}: PlayerDetailsProps) {
+  const t = translations[language];
+
+  const sections = [
+    {
+      id: "general",
+      title: t.playerFormGeneralSection,
+      stats: [
+        {
+          label: t.matchesStat,
+          value: selectedPlayer.matches,
+        },
+        {
+          label: t.minutesStat,
+          value: selectedPlayer.minutesPlayed,
+        },
+      ],
+    },
+    {
+      id: "attack",
+      title: t.playerAttackingSection,
+      stats: [
+        {
+          label: t.goalsStat,
+          value: selectedPlayer.goals,
+        },
+        {
+          label: t.assistsStat,
+          value: selectedPlayer.assists,
+        },
+      ],
+    },
+    {
+      id: "defense",
+      title: t.playerDefendingSection,
+      stats: [
+        {
+          label: t.tacklesStat,
+          value: selectedPlayer.tackles,
+        },
+        {
+          label: t.interceptionsStat,
+          value: selectedPlayer.interceptions,
+        },
+        {
+          label: t.blocksStat,
+          value: selectedPlayer.blocks,
+        },
+        {
+          label: t.clearancesStat,
+          value: selectedPlayer.clearances,
+        },
+        {
+          label: t.duelsWonStat,
+          value: selectedPlayer.duelsWon,
+        },
+        {
+          label: t.foulsStat,
+          value: selectedPlayer.fouls,
+        },
+      ],
+    },
+    {
+      id: "goalkeeping",
+      title: t.playerGoalkeeperSection,
+      stats: [
+        {
+          label: t.savesStat,
+          value: selectedPlayer.saves,
+        },
+        {
+          label: t.oneVsOneSavesStat,
+          value: selectedPlayer.oneVSOneSaves,
+        },
+        {
+          label: t.cleanSheetsStat,
+          value: selectedPlayer.cleanSheets,
+        },
+        {
+          label: t.penaltySavesStat,
+          value: selectedPlayer.penaltySaves,
+        },
+        {
+          label: t.goalsConcededStat,
+          value: selectedPlayer.goalsConceded,
+        },
+      ],
+    },
+  ];
+
+  return (
+    <div
+      className="modal-overlay"
+      onClick={onClose}
+    >
+      <div
+        className={`modal player-details-modal position-${getPositionGroup(
+          selectedPlayer.position,
+        )}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="player-details-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          className="modal-close"
+          type="button"
+          aria-label={t.closePlayerDetails}
+          onClick={onClose}
+        >
+          ×
+        </button>
+
+        <div className="player-details-header">
+          <div className="player-details-info">
+            <div className="player-details-name-row">
+              <h2 id="player-details-title">
+                {selectedPlayer.firstname}{" "}
+                {selectedPlayer.lastname}
+              </h2>
+
+              <span className="player-details-number">
+                #{selectedPlayer.number}
+              </span>
+            </div>
+
+            <div className="player-card-club player-details-team">
+              {teamLogos[selectedPlayer.team] && (
+                <img
+                  src={teamLogos[selectedPlayer.team]}
+                  alt=""
+                />
+              )}
+
+              <span>{selectedPlayer.team}</span>
+            </div>
+
+            <span className="player-details-position">
+              {selectedPlayer.position}
+            </span>
+          </div>
+        </div>
+
+        {sections.map((section) => (
+          <div
+            className="player-details-section"
+            key={section.id}
+          >
+            <h3>{section.title}</h3>
+
+            <div className="player-details-stats">
+              {section.stats.map((stat) => (
+                <div
+                  className="player-stat"
+                  key={stat.label}
+                >
+                  <strong>{stat.value ?? "—"}</strong>
+                  <span>{stat.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default PlayersPage;
+
+      

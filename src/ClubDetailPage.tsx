@@ -4,6 +4,7 @@ import type { Match, Player, Team } from "./types";
 import { translations, type Language } from "./translations";
 import teamLogos from "./teamLogos";
 import { MatchCenter } from "./MatchesPage";
+import { PlayerDetails} from "./PlayersPage";
 
 type ClubTab = "overview" | "matches" | "squad" | "statistics";
 type ClubDetailPageProps = {
@@ -179,6 +180,35 @@ function isUpcomingMatch(match: Match, now: Date): boolean {
 
   return timestamp >= (hasKickoffTime ? now.getTime() : today.getTime());
 }
+function getSquadPositionGroup(position: Player["position"]) {
+  switch (position) {
+    case "GK":
+      return "goalkeeper";
+
+    case "CB":
+    case "LB":
+    case "RB":
+    case "LWB":
+    case "RWB":
+      return "defender";
+
+    case "CDM":
+    case "CM":
+    case "CAM":
+    case "LM":
+    case "RM":
+      return "midfielder";
+
+    case "LW":
+    case "RW":
+    case "CF":
+    case "ST":
+      return "attacker";
+
+    default:
+      return "other";
+  }
+}
 function ClubDetailPage({
   teams,
   matches,
@@ -191,6 +221,7 @@ function ClubDetailPage({
 
   const [activeTab, setActiveTab] = useState<ClubTab>("overview");
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [clubMatchFilter, setClubMatchFilter] = useState<
     "all" | "played" | "upcoming"
   >("all");
@@ -325,6 +356,35 @@ function ClubDetailPage({
         a.number - b.number ||
         a.lastname.localeCompare(b.lastname, localeByLanguage[language]),
     );
+  const squadGroups = [
+    {
+      id: "goalkeeper",
+      label: t.clubSquadGoalkeepers,
+    },
+    {
+      id: "defender",
+      label: t.clubSquadDefenders,
+    },
+    {
+      id: "midfielder",
+      label: t.clubSquadMidfielders,
+    },
+    {
+      id: "attacker",
+      label: t.clubSquadAttackers,
+    },
+    {
+      id: "other",
+      label: t.clubSquadOther,
+    },
+  ]
+    .map((group) => ({
+      ...group,
+      players: clubPlayers.filter(
+        (player) => getSquadPositionGroup(player.position) === group.id,
+      ),
+    }))
+    .filter((group) => group.players.length > 0);
   const clubHighlights = [
     {
       id: "goals",
@@ -766,19 +826,64 @@ function ClubDetailPage({
           {clubPlayers.length === 0 ? (
             <p className="club-detail-empty">{t.noPlayersForTeam}</p>
           ) : (
-            <ul className="club-squad-list">
-              {clubPlayers.map((player) => (
-                <li className="club-squad-row" key={player.id}>
-                  <span className="club-squad-number">{player.number}</span>
+            <div className="club-squad-groups">
+              {squadGroups.map((group) => (
+                <section
+                  className={`club-squad-group position-${group.id}`}
+                  key={group.id}
+                >
+                  <div className="club-squad-heading">
+                    <h3>{group.label}</h3>
+                    <span>{group.players.length}</span>
+                  </div>
 
-                  <strong className="club-squad-name">
-                    {player.firstname} {player.lastname}
-                  </strong>
+                  <ul className="club-squad-list">
+                    {group.players.map((player) => (
+                      <li key={player.id}>
+                        <button
+                          type="button"
+                          className="club-squad-row"
+                          aria-haspopup="dialog"
+                          onClick={() => setSelectedPlayer(player)}
+                        >
+                          <span className="club-squad-number">
+                            {player.number}
+                          </span>
+                          <span className="club-squad-identity">
+                            <strong className="club-squad-name">
+                              {player.firstname} {player.lastname}
+                            </strong>
+                            <span className="club-squad-position">
+                              {player.position || "-"}
+                            </span>
+                          </span>
+                          <span className="club-squad-stats">
+                            <span className="club-squad-stat">
+                              <strong>{player.matches ?? "—"}</strong>
+                              <small>{t.matchesStat}</small>
+                            </span>
+                            <span className="club-squad-stat">
+                              <strong>{player.goals ?? "—"}</strong>
+                              <small>{t.goalsStat}</small>
+                            </span>
 
-                  <span className="club-squad-position">{player.position}</span>
-                </li>
+                            <span className="club-squad-stat">
+                              <strong>{player.assists ?? "—"}</strong>
+                              <small>{t.assistsStat}</small>
+                            </span>
+                          </span>
+
+                          <span className="club-squad-arrow" aria-hidden="true">
+                            {" "}
+                            ›
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           )}
         </section>
       )}
@@ -803,6 +908,15 @@ function ClubDetailPage({
           matches={matches}
           language={language}
           onClose={() => setSelectedMatch(null)}
+        />
+      )}
+
+      {selectedPlayer && (
+        <PlayerDetails
+          key={selectedPlayer.id}
+          selectedPlayer={selectedPlayer}
+          language={language}
+          onClose={() => setSelectedPlayer(null)}
         />
       )}
     </main>

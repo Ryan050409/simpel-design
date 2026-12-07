@@ -5932,12 +5932,12 @@ a:focus-visible {
   text-decoration: underline;
 }
 
-.players-page .player-details-modal .player-details-position {
+.player-details-modal .player-details-position {
   color: var(--position-color, var(--accent));
   border: 1px solid var(--position-color, var(--accent));
 }
 
-.players-page .player-details-team img {
+.player-details-modal .player-details-team img {
   width: 28px;
   height: 28px;
 }
@@ -7600,6 +7600,42 @@ a:focus-visible {
 
 /* Spelersselectie */
 
+.club-squad-groups {
+  display: grid;
+  gap: 30px;
+}
+
+.club-squad-group {
+  min-width: 0;
+}
+
+.club-squad-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-left: 12px;
+  border-left: 4px solid
+    var(--position-color, var(--accent));
+}
+
+.club-squad-heading h3 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.club-squad-heading > span {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--position-color, var(--accent));
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
 .club-squad-list {
   display: grid;
   gap: 8px;
@@ -7608,15 +7644,26 @@ a:focus-visible {
   list-style: none;
 }
 
-.club-squad-row {
+.app .club-detail-page .club-squad-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  width: 100%;
+  grid-template-columns:
+    44px minmax(0, 1fr) minmax(0, 0.9fr) 14px;
   align-items: center;
   gap: 14px;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border: 1px solid var(--border-color);
+  border-left: 3px solid
+    var(--position-color, var(--accent));
   border-radius: 12px;
   background: var(--card-background);
+  color: var(--text-color);
+  text-align: left;
+}
+
+.app .club-detail-page .club-squad-row:hover {
+  border-color: var(--position-color, var(--accent));
+  background: var(--accent-soft);
 }
 
 .club-squad-number {
@@ -7624,27 +7671,69 @@ a:focus-visible {
   width: 40px;
   height: 40px;
   place-items: center;
+  border: 1px solid
+    var(--position-color, var(--accent));
   border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--position-color, var(--accent));
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
-.club-squad-name {
+.club-squad-identity {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.club-squad-name {
   overflow-wrap: anywhere;
   color: var(--text-color);
   font-size: 0.95rem;
+  font-weight: 750;
 }
 
 .club-squad-position {
-  padding: 6px 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  color: var(--text-color);
+  color: var(--position-color, var(--accent));
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.club-squad-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.club-squad-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.club-squad-stat strong {
+  color: var(--text-color);
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.club-squad-stat small {
+  color: var(--text-secondary, #64748b);
+  font-size: 0.7rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.club-squad-arrow {
+  color: var(--position-color, var(--accent));
+  font-size: 1.5rem;
+  font-weight: 500;
+  text-align: right;
 }
 
 /* Wedstrijdentabblad */
@@ -7846,14 +7935,38 @@ a:focus-visible {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.club-squad-row {
+
+.club-squad-groups {
+  gap: 24px;
+}
+
+.app .club-detail-page .club-squad-row {
+  grid-template-columns: 36px minmax(0, 1fr) 14px;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 12px;
+}
+
+.club-squad-number {
+  width: 34px;
+  height: 34px;
 }
 
 .club-squad-name {
   font-size: 0.85rem;
 }
+
+.club-squad-stats {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.club-squad-arrow {
+  grid-column: 3;
+  grid-row: 1;
+}
+
 .club-match-team {
   flex-direction: column;
   gap: 8px;
