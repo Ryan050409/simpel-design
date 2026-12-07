@@ -84,6 +84,14 @@ function AppContent() {
     return savedTheme === "light" ? "light" : "dark";
   });
 
+  type DataLoadStatus = "loading" | "ready" | "error";
+
+  const [playersStatus, setPlayersStatus] = useState<DataLoadStatus>("loading");
+
+  const [matchesStatus, setMatchesStatus] = useState<DataLoadStatus>("loading");
+
+  const [teamsStatus, setTeamsStatus] = useState<DataLoadStatus>("loading");
+
   const [playerList, setPlayerList] = useState<Player[]>([]);
 
   useEffect(() => {
@@ -91,8 +99,10 @@ function AppContent() {
       try {
         const data = await getPlayers();
         setPlayerList(data);
+        setPlayersStatus("ready");
       } catch (error) {
         console.error("Fout bij ophalen van spelers:", error);
+        setPlayersStatus("error");
       }
     }
 
@@ -100,30 +110,43 @@ function AppContent() {
   }, []);
 
   const [matches, setMatches] = useState<Match[]>([]);
+
   useEffect(() => {
     async function loadMatches() {
       try {
         const data = await getMatches();
         setMatches(data);
+        setMatchesStatus("ready");
       } catch (error) {
         console.error("Fout bij ophalen van wedstrijden", error);
+        setMatchesStatus("error");
       }
     }
 
     loadMatches();
   }, []);
+
   const [teams, setTeams] = useState<Team[]>([]);
+
   useEffect(() => {
     async function loadTeams() {
       try {
         const data = await getTeams();
         setTeams(data);
+        setTeamsStatus("ready");
       } catch (error) {
         console.error("Fout bij ophalen van teams", error);
+        setTeamsStatus("error");
       }
     }
+
     loadTeams();
   }, []);
+
+  const clubDataStatuses = [playersStatus, matchesStatus, teamsStatus];
+
+  const clubDataLoading = clubDataStatuses.includes("loading");
+  const clubDataError = clubDataStatuses.includes("error");
 
   useEffect(() => {
     localStorage.setItem("players", JSON.stringify(playerList));
@@ -713,17 +736,32 @@ function AppContent() {
             />
           }
         />
+
         <Route
           path="/competitie/clubs/:clubId"
           element={
-            <ClubDetailPage
-              teams={teams}
-              matches={matches}
-              playerList={playerList}
-              favoriteTeam={team}
-              onSetFavorite={setTeam}
-              language={language}
-            />
+            clubDataError ? (
+              <main className="club-detail-page">
+                <p className="club-detail-empty" role="alert">
+                  {t.error}
+                </p>
+              </main>
+            ) : clubDataLoading ? (
+              <main className="club-detail-page">
+                <p className="club-detail-empty" role="status">
+                  {t.loading}
+                </p>
+              </main>
+            ) : (
+              <ClubDetailPage
+                teams={teams}
+                matches={matches}
+                playerList={playerList}
+                favoriteTeam={team}
+                onSetFavorite={setTeam}
+                language={language}
+              />
+            )
           }
         />
       </Routes>

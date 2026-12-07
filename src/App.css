@@ -8301,10 +8301,6 @@ a:focus-visible {
   border-top: 3px solid var(--club-accent);
 }
 
-.club-statistics .club-stat-card span {
-  overflow-wrap: anywhere;
-}
-
 .club-statistics .club-stat-card strong {
   overflow-wrap: anywhere;
 }
@@ -8616,10 +8612,6 @@ a:focus-visible {
     flex-basis: calc(100% - 68px);
   }
 
-  .club-overview-summary {
-    gap: 8px;
-  }
-
   .club-summary-card {
     padding: 12px 8px;
   }
@@ -8630,11 +8622,6 @@ a:focus-visible {
 
   .club-summary-card > strong {
     font-size: 1.5rem;
-  }
-
-  .club-overview-card,
-  .club-highlight-card {
-    padding: 16px;
   }
 
   .club-highlights-grid {

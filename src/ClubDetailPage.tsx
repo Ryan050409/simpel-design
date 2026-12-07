@@ -1163,15 +1163,15 @@ function ClubDetailPage({
           )}
         </div>
       )}
-{selectedMatch && (
-  <MatchCenter
-    key={selectedMatch.id}
-    selectedMatch={selectedMatch}
-    matches={matches}
-    language={language}
-    onClose={() => setSelectedMatch(null)}
-  />
-)}
+      {selectedMatch && (
+        <MatchCenter
+          key={selectedMatch.id}
+          selectedMatch={selectedMatch}
+          matches={matches}
+          language={language}
+          onClose={() => setSelectedMatch(null)}
+        />
+      )}
       {selectedPlayer && (
         <PlayerDetails
           key={selectedPlayer.id}
