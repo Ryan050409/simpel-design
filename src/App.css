@@ -3210,7 +3210,66 @@ a:focus-visible {
   color: var(--text-color);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
+/* Prijzenkast */
 
+.club-trophies-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit, minmax(min(100%, 220px), 1fr)
+  );
+  gap: 16px;
+}
+
+.club-trophy-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+  padding: 22px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--secondary-background);
+  text-align: center;
+}
+
+.club-trophy-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-size: 30px;
+}
+
+.club-trophy-count {
+  color: var(--text-color);
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.club-trophy-card h3 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.club-trophy-years {
+  margin: 0;
+  color: var(--muted-text-color);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.club-stadium-image {
+  display: block;
+  width: 100%;
+  max-width: 700px;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
 .dashboard-panel-icon {
   display: grid;
   place-items: center;

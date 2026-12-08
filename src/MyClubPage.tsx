@@ -4,7 +4,7 @@ import { translations, type Language } from "./translations.ts";
 import { Link } from "react-router-dom";
 import teamLogos from "./teamLogos.ts";
 import { getClubHistory } from "./api";
-import { trophyTypes } from "./clubHistory.ts"
+import { trophyTypes } from "./clubHistory.ts";
 function formatMatchDate(date: string, language: Language) {
   const locales: Record<Language, string> = {
     nl: "nl-NL",
@@ -89,85 +89,55 @@ function MyClubPage({
     historyResult?.teamId === teamId ? historyResult?.data : undefined;
 
   const clubProfile = clubHistory?.profile;
-  const trophies = clubHistory?.trophies ?? []; 
+  const foundedDate = clubProfile?.foundedDate 
+  ? new Date(clubProfile.foundedDate) 
+  : null; 
 
-  const trophyLabels: Record<string, string> = { 
-      leagueTitle: t.trophyLeagueTitle,
-  knvbCup: t.trophyKnvbCup,
-  dutchSuperCup: t.trophyDutchSuperCup,
-  europeanCup: t.trophyEuropeanCup,
-  uefaCup: t.trophyUefaCup,
-  intercontinentalCup: t.trophyIntercontinentalCup,
-};
+  const formattedFoundedDate = 
+  foundedDate &&  !Number.isNaN(foundedDate.getTime())
+  ? foundedDate.toLocaleDateString( 
+    language === "sp" ? "es" : language, 
+    { 
+      day: "numeric", 
+      month: "long", 
+      year: "numeric", 
+      timeZone: "UTC"
+    },
+  )
+  : "-";
+  const trophies = clubHistory?.trophies ?? [];
 
-const categories = [ 
-  ...new Set ([ 
-    ...trophyTypes, 
-    ...trophies.map((trophy) => trophy.trophyType),
-  ]),
-];
-
-const trophyGroups = categories 
-.map((type) => { 
-  const years = trophies 
-  .filter((trophy) => trophy.trophyType === type) 
-  .map((trophy) => trophy.year) 
-  .sort((a, b) => b - a);
-
-  return { 
-    type, 
-    label: trophyLabels[type] ?? type, 
-    count: years.length, 
-    years,
+  const trophyLabels: Record<string, string> = {
+    leagueTitle: t.trophyLeagueTitle,
+    knvbCup: t.trophyKnvbCup,
+    dutchSuperCup: t.trophyDutchSuperCup,
+    europeanCup: t.trophyEuropeanCup,
+    uefaCup: t.trophyUefaCup,
+    intercontinentalCup: t.trophyIntercontinentalCup,
   };
-})
-.filter((group) => group.count > 0);
 
-{clubHistory && ( 
-  <section 
-  className="dashboard-panel"
-  aria-labelledby="club-trophies-heading"
-  > <div className="dashboard-section-heading">
-    <h2 id="club-trophies-heading"> 
-      {t.clubTrophies}
-      </h2>
-      <span className="dashboard-section-count"> 
-        {trophies.length}
-      </span>
-      </div> 
+  const categories = [
+    ...new Set([
+      ...trophyTypes,
+      ...trophies.map((trophy) => trophy.trophyType),
+    ]),
+  ];
 
-      {trophyGroups.length > 0 ? ( 
-       <div className="club-trophies-grid"> 
-       {trophyGroups.map((group) => ( 
-        <article 
-      className="club-trophy-card"
-      key={group.type}  
-      > 
-      <span 
-      className="club-trophy-icon"
-      aria-hidden="true" 
-      >
-        🏆
-        </span>
-        <strong className="club-trophy-count"> 
-          {group.count}
-        </strong>
-        
-        <h3>{group.label}</h3>
+  const trophyGroups = categories
+    .map((type) => {
+      const years = trophies
+        .filter((trophy) => trophy.trophyType === type)
+        .map((trophy) => trophy.year)
+        .sort((a, b) => b - a);
 
-        <p className="club-trophy-years"> 
-          {group.years.join(" . ")}
-        </p>
-        </article>
-       ))}
-      </div>
-      ) : ( 
-        <p className="dashboard-empty-note"> 
-        {t.clubNoTrophies}
-        </p>
-      )}
-  </section> 
-)}
+      return {
+        type,
+        label: trophyLabels[type] ?? type,
+        count: years.length,
+        years,
+      };
+    })
+    .filter((group) => group.count > 0);
   // Alle wedstrijden van het favoriete team
   const teamMatches = matches.filter(
     (match) => match.home === team || match.away === team,
@@ -396,17 +366,91 @@ const trophyGroups = categories
           ) : clubHistory === null ? (
             <p role="alert">{t.error}</p>
           ) : (
-            <dl>
-              <dt>{t.clubHistoryCity}</dt>
-              <dd>{clubProfile?.city ||  "-"}</dd>
+            <dl className="club-profile-details">
+  <dt>{t.clubFoundedDate}</dt>
+  <dd>{formattedFoundedDate}</dd>
 
-              <dt>{t.clubStadiumCapacity}</dt>
-              <dd> 
-                {clubProfile?.stadiumCapacity != null 
-                ? numberFormatter.format(clubProfile.stadiumCapacity)
-              : "-"}
-              </dd>
-            </dl>
+  <dt>{t.clubHistoryCity}</dt>
+  <dd>{clubProfile?.city || "—"}</dd>
+
+  <dt>{t.clubNickname}</dt>
+  <dd>{clubProfile?.nickname || "—"}</dd>
+
+  <dt>{t.clubColors}</dt>
+  <dd>{clubProfile?.clubColors || "—"}</dd>
+
+  <dt>{t.clubStadium}</dt>
+  <dd>{clubProfile?.stadium || "—"}</dd>
+
+  <dt>{t.clubStadiumCapacity}</dt>
+  <dd>
+    {clubProfile?.stadiumCapacity != null
+      ? numberFormatter.format(clubProfile.stadiumCapacity)
+      : "—"}
+  </dd>
+
+  <dt>{t.clubStadiumOpenedYear}</dt>
+  <dd>{clubProfile?.stadiumOpenedYear ?? "—"}</dd>
+
+  <dt>{t.clubWebsite}</dt>
+<dd>
+  {clubProfile?.websiteUrl &&
+  /^https?:\/\//i.test(clubProfile.websiteUrl) ? (
+    <a
+      href={clubProfile.websiteUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {clubProfile.websiteUrl}
+    </a>
+  ) : (
+    "—"
+  )}
+</dd>
+  {clubProfile?.stadiumImagePath && (
+    <>
+      <dt>{t.clubStadium}</dt>
+      <dd>
+        <img
+          className="club-stadium-image"
+          src={clubProfile.stadiumImagePath}
+          alt={clubProfile.stadium || t.clubStadium}
+          loading="lazy"
+        />
+      </dd>
+    </>
+  )}
+</dl>
+          )}
+        </section>
+      )}
+      {clubHistory && (
+        <section
+          className="dashboard-panel"
+          aria-labelledby="club-trophies-heading"
+        >
+          {" "}
+          <div className="dashboard-section-heading">
+            <h2 id="club-trophies-heading">{t.clubTrophies}</h2>
+            <span className="dashboard-section-count">{trophies.length}</span>
+          </div>
+          {trophyGroups.length > 0 ? (
+            <div className="club-trophies-grid">
+              {trophyGroups.map((group) => (
+                <article className="club-trophy-card" key={group.type}>
+                  <span className="club-trophy-icon" aria-hidden="true">
+                    🏆
+                  </span>
+                  <strong className="club-trophy-count">{group.count}</strong>
+
+                  <h3>{group.label}</h3>
+
+                  <p className="club-trophy-years">{group.years.join(" . ")}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="dashboard-empty-note">{t.clubNoTrophies}</p>
           )}
         </section>
       )}
