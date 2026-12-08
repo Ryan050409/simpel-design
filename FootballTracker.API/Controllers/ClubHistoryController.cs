@@ -172,7 +172,118 @@ public class ClubHistoryController : ControllerBase
             });
         }
     }
+    // Meerdere trofeeën tegelijk toevoegen
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{teamId:int}/trophies/bulk")]
+    public async Task<IActionResult> CreateTrophiesBulk(
+        int teamId,
+        BulkTrophyInput input)
+    {
+        if (!await TeamExists(teamId))
+            return NotFound();
 
+        if (input.Trophies == null || input.Trophies.Count == 0)
+            return BadRequest("Geen trofeeën ontvangen.");
+
+        foreach (var group in input.Trophies)
+        {
+            if (string.IsNullOrWhiteSpace(group.Key) ||
+                group.Key.Trim().Length > 100 ||
+                group.Value == null ||
+                group.Value.Length == 0 ||
+                group.Value.Any(year => year < 1 || year > 9999))
+            {
+                return BadRequest(new
+                {
+                    code = "clubHistoryInvalidInput"
+                });
+            }
+        }
+
+        var existing = await _context.ClubTrophies
+            .Where(t => t.TeamId == teamId)
+            .Select(t => new { t.TrophyType, t.Year })
+            .ToListAsync();
+
+        var existingKeys = existing
+            .Select(t => (t.TrophyType.ToUpperInvariant(), t.Year))
+            .ToHashSet();
+
+        var newTrophies = new List<ClubTrophy>();
+        var skipped = 0;
+
+        foreach (var group in input.Trophies)
+        {
+            var type = group.Key.Trim();
+
+            foreach (var year in group.Value!)
+            {
+                if (!existingKeys.Add((type.ToUpperInvariant(), year)))
+                {
+                    skipped++;
+                    continue;
+                }
+
+                newTrophies.Add(new ClubTrophy
+                {
+                    TeamId = teamId,
+                    TrophyType = type,
+                    Year = year,
+                    SourceUrl = input.SourceUrl
+                });
+            }
+        }
+
+        if (newTrophies.Count == 0)
+        {
+            return Ok(new
+            {
+                added = 0,
+                skipped,
+                total = existing.Count
+            });
+        }
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            _context.ClubTrophies.AddRange(newTrophies);
+
+            await _context.SaveChangesAsync();
+
+            foreach (var trophy in newTrophies)
+            {
+                LogChange(
+                    "Create",
+                    "ClubTrophy",
+                    trophy.Id,
+                    null,
+                    JsonSerializer.Serialize(TrophyData(trophy))
+                );
+            }
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return Ok(new
+            {
+                added = newTrophies.Count,
+                skipped,
+                total = existing.Count + newTrophies.Count
+            });
+        }
+        catch (DbUpdateException ex) when (IsDuplicate(ex))
+        {
+            await transaction.RollbackAsync();
+
+            return Conflict(new
+            {
+                code = "clubTrophyAlreadyExists"
+            });
+        }
+    }
     // Trofee aanpassen
     [Authorize(Roles = "Admin")]
     [HttpPut("{teamId:int}/trophies/{id:int}")]
@@ -337,7 +448,12 @@ public class ClubHistoryController : ControllerBase
         public string? ClubColors { get; set; }
         public string? WebsiteUrl { get; set; }
     }
+    public class BulkTrophyInput
+    {
+        public Dictionary<string, int[]?>? Trophies { get; set; }
 
+        public string? SourceUrl { get; set; }
+    }
     public class TrophyInput
     {
         [Required]

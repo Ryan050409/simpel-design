@@ -3210,65 +3210,325 @@ a:focus-visible {
   color: var(--text-color);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
-/* Prijzenkast */
+/* Mijn club - Clubheader */
+
+.my-club-page .my-club-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 26px;
+  padding: clamp(20px, 4vw, 36px);
+  background:
+    linear-gradient(120deg, var(--accent-soft), transparent 85%),
+    var(--card-background);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-lg);
+}
+
+.my-club-identity {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 28px);
+  min-width: 0;
+}
+
+.my-club-logo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: clamp(76px, 12vw, 120px);
+  aspect-ratio: 1;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+}
+
+.my-club-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.my-club-title {
+  min-width: 0;
+  text-align:left;
+}
+
+.my-club-title h1 {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 5vw, 44px);
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.my-club-title p {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Clubgegevens */
+
+.my-club-facts,
+.my-club-stadium-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.my-club-facts > div,
+.my-club-stadium-facts > div {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--secondary-background);
+}
+
+.my-club-facts dt,
+.my-club-stadium-facts dt {
+  margin-bottom: 8px;
+  color: var(--muted-text-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.my-club-facts dd,
+.my-club-stadium-facts dd {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 16px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+/* Mijn club - Prijzenkast */
 
 .club-trophies-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit, minmax(min(100%, 220px), 1fr)
-  );
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: start;
+  gap: 14px;
 }
 
-.club-trophy-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.my-club-trophy {
   min-width: 0;
-  gap: 12px;
-  padding: 22px 16px;
+  overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   background: var(--secondary-background);
+}
+
+.my-club-trophy summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px 36px;
+  list-style: none;
+  cursor: pointer;
   text-align: center;
+}
+
+.my-club-trophy summary::-webkit-details-marker {
+  display: none;
+}
+
+.my-club-trophy summary::after {
+  content: "";
+  position: absolute;
+  bottom: 14px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--muted-text-color);
+  border-bottom: 2px solid var(--muted-text-color);
+  transform: rotate(45deg);
+}
+
+.my-club-trophy[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.my-club-trophy[open] {
+  border-color: var(--accent);
+}
+
+.my-club-trophy summary:hover {
+  background: var(--accent-soft);
+}
+
+.my-club-trophy summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 12px;
 }
 
 .club-trophy-icon {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
+  width: 76px;
+  height: 76px;
+  border-radius: 16px;
   background: var(--accent-soft);
-  font-size: 30px;
+  font-size: 42px;
 }
 
 .club-trophy-count {
   color: var(--text-color);
-  font-size: 36px;
+  font-size: 42px;
+  font-weight: 850;
   line-height: 1;
-  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
-.club-trophy-card h3 {
-  margin: 0;
+.my-club-trophy-name {
   color: var(--text-color);
-  font-size: 16px;
+  font-size: 14px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.club-trophy-years {
-  margin: 0;
-  color: var(--muted-text-color);
-  font-size: 13px;
-  line-height: 1.8;
+.my-club-trophy-years {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  padding: 16px;
+  border-top: 1px solid var(--border-color);
 }
+
+.my-club-trophy-years span {
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--card-background);
+  color: var(--muted-text-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Mijn club - Stadion */
+
+.my-club-page .my-club-stadium {
+  padding: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, var(--accent-soft), transparent 80%),
+    var(--card-background);
+}
+
 .club-stadium-image {
   display: block;
   width: 100%;
-  max-width: 700px;
-  height: auto;
-  border-radius: var(--radius-lg);
+  aspect-ratio: 16 / 6;
+  object-fit: cover;
+}
+
+.my-club-stadium-content {
+  padding: clamp(20px, 4vw, 30px);
+}
+
+.my-club-stadium-content h2 {
+  margin: 0 0 20px;
+  color: var(--text-color);
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.my-club-stadium-facts dd {
+  font-size: clamp(24px, 4vw, 32px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mijn club - Navigatie */
+
+.my-club-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+
+.my-club-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--secondary-background);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-color);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.my-club-links a span {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 20px;
+}
+
+.my-club-links a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Mijn club - Mobiel */
+
+@media (max-width: 600px) {
+  .my-club-page .my-club-hero {
+    gap: 18px;
+  }
+
+  .my-club-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-club-facts > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .my-club-facts > div,
+  .my-club-stadium-facts > div {
+    padding: 12px;
+  }
+
+  .club-trophies-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .my-club-trophy summary {
+    padding: 18px 10px 32px;
+  }
+
+  .club-trophy-icon {
+    width: 60px;
+    height: 60px;
+    font-size: 32px;
+  }
+
+  .club-trophy-count {
+    font-size: 32px;
+  }
+
+  .club-stadium-image {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 360px) {
+  .club-trophies-grid,
+  .my-club-facts {
+    grid-template-columns: 1fr;
+  }
 }
 .dashboard-panel-icon {
   display: grid;
@@ -3438,11 +3698,7 @@ a:focus-visible {
 
 .dashboard-stats-grid > .dashboard-stat-card:nth-child(-n + 4) {
   background:
-    linear-gradient(
-      145deg,
-      rgba(37, 99, 235, 0.08),
-      transparent 75%
-    ),
+    linear-gradient(145deg, rgba(37, 99, 235, 0.08), transparent 75%),
     var(--card-background);
 }
 

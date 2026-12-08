@@ -649,8 +649,6 @@ function AppContent() {
           path="/mijn-club"
           element={
             <MyClubPage
-              matches={matches}
-              playerList={playerList}
               team={team}
               language={language}
               teams={teams}

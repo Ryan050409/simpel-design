@@ -3,10 +3,11 @@ export const trophyTypes = [
   "knvbCup",
   "dutchSuperCup",
   "europeanCup",
+  "cupWinnersCup",
   "uefaCup",
+  "uefaSuperCup",
   "intercontinentalCup",
 ] as const;
-
 export type TrophyType = (typeof trophyTypes)[number];
 export type ClubTrophy = {
   type: TrophyType;
