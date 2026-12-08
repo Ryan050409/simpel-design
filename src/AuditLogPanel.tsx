@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getAuditLogs } from "./api";
-import type { AuditLog } from "./types";
+import type { AuditLog, Team } from "./types";
 import { translations, type Language } from "./translations";
 
 const PAGE_SIZE = 15;
@@ -57,25 +57,20 @@ function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function getEntityName(log: AuditLog): string {
-  const values = parseValues(log.newValues ?? log.oldValues);
+function getTrophyLabel(value: string, language: Language): string {
+  const t = translations[language];
+  const labels: Record<string, string> = {
+    leagueTitle: t.trophyLeagueTitle,
+    knvbCup: t.trophyKnvbCup,
+    dutchSuperCup: t.trophyDutchSuperCup,
+    europeanCup: t.trophyEuropeanCup,
+    uefaCup: t.trophyUefaCup,
+    intercontinentalCup: t.trophyIntercontinentalCup,
+  };
 
-  switch (log.entityType) {
-    case "Team":
-      return String(values.Name ?? `#${log.entityId}`);
-
-    case "Player":
-      return (
-        `${values.Firstname ?? ""} ${values.Lastname ?? ""}`.trim() ||
-        `#${log.entityId}`
-      );
-
-    case "Match":
-      return `${values.Home ?? "?"} - ${values.Away ?? "?"}`;
-
-    default:
-      return `#${log.entityId}`;
-  }
+  return Object.prototype.hasOwnProperty.call(labels, value)
+    ? labels[value]
+    : value;
 }
 
 function getChanges(log: AuditLog, language: Language) {
@@ -117,6 +112,18 @@ function getChanges(log: AuditLog, language: Language) {
     ExternalGameId: t.auditLogExternalId,
     HomeLineup: t.auditLogHomeLineup,
     AwayLineup: t.auditLogAwayLineup,
+    TeamId: `${t.rankingClubLabel} (ID)`,
+    FoundedDate: t.clubFoundedDate,
+    Stadium: t.clubStadium,
+    StadiumImagePath: t.clubStadiumImage,
+    StadiumCapacity: t.clubStadiumCapacity,
+    StadiumOpenedYear: t.clubStadiumOpenedYear,
+    Nickname: t.clubNickname,
+    ClubColors: t.clubColors,
+    WebsiteUrl: t.clubWebsite,
+    TrophyType: t.clubTrophyType,
+    Year: t.clubTrophyYear,
+    SourceUrl: t.clubTrophySource,
     Gegevens: t.auditLogData,
   };
 
@@ -130,6 +137,14 @@ function getChanges(log: AuditLog, language: Language) {
     ]),
   ];
 
+  function formatFieldValue(key: string, value: unknown) {
+    if (key === "TrophyType" && typeof value === "string" && value !== "") {
+      return getTrophyLabel(value, language);
+    }
+
+    return formatValue(value, language);
+  }
+
   return keys
     .filter(
       (key) =>
@@ -139,21 +154,62 @@ function getChanges(log: AuditLog, language: Language) {
     .map((key) => ({
       key,
       label: fieldLabels[key] ?? key,
-      oldValue: formatValue(oldValues[key], language),
-      newValue: formatValue(newValues[key], language),
+      oldValue: formatFieldValue(key, oldValues[key]),
+      newValue: formatFieldValue(key, newValues[key]),
     }));
 }
 
 type AuditLogPanelProps = {
   refreshKey: number;
   language: Language;
+  teams: Team[];
 };
 
 export default function AuditLogPanel({
   refreshKey,
   language,
+  teams,
 }: AuditLogPanelProps) {
   const t = translations[language];
+
+  function getEntityName(log: AuditLog): string {
+    const values = parseValues(log.newValues ?? log.oldValues);
+
+    switch (log.entityType) {
+      case "Team":
+        return String(values.Name ?? `#${log.entityId}`);
+
+      case "Player":
+        return (
+          `${values.Firstname ?? ""} ${values.Lastname ?? ""}`.trim() ||
+          `#${log.entityId}`
+        );
+
+      case "Match":
+        return `${values.Home ?? "?"} - ${values.Away ?? "?"}`;
+
+      case "ClubProfile":
+      case "ClubTrophy": {
+        const teamId = values.TeamId ??
+          (log.entityType === "ClubProfile" ? log.entityId : null);
+        const clubName =
+          teams.find((team) => team.id === teamId)?.name ??
+          (teamId === null ? "—" : `#${teamId}`);
+
+        if (log.entityType === "ClubProfile") return clubName;
+
+        const trophy = getTrophyLabel(
+          String(values.TrophyType ?? "—"),
+          language,
+        );
+
+        return `${clubName} - ${trophy} (${values.Year ?? "—"})`;
+      }
+
+      default:
+        return `#${log.entityId}`;
+    }
+  }
 
   const actionLabels: Record<string, string> = {
     Create: t.auditLogCreated,
@@ -169,6 +225,8 @@ export default function AuditLogPanel({
     Match: capitalize(t.dashboardMatchSingular),
     Player: capitalize(t.player),
     Team: t.rankingClubLabel,
+    ClubProfile: capitalize(t.clubProfile.toLowerCase()),
+    ClubTrophy: t.clubTrophies,
   };
 
   const [logs, setLogs] = useState<AuditLog[]>([]);

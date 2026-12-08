@@ -653,6 +653,7 @@ function AppContent() {
               playerList={playerList}
               team={team}
               language={language}
+              teams={teams}
             />
           }
         />

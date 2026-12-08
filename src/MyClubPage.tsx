@@ -1,8 +1,10 @@
-import type { Player, Match } from "./types.ts";
+import { useEffect, useState } from "react";
+import type { Player, Match, Team, ClubHistory } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import { Link } from "react-router-dom";
 import teamLogos from "./teamLogos.ts";
-
+import { getClubHistory } from "./api";
+import { trophyTypes } from "./clubHistory.ts"
 function formatMatchDate(date: string, language: Language) {
   const locales: Record<Language, string> = {
     nl: "nl-NL",
@@ -38,11 +40,134 @@ type MyClubPageProps = {
   playerList: Player[];
   team: string;
   language: Language;
+  teams: Team[];
 };
 
-function MyClubPage({ matches, playerList, team, language }: MyClubPageProps) {
+function MyClubPage({
+  matches,
+  playerList,
+  team,
+  language,
+  teams,
+}: MyClubPageProps) {
   const t = translations[language];
 
+  const teamId = teams.find((item) => item.name === team)?.id;
+
+  const [historyResult, setHistoryResult] = useState<{
+    teamId: number;
+    data: ClubHistory | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (teamId === undefined) return;
+
+    let cancelled = false;
+
+    async function loadHistory(id: number) {
+      try {
+        const data = await getClubHistory(id);
+
+        if (!cancelled) {
+          setHistoryResult({ teamId: id, data });
+        }
+      } catch {
+        if (!cancelled) {
+          setHistoryResult({ teamId: id, data: null });
+        }
+      }
+    }
+
+    void loadHistory(teamId);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [teamId]);
+
+  const clubHistory =
+    historyResult?.teamId === teamId ? historyResult?.data : undefined;
+
+  const clubProfile = clubHistory?.profile;
+  const trophies = clubHistory?.trophies ?? []; 
+
+  const trophyLabels: Record<string, string> = { 
+      leagueTitle: t.trophyLeagueTitle,
+  knvbCup: t.trophyKnvbCup,
+  dutchSuperCup: t.trophyDutchSuperCup,
+  europeanCup: t.trophyEuropeanCup,
+  uefaCup: t.trophyUefaCup,
+  intercontinentalCup: t.trophyIntercontinentalCup,
+};
+
+const categories = [ 
+  ...new Set ([ 
+    ...trophyTypes, 
+    ...trophies.map((trophy) => trophy.trophyType),
+  ]),
+];
+
+const trophyGroups = categories 
+.map((type) => { 
+  const years = trophies 
+  .filter((trophy) => trophy.trophyType === type) 
+  .map((trophy) => trophy.year) 
+  .sort((a, b) => b - a);
+
+  return { 
+    type, 
+    label: trophyLabels[type] ?? type, 
+    count: years.length, 
+    years,
+  };
+})
+.filter((group) => group.count > 0);
+
+{clubHistory && ( 
+  <section 
+  className="dashboard-panel"
+  aria-labelledby="club-trophies-heading"
+  > <div className="dashboard-section-heading">
+    <h2 id="club-trophies-heading"> 
+      {t.clubTrophies}
+      </h2>
+      <span className="dashboard-section-count"> 
+        {trophies.length}
+      </span>
+      </div> 
+
+      {trophyGroups.length > 0 ? ( 
+       <div className="club-trophies-grid"> 
+       {trophyGroups.map((group) => ( 
+        <article 
+      className="club-trophy-card"
+      key={group.type}  
+      > 
+      <span 
+      className="club-trophy-icon"
+      aria-hidden="true" 
+      >
+        🏆
+        </span>
+        <strong className="club-trophy-count"> 
+          {group.count}
+        </strong>
+        
+        <h3>{group.label}</h3>
+
+        <p className="club-trophy-years"> 
+          {group.years.join(" . ")}
+        </p>
+        </article>
+       ))}
+      </div>
+      ) : ( 
+        <p className="dashboard-empty-note"> 
+        {t.clubNoTrophies}
+        </p>
+      )}
+  </section> 
+)}
   // Alle wedstrijden van het favoriete team
   const teamMatches = matches.filter(
     (match) => match.home === team || match.away === team,
@@ -257,7 +382,34 @@ function MyClubPage({ matches, playerList, team, language }: MyClubPageProps) {
           </div>
         </div>
       </header>
+      {teamId !== undefined && (
+        <section
+          className="dashboard-panel"
+          aria-labelledby="club-profile-heading"
+        >
+          <div className="dashboard-section-heading">
+            <h2 id="club-profile-heading">{t.clubProfile}</h2>
+          </div>
 
+          {clubHistory === undefined ? (
+            <p role="status">{t.loading}</p>
+          ) : clubHistory === null ? (
+            <p role="alert">{t.error}</p>
+          ) : (
+            <dl>
+              <dt>{t.clubHistoryCity}</dt>
+              <dd>{clubProfile?.city ||  "-"}</dd>
+
+              <dt>{t.clubStadiumCapacity}</dt>
+              <dd> 
+                {clubProfile?.stadiumCapacity != null 
+                ? numberFormatter.format(clubProfile.stadiumCapacity)
+              : "-"}
+              </dd>
+            </dl>
+          )}
+        </section>
+      )}
       <section className="dashboard-section" aria-labelledby="overview-heading">
         <div className="dashboard-section-heading">
           <div>

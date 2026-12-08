@@ -85,7 +85,7 @@ export default function AdminPage({
     chooseTeam: locale.adminChooseTeam,
     chooseSection: locale.adminChooseSection,
     chooseWhat: locale.adminChooseWhat,
-    chooseSectionDescription: locale.choosePlayersOrMatches,
+    chooseSectionDescription: locale.adminChooseSection,
     managePlayers: locale.managePlayers,
     manageMatches: locale.manageMatches,
     playersDescription: locale.managePlayersDescription,
@@ -1120,7 +1120,11 @@ export default function AdminPage({
       )}
       {role === "admin" && (
         <div className="admin-panel">
-          <AuditLogPanel refreshKey={auditRefreshKey} language={language} />
+          <AuditLogPanel 
+          refreshKey={auditRefreshKey} 
+          language={language} 
+          teams={teams}
+          />
         </div>
       )}
       <section
