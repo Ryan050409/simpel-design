@@ -9652,7 +9652,47 @@ a:focus-visible {
   background: #166534;
   color: #ffffff;
 }
+/* ==================== ADMIN: CLUBHISTORIE ==================== */
 
+.admin-club-history-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
+}
+
+.admin-club-history-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.admin-club-history-fields input {
+  box-sizing: border-box;
+}
+
+.admin-club-history-success {
+  margin: 12px 0 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+.app.dark .admin-club-history-success {
+  color: #4ade80;
+}
+
+@media (max-width: 600px) {
+  .admin-club-history-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 700px) {
   .admin-stats-grid {
     grid-template-columns: 1fr;

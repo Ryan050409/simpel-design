@@ -3,7 +3,7 @@ import type { Dispatch, SetStateAction, FormEvent } from "react";
 import AuditLogPanel from "./AuditLogPanel.tsx";
 import type { UserRole, Permission } from "./permissions";
 import { hasPermission, canAccessAdminPage } from "./permissions";
-
+import  { ClubHistoryPanel}  from "./ClubHistoryPanel";
 import type { Player, Match, Team } from "./types";
 import {
   createTeamRequest,
@@ -33,7 +33,7 @@ type AdminPageProps = {
   setTeams: Dispatch<SetStateAction<Team[]>>;
 };
 
-type TeamSection = "players" | "matches" | null;
+type TeamSection = "players" | "matches" | "history" | null;
 
 export default function AdminPage({
   role,
@@ -68,7 +68,7 @@ export default function AdminPage({
     backupDescription: locale.adminBackupDescription,
     downloadBackup: locale.downloadBackup,
     manageTeams: locale.manageTeams,
-    chooseTeamDescription: locale.chooseTeamDescription,
+    chooseTeamDescription: locale.adminChooseSection,
     cancel: locale.cancel,
     addTeam: locale.addTeam,
     newTeamName: locale.newTeamName,
@@ -190,6 +190,7 @@ export default function AdminPage({
   const canManagePlayers = hasPermission(role, "players.manage");
   const canManageMatches = hasPermission(role, "matches.manage");
   const canManageTeams = hasPermission(role, "teams.manage");
+  const selectedTeamId = teams.find((item) => item.name === selectedTeam)?.id;
 
   function closePlayerForm() {
     setShowPlayerForm(false);
@@ -816,6 +817,18 @@ export default function AdminPage({
             >
               ⚽ {t.matches}
             </button>
+            {canManageTeams && (
+              <button
+                type="button"
+                className={`admin-section-button ${
+                  activeTeamSection === "history" ? "active" : ""
+                }`}
+                aria-pressed={activeTeamSection === "history"}
+                onClick={() => selectTeamSection("history")}
+              >
+                🏛️ {locale.clubHistory}
+              </button>
+            )}
           </div>
 
           {activeTeamSection === null && (
@@ -825,11 +838,20 @@ export default function AdminPage({
               </span>
               <strong>{t.chooseWhat}</strong>
               <p>
-                {t.chooseSectionDescription} {selectedTeam}.
+                {t.chooseSectionDescription}.
               </p>
             </div>
           )}
-
+          {activeTeamSection === "history" &&
+            canManageTeams &&
+            selectedTeamId !== undefined && (
+              <ClubHistoryPanel
+                key={selectedTeamId}
+                teamId={selectedTeamId}
+                language={language}
+                onSaved={refreshAuditLogs}
+              />
+            )}
           {activeTeamSection === "players" && (
             <>
               <div className="admin-panel-heading">

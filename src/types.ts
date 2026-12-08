@@ -93,3 +93,33 @@ export type AuditLog = {
   newValues: string | null;
   createdAt: string;
 };
+export type ClubProfile = {
+  teamId: number;
+  foundedDate: string | null;
+  city: string | null;
+  stadium: string | null;
+  stadiumImagePath: string | null;
+  stadiumCapacity: number | null;
+  stadiumOpenedYear: number | null;
+  nickname: string | null;
+  clubColors: string | null;
+  websiteUrl: string | null;
+};
+
+export type ClubTrophy = {
+  id: number;
+  teamId: number;
+  trophyType: string;
+  year: number;
+  sourceUrl: string | null;
+};
+
+export type ClubHistory = {
+  teamId: number;
+  profile: ClubProfile | null;
+  trophies: ClubTrophy[];
+};
+
+export type ClubProfileInput = Omit<ClubProfile, "teamId">;
+
+export type ClubTrophyInput = Omit<ClubTrophy, "id" | "teamId">;

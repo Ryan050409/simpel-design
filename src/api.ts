@@ -1,4 +1,14 @@
-import type { Team, Player, Match, AuditLog } from "./types";
+import type {
+  Team,
+  Player,
+  Match,
+  AuditLog,
+  ClubHistory,
+  ClubProfile,
+  ClubTrophy,
+  ClubProfileInput,
+  ClubTrophyInput,
+} from "./types";
 
 const API_URL = "http://localhost:5001/api";
 //Teams ophalen uit database //
@@ -251,4 +261,130 @@ export async function getAuditLogs(): Promise<AuditLog[]> {
   }
 
   return response.json();
+}
+// CLUBHISTORIE
+
+// Alle historische clubinformatie ophalen
+export async function getClubHistory(
+  teamId: number,
+): Promise<ClubHistory> {
+  const response = await fetch(
+    `${API_URL}/ClubHistory/${teamId}`,
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 404
+        ? "clubHistoryNotFound"
+        : "clubHistoryRequestFailed",
+    );
+  }
+
+  return response.json();
+}
+
+// Centrale functie voor het wijzigen van clubhistorie
+async function clubHistoryWriteRequest(
+  path: string,
+  method: "POST" | "PUT" | "DELETE",
+  body?: ClubProfileInput | ClubTrophyInput,
+): Promise<Response> {
+  const token = localStorage.getItem("accessToken");
+
+  if (!token) {
+    throw new Error("clubHistoryUnauthorized");
+  }
+
+  const response = await fetch(
+    `${API_URL}/ClubHistory/${path}`,
+    {
+      method,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body !== undefined
+          ? { "Content-Type": "application/json" }
+          : {}),
+      },
+      body: body !== undefined
+        ? JSON.stringify(body)
+        : undefined,
+    },
+  );
+
+  if (!response.ok) {
+    switch (response.status) {
+      case 400:
+        throw new Error("clubHistoryInvalidInput");
+      case 401:
+        throw new Error("clubHistoryUnauthorized");
+      case 403:
+        throw new Error("clubHistoryForbidden");
+      case 404:
+        throw new Error("clubHistoryNotFound");
+      case 409:
+        throw new Error(
+          path.endsWith("/profile")
+            ? "clubProfileAlreadyExists"
+            : "clubTrophyAlreadyExists",
+        );
+      default:
+        throw new Error("clubHistoryRequestFailed");
+    }
+  }
+
+  return response;
+}
+
+// Clubprofiel aanmaken of aanpassen
+export async function saveClubProfileRequest(
+  teamId: number,
+  profile: ClubProfileInput,
+): Promise<ClubProfile> {
+  const response = await clubHistoryWriteRequest(
+    `${teamId}/profile`,
+    "PUT",
+    profile,
+  );
+
+  return response.json();
+}
+
+// Trofee toevoegen
+export async function createClubTrophyRequest(
+  teamId: number,
+  trophy: ClubTrophyInput,
+): Promise<ClubTrophy> {
+  const response = await clubHistoryWriteRequest(
+    `${teamId}/trophies`,
+    "POST",
+    trophy,
+  );
+
+  return response.json();
+}
+
+// Trofee aanpassen
+export async function updateClubTrophyRequest(
+  teamId: number,
+  id: number,
+  trophy: ClubTrophyInput,
+): Promise<ClubTrophy> {
+  const response = await clubHistoryWriteRequest(
+    `${teamId}/trophies/${id}`,
+    "PUT",
+    trophy,
+  );
+
+  return response.json();
+}
+
+// Trofee verwijderen
+export async function deleteClubTrophyRequest(
+  teamId: number,
+  id: number,
+): Promise<void> {
+  await clubHistoryWriteRequest(
+    `${teamId}/trophies/${id}`,
+    "DELETE",
+  );
 }

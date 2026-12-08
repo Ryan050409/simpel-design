@@ -1,0 +1,352 @@
+﻿using FootballTracker.API.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+using System.Text.Json;
+using TodoApi.Models;
+using TodoAPI.Models;
+
+namespace TodoApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ClubHistoryController : ControllerBase
+{
+    private readonly FootballTrackerContext _context;
+    private readonly AuditLogService _auditLogService;
+
+    public ClubHistoryController(
+        FootballTrackerContext context,
+        AuditLogService auditLogService)
+    {
+        _context = context;
+        _auditLogService = auditLogService;
+    }
+
+    // Alle clubhistorie ophalen
+    [HttpGet("{teamId:int}")]
+    public async Task<IActionResult> GetHistory(int teamId)
+    {
+        if (!await TeamExists(teamId))
+            return NotFound();
+
+        var profile = await _context.ClubProfiles
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.TeamId == teamId);
+
+        var trophies = await _context.ClubTrophies
+            .AsNoTracking()
+            .Where(t => t.TeamId == teamId)
+            .OrderByDescending(t => t.Year)
+            .ThenBy(t => t.TrophyType)
+            .ToListAsync();
+
+        return Ok(new
+        {
+            TeamId = teamId,
+            Profile = profile == null ? null : ProfileData(profile),
+            Trophies = trophies.Select(TrophyData).ToList()
+        });
+    }
+
+    // Clubprofiel aanmaken of aanpassen
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{teamId:int}/profile")]
+    public async Task<IActionResult> SaveProfile(
+        int teamId,
+        ProfileInput input)
+    {
+        if (!await TeamExists(teamId))
+            return NotFound();
+
+        var profile = await _context.ClubProfiles
+            .FindAsync(teamId);
+
+        var isNew = profile == null;
+
+        var oldValues = isNew
+            ? null
+            : JsonSerializer.Serialize(ProfileData(profile!));
+
+        if (profile == null)
+        {
+            profile = new ClubProfile
+            {
+                TeamId = teamId
+            };
+
+            _context.ClubProfiles.Add(profile);
+        }
+
+        profile.FoundedDate = input.FoundedDate;
+        profile.City = input.City;
+        profile.Stadium = input.Stadium;
+        profile.StadiumImagePath = input.StadiumImagePath;
+        profile.StadiumCapacity = input.StadiumCapacity;
+        profile.StadiumOpenedYear = input.StadiumOpenedYear;
+        profile.Nickname = input.Nickname;
+        profile.ClubColors = input.ClubColors;
+        profile.WebsiteUrl = input.WebsiteUrl;
+
+        var data = ProfileData(profile);
+        var newValues = JsonSerializer.Serialize(data);
+
+        if (!isNew && oldValues == newValues)
+            return Ok(data);
+
+        LogChange(
+            isNew ? "Create" : "Update",
+            "ClubProfile",
+            teamId,
+            oldValues,
+            newValues
+        );
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (IsDuplicate(ex))
+        {
+            return Conflict(new
+            {
+                code = "clubProfileAlreadyExists"
+            });
+        }
+
+        return Ok(data);
+    }
+
+    // Trofee toevoegen
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{teamId:int}/trophies")]
+    public async Task<IActionResult> CreateTrophy(
+        int teamId,
+        TrophyInput input)
+    {
+        if (!await TeamExists(teamId))
+            return NotFound();
+
+        var trophy = new ClubTrophy
+        {
+            TeamId = teamId,
+            TrophyType = input.TrophyType.Trim(),
+            Year = input.Year,
+            SourceUrl = input.SourceUrl
+        };
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            _context.ClubTrophies.Add(trophy);
+
+            await _context.SaveChangesAsync();
+
+            var data = TrophyData(trophy);
+
+            LogChange(
+                "Create",
+                "ClubTrophy",
+                trophy.Id,
+                null,
+                JsonSerializer.Serialize(data)
+            );
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return Ok(data);
+        }
+        catch (DbUpdateException ex) when (IsDuplicate(ex))
+        {
+            await transaction.RollbackAsync();
+
+            return Conflict(new
+            {
+                code = "clubTrophyAlreadyExists"
+            });
+        }
+    }
+
+    // Trofee aanpassen
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{teamId:int}/trophies/{id:int}")]
+    public async Task<IActionResult> UpdateTrophy(
+        int teamId,
+        int id,
+        TrophyInput input)
+    {
+        var trophy = await _context.ClubTrophies
+            .FirstOrDefaultAsync(t =>
+                t.Id == id && t.TeamId == teamId);
+
+        if (trophy == null)
+            return NotFound();
+
+        var oldValues =
+            JsonSerializer.Serialize(TrophyData(trophy));
+
+        trophy.TrophyType = input.TrophyType.Trim();
+        trophy.Year = input.Year;
+        trophy.SourceUrl = input.SourceUrl;
+
+        var data = TrophyData(trophy);
+        var newValues = JsonSerializer.Serialize(data);
+
+        if (oldValues == newValues)
+            return Ok(data);
+
+        LogChange(
+            "Update",
+            "ClubTrophy",
+            trophy.Id,
+            oldValues,
+            newValues
+        );
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (IsDuplicate(ex))
+        {
+            return Conflict(new
+            {
+                code = "clubTrophyAlreadyExists"
+            });
+        }
+
+        return Ok(data);
+    }
+
+    // Trofee verwijderen
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("{teamId:int}/trophies/{id:int}")]
+    public async Task<IActionResult> DeleteTrophy(
+        int teamId,
+        int id)
+    {
+        var trophy = await _context.ClubTrophies
+            .FirstOrDefaultAsync(t =>
+                t.Id == id && t.TeamId == teamId);
+
+        if (trophy == null)
+            return NotFound();
+
+        LogChange(
+            "Delete",
+            "ClubTrophy",
+            trophy.Id,
+            JsonSerializer.Serialize(TrophyData(trophy)),
+            null
+        );
+
+        _context.ClubTrophies.Remove(trophy);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    // Hulpmethodes
+
+    private Task<bool> TeamExists(int teamId)
+    {
+        return _context.Teams.AnyAsync(t => t.Id == teamId);
+    }
+
+    private static bool IsDuplicate(DbUpdateException exception)
+    {
+        return exception.InnerException is SqlException
+        {
+            Number: 2601 or 2627
+        };
+    }
+
+    private void LogChange(
+        string action,
+        string entityType,
+        int entityId,
+        string? oldValues,
+        string? newValues)
+    {
+        _auditLogService.AddLog(
+            userId: User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? string.Empty,
+            userEmail: User.FindFirstValue(ClaimTypes.Email)
+                ?? User.Identity?.Name
+                ?? string.Empty,
+            action: action,
+            entityType: entityType,
+            entityId: entityId,
+            oldValues: oldValues,
+            newValues: newValues
+        );
+    }
+
+    private static object ProfileData(ClubProfile profile)
+    {
+        return new
+        {
+            profile.TeamId,
+            profile.FoundedDate,
+            profile.City,
+            profile.Stadium,
+            profile.StadiumImagePath,
+            profile.StadiumCapacity,
+            profile.StadiumOpenedYear,
+            profile.Nickname,
+            profile.ClubColors,
+            profile.WebsiteUrl
+        };
+    }
+
+    private static object TrophyData(ClubTrophy trophy)
+    {
+        return new
+        {
+            trophy.Id,
+            trophy.TeamId,
+            trophy.TrophyType,
+            trophy.Year,
+            trophy.SourceUrl
+        };
+    }
+
+    // Invoermodellen
+
+    public class ProfileInput
+    {
+        public DateOnly? FoundedDate { get; set; }
+        public string? City { get; set; }
+        public string? Stadium { get; set; }
+        public string? StadiumImagePath { get; set; }
+
+        [Range(0, int.MaxValue)]
+        public int? StadiumCapacity { get; set; }
+
+        [Range(1, 9999)]
+        public int? StadiumOpenedYear { get; set; }
+
+        public string? Nickname { get; set; }
+        public string? ClubColors { get; set; }
+        public string? WebsiteUrl { get; set; }
+    }
+
+    public class TrophyInput
+    {
+        [Required]
+        [StringLength(100)]
+        public string TrophyType { get; set; } = string.Empty;
+
+        [Range(1, 9999)]
+        public int Year { get; set; }
+
+        public string? SourceUrl { get; set; }
+    }
+}
