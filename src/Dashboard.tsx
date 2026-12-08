@@ -1,14 +1,38 @@
 import type { Player, Match } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
-const formatMatchDate = (date: string) => 
-  new Intl.DateTimeFormat("nl-NL", { 
-    day: "numeric", 
+import { Link } from "react-router-dom";
+import teamLogos from "./teamLogos.ts";
+
+function formatMatchDate(date: string, language: Language) {
+  const locales: Record<Language, string> = {
+    nl: "nl-NL",
+    en: "en-GB",
+    de: "de-DE",
+    fr: "fr-FR",
+    sp: "es-ES",
+    pt: "pt-PT",
+  };
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return date;
+  }
+
+  const hasKickoffTime =
+    parsedDate.getHours() !== 0 || parsedDate.getMinutes() !== 0;
+
+  return new Intl.DateTimeFormat(locales[language], {
+    weekday: "short",
+    day: "numeric",
     month: "long",
     year: "numeric",
-    hour: "2-digit", 
-    minute: "2-digit",
-  }).format(new Date(date))
-
+    ...(hasKickoffTime && {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+  }).format(parsedDate);
+}
 type DashboardProps = {
   matches: Match[];
   playerList: Player[];
@@ -32,9 +56,26 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
   );
 
   // Alleen wedstrijden zonder uitslag
-  const upcomingMatches = teamMatches
-    .filter((match) => match.homeGoals === null && match.awayGoals === null)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const now = new Date();
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+
+  const nextMatch = teamMatches
+    .filter((match) => {
+      const matchDate = new Date(match.date);
+
+      const hasKickoffTime =
+        matchDate.getHours() !== 0 || matchDate.getMinutes() !== 0;
+
+      const cutoff = hasKickoffTime ? now : today;
+
+      return (
+        match.homeGoals === null &&
+        match.awayGoals === null &&
+        matchDate.getTime() >= cutoff.getTime()
+      );
+    })
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0];
 
   const getTeamGoals = (match: Match) =>
     match.home === team ? match.homeGoals : match.awayGoals;
@@ -42,6 +83,31 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
   const getOpponentGoals = (match: Match) =>
     match.home === team ? match.awayGoals : match.homeGoals;
 
+  const recentForm = [...playedMatches]
+    .filter((match) => Number.isFinite(Date.parse(match.date)))
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .slice(0, 5)
+    .reverse()
+    .map((match) => {
+      const scored = getTeamGoals(match)!;
+      const conceded = getOpponentGoals(match)!;
+
+      return {
+        id: match.id,
+        result:
+          scored > conceded
+            ? ("win" as const)
+            : scored === conceded
+              ? ("draw" as const)
+              : ("loss" as const),
+      };
+    });
+
+  const formResults = {
+    win: { symbol: "✓", label: t.resultWon },
+    draw: { symbol: "=", label: t.resultDraw },
+    loss: { symbol: "×", label: t.resultLost },
+  } as const;
   const wins = playedMatches.filter(
     (match) => getTeamGoals(match)! > getOpponentGoals(match)!,
   ).length;
@@ -69,14 +135,17 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
   const goalDifference = goalsFor - goalsAgainst;
 
   const winPercentage =
-    playedMatches.length > 0
-      ? Math.round((wins / playedMatches.length) * 100)
-      : 0;
+    playedMatches.length > 0 ? (wins / playedMatches.length) * 100 : null;
 
   const averageGoals =
-    playedMatches.length > 0
-      ? (goalsFor / playedMatches.length).toFixed(2)
-      : "0.00";
+    playedMatches.length > 0 ? goalsFor / playedMatches.length : null;
+
+  const numberFormatter = new Intl.NumberFormat(
+    language === "sp" ? "es" : language,
+    {
+      maximumFractionDigits: 2,
+    },
+  );
 
   const teamPlayers = playerList.filter((player) => player.team === team);
 
@@ -101,34 +170,6 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
 
   const statCards = [
     {
-      label: t.matches,
-      value: playedMatches.length,
-      icon: "⚽",
-      detail: t.played,
-      style: "matches",
-    },
-    {
-      label: t.wins,
-      value: wins,
-      icon: "✓",
-      detail: t.wins,
-      style: "wins",
-    },
-    {
-      label: t.draw,
-      value: draws,
-      icon: "＝",
-      detail: t.draw,
-      style: "draws",
-    },
-    {
-      label: t.lost,
-      value: losses,
-      icon: "↘",
-      detail: t.lost,
-      style: "losses",
-    },
-    {
       label: t.points,
       value: points,
       icon: "🏆",
@@ -136,24 +177,51 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
       style: "points",
     },
     {
+      label: t.matches,
+      value: playedMatches.length,
+      icon: "⚽",
+      detail: t.played,
+      style: "matches",
+    },
+    {
       label: t.goalDifference,
       value: `${goalDifference > 0 ? "+" : ""}${goalDifference}`,
       icon: "📊",
-      detail: t.goalsForAgainst,
+      detail: `${goalsFor} - ${goalsAgainst}`,
       style: "difference",
     },
     {
       label: t.winPercentage,
-      value: `${winPercentage}%`,
+      value:
+        winPercentage !== null
+          ? `${numberFormatter.format(winPercentage)}%`
+          : "—",
       icon: "🎯",
-      detail: t.wonMatches,
+      detail: `${wins} / ${playedMatches.length}`,
       style: "percentage",
     },
     {
+      label: t.wins,
+      value: wins,
+      icon: "✓",
+      style: "wins",
+    },
+    {
+      label: t.draw,
+      value: draws,
+      icon: "＝",
+      style: "draws",
+    },
+    {
+      label: t.lost,
+      value: losses,
+      icon: "↘",
+      style: "losses",
+    },
+    {
       label: t.averageGoals,
-      value: averageGoals,
+      value: averageGoals !== null ? numberFormatter.format(averageGoals) : "—",
       icon: "🥅",
-      detail: t.perMatch,
       style: "average",
     },
   ];
@@ -170,14 +238,19 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
       <header className="dashboard-hero">
         <div className="dashboard-hero-content">
           <span className="dashboard-eyebrow">{t.seasonOverview}</span>
+
           <h1>{t.dashboardTitle}</h1>
+
           <p>
-            {t.dashboardTeamIntro} <strong>{team}</strong>.
+            {t.dashboardTeamIntro} <strong>{team}</strong>
           </p>
         </div>
 
         <div className="dashboard-team-badge">
-          <span aria-hidden="true">⚽</span>
+          <span className="dashboard-team-logo" aria-hidden="true">
+            {teamLogos[team] ? <img src={teamLogos[team]} alt="" /> : "⚽"}
+          </span>
+
           <div>
             <small>{t.selectedClub}</small>
             <strong>{team}</strong>
@@ -210,7 +283,9 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
               </div>
 
               <p className="dashboard-stat-value">{stat.value}</p>
-              <span className="dashboard-stat-detail">{stat.detail}</span>
+              {stat.detail && (
+                <span className="dashboard-stat-detail">{stat.detail}</span>
+              )}
             </article>
           ))}
         </div>
@@ -220,40 +295,100 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
         )}
       </section>
 
-<section className="dashboard-panel" aria-labelledby="upcoming-matches-heading">
-  <div className="dashboard-section-heading">
-    <div>
-      <span className="dashboard-eyebrow">📅 Aankomend</span>
-      <h2 id="upcoming-matches-heading">Volgende wedstrijden</h2>
-    </div>
-    <span className="dashboard-section-count">
-      {upcomingMatches.length}
-    </span>
-  </div>
+      <section
+        className="dashboard-panel"
+        aria-labelledby="upcoming-matches-heading"
+      >
+        <div className="dashboard-section-heading">
+          <div>
+            <span className="dashboard-eyebrow">{t.upcomingMatches}</span>
 
-  {upcomingMatches.length > 0 ? (
-    <div className="home-page-match-list">
-      {upcomingMatches.slice(0, 5).map((match) => (
-        <div className="home-page-match" key={match.id}>
-          <div className="home-page-match-teams">
-            <strong>{match.home}</strong>
-            <strong className="home-page-match-score">vs</strong>
-            <strong>{match.away}</strong>
+            <h2 id="upcoming-matches-heading">{t.clubNextMatch}</h2>
           </div>
-
-          <span className="home-page-match-date">
-            {formatMatchDate(match.date)}
-          </span>
         </div>
-      ))}
-    </div>
-  ) : (
-    <p className="dashboard-empty-note">
-      Geen aankomende wedstrijden.
-    </p>
-  )}
-</section>
 
+        {nextMatch ? (
+          <div className="dashboard-next-match">
+            <div className="dashboard-next-match-teams">
+              <div className="dashboard-next-match-team">
+                {teamLogos[nextMatch.home] && (
+                  <img src={teamLogos[nextMatch.home]} alt="" />
+                )}
+
+                <strong>{nextMatch.home}</strong>
+              </div>
+
+              <span className="dashboard-next-match-versus">VS</span>
+
+              <div className="dashboard-next-match-team">
+                {teamLogos[nextMatch.away] && (
+                  <img src={teamLogos[nextMatch.away]} alt="" />
+                )}
+
+                <strong>{nextMatch.away}</strong>
+              </div>
+            </div>
+
+            <div className="dashboard-next-match-meta">
+              <strong>{formatMatchDate(nextMatch.date, language)}</strong>
+
+              {(nextMatch.venue || nextMatch.city) && (
+                <span>
+                  {[nextMatch.venue, nextMatch.city]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="dashboard-empty-note">{t.clubNoNextMatch}</p>
+        )}
+
+        <Link className="dashboard-section-link" to="/wedstrijden">
+          {t.viewMatches} →
+        </Link>
+      </section>
+      <section
+        className="dashboard-panel"
+        aria-labelledby="recent-form-heading"
+      >
+        <div className="dashboard-section-heading">
+          <h2 id="recent-form-heading"></h2>
+        </div>
+        {recentForm.length > 0 ? (
+          <>
+            <div className="dashboard-form-grid">
+              {recentForm.map((match) => {
+                const result = formResults[match.result];
+
+                return (
+                  <span
+                    key={match.id}
+                    className={`dashboard-form-result is-${match.result}`}
+                    role="img"
+                    aria-label={result.label}
+                    title={result.label}
+                  >
+                    {result.symbol}
+                  </span>
+                );
+              })}
+            </div>
+            <div className="dashboard-form-legend">
+              <span>✓ {t.resultWon}</span>
+              <span>= {t.resultDraw}</span>
+              <span>× {t.resultLost}</span>
+            </div>
+          </>
+        ) : (
+          <p className="dashboard-empty-note">{t.clubNoRecentForm}</p>
+        )}
+
+        <Link className="dashboard-section-link" to="/wedstrijden">
+          {t.viewMatches}
+        </Link>
+      </section>
       <section
         className="dashboard-panel"
         aria-labelledby="team-analysis-heading"

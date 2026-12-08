@@ -3074,14 +3074,23 @@ a:focus-visible {
   background: var(--secondary-background, var(--card-background));
 }
 
-.dashboard-team-badge > span {
+.dashboard-team-logo {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(37, 99, 235, 0.16);
-  font-size: 24px;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  padding: 8px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: var(--card-background);
+  font-size: 28px;
+}
+
+.dashboard-team-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .dashboard-team-badge small,
@@ -3348,6 +3357,53 @@ a:focus-visible {
   flex-direction: column;
 }
 
+/* Primaire seizoenstatistieken */
+
+.dashboard-stats-grid > .dashboard-stat-card:nth-child(-n + 4) {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(37, 99, 235, 0.08),
+      transparent 75%
+    ),
+    var(--card-background);
+}
+
+/* Secundaire seizoenstatistieken */
+
+.dashboard-stats-grid > .dashboard-stat-card:nth-child(n + 5) {
+  min-height: 100px;
+  padding: 16px;
+}
+
+.dashboard-stat-card:nth-child(n + 5) .dashboard-stat-top {
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.dashboard-stat-card:nth-child(n + 5) .dashboard-stat-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+}
+
+.dashboard-stat-card:nth-child(n + 5) .dashboard-stat-value {
+  margin-bottom: 0;
+  font-size: 26px;
+}
+
+.dashboard-stat-card .dashboard-stat-label {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-stat-card.stat-wins .dashboard-stat-value {
+  color: #22c55e;
+}
+
+.dashboard-stat-card.stat-losses .dashboard-stat-value {
+  color: #ef4444;
+}
 .dashboard-player-card {
   height: 100%;
   box-sizing: border-box;
@@ -3367,7 +3423,172 @@ a:focus-visible {
   color: var(--text-color);
   font-size: 25px;
 }
+/* Volgende wedstrijd */
 
+.dashboard-next-match {
+  display: grid;
+  gap: 20px;
+}
+
+.dashboard-next-match-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.dashboard-next-match-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
+  text-align: center;
+}
+
+.dashboard-next-match-team img {
+  width: 72px;
+  height: 72px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.dashboard-next-match-team strong {
+  color: var(--text-color);
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-next-match-versus {
+  color: var(--muted-text-color);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.dashboard-next-match-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--secondary-background);
+  text-align: center;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-next-match-meta span {
+  color: var(--muted-text-color);
+  font-size: 12px;
+}
+
+.dashboard-section-link {
+  display: block;
+  margin-top: 20px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border-color);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-section-link:hover {
+  text-decoration: underline;
+}
+/* Recente vorm */
+
+.dashboard-form-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dashboard-form-result {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.dashboard-form-result.is-win {
+  background: #15803d;
+}
+
+.dashboard-form-result.is-draw {
+  background: #475569;
+}
+
+.dashboard-form-result.is-loss {
+  background: #b91c1c;
+}
+
+.dashboard-form-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  color: var(--muted-text-color);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .dashboard-form-grid {
+    gap: 6px;
+  }
+
+  .dashboard-form-result {
+    min-height: 40px;
+    font-size: 18px;
+  }
+}
+/* Mobiele correcties */
+
+@media (max-width: 600px) {
+  .dashboard-next-match-teams {
+    gap: 8px;
+    padding: 8px 0;
+  }
+
+  .dashboard-next-match-team img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .dashboard-next-match-team strong {
+    font-size: 12px;
+  }
+
+  .dashboard-next-match-versus {
+    font-size: 16px;
+  }
+
+  .dashboard-stats-grid > .dashboard-stat-card:nth-child(n + 5) {
+    min-height: 115px;
+    padding: 12px 8px;
+  }
+
+  .dashboard-stat-card:nth-child(n + 5) .dashboard-stat-top {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .dashboard-stat-card:nth-child(n + 5) .dashboard-stat-label {
+    font-size: 12px;
+    text-align: center;
+  }
+}
 @media (max-width: 700px) {
   .compare-player-names > div {
     min-height: 95px;
