@@ -87,6 +87,8 @@ function MyClubPage({
     europeanCup: t.trophyEuropeanCup,
     uefaCup: t.trophyUefaCup,
     intercontinentalCup: t.trophyIntercontinentalCup,
+    cupWinnersCup: t.trophyCupWinnersCup,
+uefaSuperCup: t.trophyUefaSuperCup,
   };
 
   const categories = [
