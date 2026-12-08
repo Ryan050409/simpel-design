@@ -1735,7 +1735,25 @@ a:focus-visible {
 .mobile-menu-help {
   display: none;
 }
+/* Mijn club navigatie */
 
+.nav > .nav-my-club {
+  gap: 8px;
+}
+
+.nav > .nav-my-club .mobile-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-club-logo {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
 @media (max-width: 768px) {
   .mobile-header-favorite,
   .mobile-header-login {

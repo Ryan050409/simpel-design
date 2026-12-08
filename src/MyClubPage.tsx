@@ -33,14 +33,14 @@ function formatMatchDate(date: string, language: Language) {
     }),
   }).format(parsedDate);
 }
-type DashboardProps = {
+type MyClubPageProps = {
   matches: Match[];
   playerList: Player[];
   team: string;
   language: Language;
 };
 
-function Dashboard({ matches, playerList, team, language }: DashboardProps) {
+function MyClubPage({ matches, playerList, team, language }: MyClubPageProps) {
   const t = translations[language];
 
   // Alle wedstrijden van het favoriete team
@@ -239,7 +239,7 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
         <div className="dashboard-hero-content">
           <span className="dashboard-eyebrow">{t.seasonOverview}</span>
 
-          <h1>{t.dashboardTitle}</h1>
+          <h1>{t.myClub}</h1>
 
           <p>
             {t.dashboardTeamIntro} <strong>{team}</strong>
@@ -557,4 +557,4 @@ function Dashboard({ matches, playerList, team, language }: DashboardProps) {
   );
 }
 
-export default Dashboard;
+export default MyClubPage;

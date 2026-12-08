@@ -12,7 +12,8 @@ import "./App.css";
 import PlayersPage from "./PlayersPage.tsx";
 import PlayersRankingPage from "./PlayersRankingPage.tsx";
 import PlayersCompare from "./PlayersCompare";
-import Dashboard from "./Dashboard.tsx";
+import MyClubPage from "./MyClubPage.tsx";
+import teamLogos from "./teamLogos.ts";
 import MatchesPage from "./MatchesPage.tsx";
 import StandingsPage from "./StandingsPage";
 import HomePage from "./HomePage";
@@ -375,14 +376,20 @@ function AppContent() {
         </NavLink>
 
         <NavLink
-          to="/dashboard"
-          aria-label={t.statsAriaLabel}
+          to="/mijn-club"
+          className="nav-my-club"
+          aria-label="t.myClub"
           onClick={closeNavigationMenus}
         >
           <span className="mobile-nav-icon" aria-hidden="true">
-            📊
+            {teamLogos[team] ? (
+              <img className="nav-club-logo" src={teamLogos[team]} alt="" />
+            ) : (
+              "🛡️"
+            )}
           </span>
-          <span className="mobile-nav-label">{t.stats}</span>
+
+          <span className="mobile-nav-label">{t.myClub}</span>
         </NavLink>
 
         <div className="nav-dropdown" ref={competitieMenuRef}>
@@ -639,15 +646,20 @@ function AppContent() {
           }
         />
         <Route
-          path="/dashboard"
+          path="/mijn-club"
           element={
-            <Dashboard
+            <MyClubPage
               matches={matches}
               playerList={playerList}
               team={team}
               language={language}
             />
           }
+        />
+
+        <Route
+          path="/dashboard"
+          element={<Navigate to="/mijn-club" replace />}
         />
         <Route
           path="/wedstrijden"

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using TodoAPI.Models;
 
 namespace TodoApi.Models;
 
@@ -15,11 +16,35 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-    }
+
+        builder.Entity<ClubProfile>()
+            .HasOne(trophy => trophy.Team)
+            .WithOne()
+            .HasForeignKey<ClubProfile>(profile => profile.TeamId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<ClubTrophy>()
+            .HasOne(trophy => trophy.Team)
+            .WithMany()
+            .HasForeignKey(trophy => trophy.TeamId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<ClubTrophy>()
+            .HasIndex(trophy => new
+            {
+                trophy.TeamId,
+                trophy.TrophyType,
+                trophy.Year
+            })
+            .IsUnique();
+            }
 
     public DbSet<TodoItem> TodoItems { get; set; } = null!;
     public DbSet<Team> Teams { get; set; } = null!;
     public DbSet<Player> Players { get; set; } = null!;
     public DbSet<Match> Matches { get; set; } = null!;
     public DbSet<AuditLog> AuditLogs { get; set; } = null!;
+    public DbSet<ClubProfile> ClubProfiles { get; set; } = null!;
+    public DbSet<ClubTrophy> ClubTrophies{ get; set; } = null!;
+
 }

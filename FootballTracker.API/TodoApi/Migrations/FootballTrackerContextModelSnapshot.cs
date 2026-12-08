@@ -220,6 +220,73 @@ namespace TodoApi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TodoAPI.Models.ClubProfile", b =>
+                {
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClubColors")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("FoundedDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Nickname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Stadium")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StadiumCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StadiumImagePath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("StadiumOpenedYear")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WebsiteUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("TeamId");
+
+                    b.ToTable("ClubProfiles");
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubTrophy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrophyType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId", "TrophyType", "Year")
+                        .IsUnique();
+
+                    b.ToTable("ClubTrophies");
+                });
+
             modelBuilder.Entity("TodoApi.Models.AuditLog", b =>
                 {
                     b.Property<int>("Id")
@@ -481,6 +548,28 @@ namespace TodoApi.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubProfile", b =>
+                {
+                    b.HasOne("TodoApi.Models.Team", "Team")
+                        .WithOne()
+                        .HasForeignKey("TodoAPI.Models.ClubProfile", "TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubTrophy", b =>
+                {
+                    b.HasOne("TodoApi.Models.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Team");
                 });
 #pragma warning restore 612, 618
         }
