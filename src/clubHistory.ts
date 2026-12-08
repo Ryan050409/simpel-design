@@ -1,11 +1,13 @@
-export type TrophyType =
-  | "leagueTitle"
-  | "knvbCup"
-  | "dutchSuperCup"
-  | "europeanCup"
-  | "uefaCup"
-  | "intercontinentalCup";
+export const trophyTypes = [
+  "leagueTitle",
+  "knvbCup",
+  "dutchSuperCup",
+  "europeanCup",
+  "uefaCup",
+  "intercontinentalCup",
+] as const;
 
+export type TrophyType = (typeof trophyTypes)[number];
 export type ClubTrophy = {
   type: TrophyType;
   years: number[];
