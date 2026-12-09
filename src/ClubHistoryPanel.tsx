@@ -139,6 +139,9 @@ export function ClubHistoryPanel({
   intercontinentalCup: t.trophyIntercontinentalCup,
   cupWinnersCup: t.trophyCupWinnersCup,
 uefaSuperCup: t.trophyUefaSuperCup,
+firstDivision: t.trophyFirstDivision,
+conferenceLeague: t.trophyConferenceLeague,
+clubWorldCup: t.trophyClubWorldCup,
 };
 
 function getTrophyLabel(value: string) {

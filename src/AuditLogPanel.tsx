@@ -68,6 +68,9 @@ function getTrophyLabel(value: string, language: Language): string {
     intercontinentalCup: t.trophyIntercontinentalCup,
     cupWinnersCup: t.trophyCupWinnersCup,
 uefaSuperCup: t.trophyUefaSuperCup,
+firstDivision: t.trophyFirstDivision,
+conferenceLeague: t.trophyConferenceLeague,
+clubWorldCup: t.trophyClubWorldCup,
   };
 
   return Object.prototype.hasOwnProperty.call(labels, value)
