@@ -3696,7 +3696,61 @@ a:focus-visible {
   font-size: clamp(24px, 4vw, 32px);
   font-variant-numeric: tabular-nums;
 }
+/* Mijn club - Hall of Fame */
 
+.my-club-hall-of-fame {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(16px, 3vw, 24px);
+  text-align: left;
+  text-decoration: none;
+  background:
+    linear-gradient(
+      120deg,
+      var(--accent-soft),
+      transparent 85%
+    ),
+    var(--card-background);
+  transition: border-color 0.2s ease;
+}
+
+.my-club-hall-of-fame:hover {
+  border-color: var(--accent);
+}
+
+.my-club-hall-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  font-size: 26px;
+}
+
+.my-club-hall-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.my-club-hall-content h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.my-club-hall-content p {
+  margin: 0;
+  color: var(--muted-text-color);
+  font-size: 14px;
+}
+
+.my-club-hall-arrow {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 24px;
+}
 /* Mijn club - Navigatie */
 
 .my-club-links {

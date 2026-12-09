@@ -4,37 +4,8 @@ import { translations, type Language } from "./translations.ts";
 import { Link } from "react-router-dom";
 import teamLogos from "./teamLogos.ts";
 import { getClubHistory } from "./api";
-import { trophyTypes, type TrophyType } from "./clubHistory.ts";
-import leagueTitleImage from "./assets/leagueTitle.png";
-import knvbCupImage from "./assets/knvbCup.png";
-import dutchSuperCupImage from "./assets/dutchSuperCup.svg";
-import europeanCupImage from "./assets/europeanCup.svg";
-import cupWinnersCupImage from "./assets/cupWinnersCup.svg";
-import uefaCupImage from "./assets/uefaCup.png";
-import uefaSuperCupImage from "./assets/uefaSuperCup.png";
-import intercontinentalCupImage from "./assets/intercontinentalCup.png";
-import conferenceLeagueImage from "./assets/conferenceLeague.svg";
-import clubWorldCupImage from "./assets/clubWorldCup.png";
+import { trophyTypes } from "./clubHistory.ts";
 
-const trophyImages: Partial<Record<TrophyType, string>> = {
-  leagueTitle: leagueTitleImage,
-  knvbCup: knvbCupImage,
-  dutchSuperCup: dutchSuperCupImage,
-  europeanCup: europeanCupImage,
-  cupWinnersCup: cupWinnersCupImage,
-  uefaCup: uefaCupImage,
-  uefaSuperCup: uefaSuperCupImage,
-  intercontinentalCup: intercontinentalCupImage,
-  conferenceLeague: conferenceLeagueImage,
-  clubWorldCup: clubWorldCupImage,
-};
-
-const nationalTrophyTypes: TrophyType[] = [
-  "leagueTitle",
-  "knvbCup",
-  "dutchSuperCup",
-  "firstDivision",
-];
 type MyClubPageProps = {
   team: string;
   language: Language;
@@ -103,52 +74,6 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
         })
       : "—";
 
-  const trophyLabels: Record<string, string> = {
-    leagueTitle: t.trophyLeagueTitle,
-    knvbCup: t.trophyKnvbCup,
-    dutchSuperCup: t.trophyDutchSuperCup,
-    europeanCup: t.trophyEuropeanCup,
-    uefaCup: t.trophyUefaCup,
-    intercontinentalCup: t.trophyIntercontinentalCup,
-    cupWinnersCup: t.trophyCupWinnersCup,
-    uefaSuperCup: t.trophyUefaSuperCup,
-    firstDivision: t.trophyFirstDivision,
-    conferenceLeague: t.trophyConferenceLeague,
-    clubWorldCup: t.trophyClubWorldCup,
-  };
-
-  const trophyGroups = trophyTypes
-    .map((type) => {
-      const years = trophies
-        .filter((trophy) => trophy.trophyType === type)
-        .map((trophy) => trophy.year)
-        .sort((a, b) => b - a);
-
-      return {
-        type,
-        label: trophyLabels[type] ?? type,
-        count: years.length,
-        years,
-      };
-    })
-    .filter((group) => group.count > 0);
-  const trophySections = [
-    {
-      id: "national",
-      title: t.clubNationalTrophies,
-      groups: trophyGroups.filter((group) =>
-        nationalTrophyTypes.includes(group.type),
-      ),
-    },
-    {
-      id: "international",
-      title: t.clubInternationalTrophies,
-      groups: trophyGroups.filter(
-        (group) => !nationalTrophyTypes.includes(group.type),
-      ),
-    },
-  ].filter((section) => section.groups.length > 0);
-
   const websiteUrl = clubProfile?.websiteUrl;
 
   const hasWebsite = websiteUrl && /^https?:\/\//i.test(websiteUrl);
@@ -204,85 +129,6 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
         <p role="alert">{t.error}</p>
       ) : (
         <>
-          {/* Prijzenkast */}
-
-          <section
-            className="dashboard-panel my-club-trophies"
-            aria-labelledby="club-trophies-heading"
-          >
-            <div className="dashboard-section-heading">
-              <h2 id="club-trophies-heading">{t.clubTrophies}</h2>
-
-              <span className="dashboard-section-count">{trophies.length}</span>
-            </div>
-
-            {trophySections.length > 0 ? (
-              trophySections.map((section) => (
-                <div
-                  className={`club-trophy-section club-trophy-section--${section.id}`}
-                  key={section.id}
-                >
-                  <h3>{section.title}</h3>
-
-                  <div className="club-trophies-grid">
-                    {section.groups.map((group) => (
-                      <details
-                        className={`my-club-trophy my-club-trophy--${group.type}`}
-                        key={group.type}
-                      >
-                        <summary>
-                          <span className="club-trophy-icon" aria-hidden="true">
-                            {trophyImages[group.type] ? (
-                              <img
-                                src={trophyImages[group.type]}
-                                alt=""
-                                width={76}
-                                height={76}
-                              />
-                            ) : (
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="48"
-                                height="48"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                              >
-                                <path d="M12 2 21 6v6c0 5-9 10-9 10S3 17 3 12V6Z" />
-                                <path d="m8 12 3 3 5-6" />
-                              </svg>
-                            )}
-                          </span>
-
-                          <div className="club-trophy-info">
-                            <strong className="club-trophy-count">
-                              {group.count}
-                            </strong>
-
-                            <span className="my-club-trophy-name">
-                              {group.label}
-                            </span>
-
-                            <span className="club-trophy-latest">
-                              {t.clubTrophyLastWon}: {group.years[0]}
-                            </span>
-                          </div>
-                        </summary>
-
-                        <div className="my-club-trophy-years">
-                          {group.years.map((year) => (
-                            <span key={year}>{year}</span>
-                          ))}
-                        </div>
-                      </details>
-                    ))}
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="dashboard-empty-note">{t.clubNoTrophies}</p>
-            )}
-          </section>
           {/* Stadion */}
 
           <section
@@ -320,7 +166,28 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
               </dl>
             </div>
           </section>
+          {/* Hall of Fame */}
 
+          <Link
+            to="/hall-of-fame"
+            className="dashboard-panel my-club-hall-of-fame"
+          >
+            <span className="my-club-hall-icon" aria-hidden="true">
+              🏆
+            </span>
+
+            <div className="my-club-hall-content">
+              <h2>Hall of Fame</h2>
+
+              <p>
+                {t.clubTrophies}: {numberFormatter.format(trophies.length)}
+              </p>
+            </div>
+
+            <span className="my-club-hall-arrow" aria-hidden="true">
+              →
+            </span>
+          </Link>
           {/* Verwijzingen */}
 
           <nav className="dashboard-panel my-club-links">

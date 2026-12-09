@@ -37,6 +37,11 @@ public class ClubHistoryController : ControllerBase
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.TeamId == teamId);
 
+        var translations = await _context.ClubProfileTranslations
+            .AsNoTracking()
+            .Where(t => t.TeamId == teamId)
+            .ToListAsync();
+
         var trophies = await _context.ClubTrophies
             .AsNoTracking()
             .Where(t => t.TeamId == teamId)
@@ -47,7 +52,10 @@ public class ClubHistoryController : ControllerBase
         return Ok(new
         {
             TeamId = teamId,
-            Profile = profile == null ? null : ProfileData(profile),
+            Profile = profile == null
+                ? null
+                : ProfileData(profile, translations),
+
             Trophies = trophies.Select(TrophyData).ToList()
         });
     }
@@ -56,20 +64,45 @@ public class ClubHistoryController : ControllerBase
     [Authorize(Roles = "Admin")]
     [HttpPut("{teamId:int}/profile")]
     public async Task<IActionResult> SaveProfile(
-        int teamId,
-        ProfileInput input)
+     int teamId,
+     ProfileInput input)
     {
         if (!await TeamExists(teamId))
             return NotFound();
 
+        string[] supportedLanguages =
+            ["nl", "en", "de", "fr", "sp", "pt"];
+
+        if (input.Translations != null)
+        {
+            if (input.Translations.Any(t =>
+                    t == null ||
+                    !supportedLanguages.Contains(t.Language)) ||
+                input.Translations
+                    .Select(t => t.Language)
+                    .Distinct()
+                    .Count() != input.Translations.Count)
+            {
+                return BadRequest(new
+                {
+                    code = "clubHistoryInvalidInput"
+                });
+            }
+        }
+
         var profile = await _context.ClubProfiles
             .FindAsync(teamId);
+
+        var translations = await _context.ClubProfileTranslations
+            .Where(t => t.TeamId == teamId)
+            .ToListAsync();
 
         var isNew = profile == null;
 
         var oldValues = isNew
             ? null
-            : JsonSerializer.Serialize(ProfileData(profile!));
+            : JsonSerializer.Serialize(
+                ProfileData(profile!, translations));
 
         if (profile == null)
         {
@@ -91,7 +124,33 @@ public class ClubHistoryController : ControllerBase
         profile.ClubColors = input.ClubColors;
         profile.WebsiteUrl = input.WebsiteUrl;
 
-        var data = ProfileData(profile);
+        if (input.Translations != null)
+        {
+            foreach (var item in input.Translations)
+            {
+                var translation = translations
+                    .FirstOrDefault(t => t.Language == item.Language);
+
+                if (translation == null)
+                {
+                    translation = new ClubProfileTranslation
+                    {
+                        TeamId = teamId,
+                        Language = item.Language
+                    };
+
+                    _context.ClubProfileTranslations.Add(translation);
+                    translations.Add(translation);
+                }
+
+                translation.History = item.History;
+                translation.Culture = item.Culture;
+                translation.HistorySourceUrl = item.HistorySourceUrl;
+                translation.CultureSourceUrl = item.CultureSourceUrl;
+            }
+        }
+
+        var data = ProfileData(profile, translations);
         var newValues = JsonSerializer.Serialize(data);
 
         if (!isNew && oldValues == newValues)
@@ -400,7 +459,9 @@ public class ClubHistoryController : ControllerBase
         );
     }
 
-    private static object ProfileData(ClubProfile profile)
+    private static object ProfileData(
+    ClubProfile profile,
+    IEnumerable<ClubProfileTranslation> translations)
     {
         return new
         {
@@ -413,7 +474,19 @@ public class ClubHistoryController : ControllerBase
             profile.StadiumOpenedYear,
             profile.Nickname,
             profile.ClubColors,
-            profile.WebsiteUrl
+            profile.WebsiteUrl,
+
+            Translations = translations
+                .OrderBy(t => t.Language)
+                .Select(t => new
+                {
+                    t.Language,
+                    t.History,
+                    t.Culture,
+                    t.HistorySourceUrl,
+                    t.CultureSourceUrl
+                })
+                .ToList()
         };
     }
 
@@ -447,6 +520,25 @@ public class ClubHistoryController : ControllerBase
         public string? Nickname { get; set; }
         public string? ClubColors { get; set; }
         public string? WebsiteUrl { get; set; }
+        public List<ProfileTranslationInput>? Translations { get; set; }
+    }
+    public class ProfileTranslationInput
+    {
+        [Required]
+        [StringLength(2)]
+        public string Language { get; set; } = string.Empty;
+
+        [StringLength(4000)]
+        public string? History { get; set; }
+
+        [StringLength(2000)]
+        public string? Culture { get; set; }
+
+        [StringLength(2048)]
+        public string? HistorySourceUrl { get; set; }
+
+        [StringLength(2048)]
+        public string? CultureSourceUrl { get; set; }
     }
     public class BulkTrophyInput
     {

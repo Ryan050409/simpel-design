@@ -37,7 +37,19 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
                 trophy.Year
             })
             .IsUnique();
-            }
+        builder.Entity<ClubProfileTranslation>()
+    .HasKey(translation => new
+    {
+        translation.TeamId,
+        translation.Language
+    });
+
+        builder.Entity<ClubProfileTranslation>()
+            .HasOne(translation => translation.ClubProfile)
+            .WithMany()
+            .HasForeignKey(translation => translation.TeamId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
 
     public DbSet<TodoItem> TodoItems { get; set; } = null!;
     public DbSet<Team> Teams { get; set; } = null!;
@@ -46,5 +58,7 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
     public DbSet<AuditLog> AuditLogs { get; set; } = null!;
     public DbSet<ClubProfile> ClubProfiles { get; set; } = null!;
     public DbSet<ClubTrophy> ClubTrophies{ get; set; } = null!;
+    public DbSet<ClubProfileTranslation> ClubProfileTranslations
+    { get; set; } = null!;
 
 }

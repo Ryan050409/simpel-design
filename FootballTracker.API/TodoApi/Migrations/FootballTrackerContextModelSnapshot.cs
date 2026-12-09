@@ -257,6 +257,36 @@ namespace TodoApi.Migrations
                     b.ToTable("ClubProfiles");
                 });
 
+            modelBuilder.Entity("TodoAPI.Models.ClubProfileTranslation", b =>
+                {
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("Culture")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("CultureSourceUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<string>("History")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("HistorySourceUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.HasKey("TeamId", "Language");
+
+                    b.ToTable("ClubProfileTranslations");
+                });
+
             modelBuilder.Entity("TodoAPI.Models.ClubTrophy", b =>
                 {
                     b.Property<int>("Id")
@@ -559,6 +589,17 @@ namespace TodoApi.Migrations
                         .IsRequired();
 
                     b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubProfileTranslation", b =>
+                {
+                    b.HasOne("TodoAPI.Models.ClubProfile", "ClubProfile")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ClubProfile");
                 });
 
             modelBuilder.Entity("TodoAPI.Models.ClubTrophy", b =>

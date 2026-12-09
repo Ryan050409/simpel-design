@@ -205,42 +205,7 @@ function AppContent() {
     setShowClubMenu(false);
   };
 
-  useEffect(() => {
-    if (!showProfileMenu) return;
-
-    function handleOutsideClick(event: MouseEvent) {
-      if (
-        profileMenuRef.current &&
-        !profileMenuRef.current.contains(event.target as Node)
-      ) {
-        setShowProfileMenu(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleOutsideClick);
-
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-    };
-  }, [showProfileMenu]);
-  useEffect(() => {
-    if (!showSpelersMenu) return;
-
-    function handleOutsideClick(event: MouseEvent) {
-      if (
-        spelersMenuRef.current &&
-        !spelersMenuRef.current.contains(event.target as Node)
-      ) {
-        setShowSpelersMenu(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleOutsideClick);
-
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-    };
-  }, [showSpelersMenu]);
+ 
   // Sluit de navigatiedropdowns bij het wisselen van pagina.
   // Sluit de navigatiedropdowns bij een klik buiten het menu.
   useEffect(() => {
