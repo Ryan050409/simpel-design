@@ -370,7 +370,7 @@ function AppContent() {
               setShowProfileMenu(false);
             }}
           >
-            <span className="mobile-nav-icon" aria-hidde="true">
+            <span className="mobile-nav-icon" aria-hidden="true">
               {teamLogos[team] ? (
                 <img className="nav-club-logo" src={teamLogos[team]} alt="" />
               ) : (
