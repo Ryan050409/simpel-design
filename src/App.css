@@ -3719,6 +3719,78 @@ a:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* Mijn club - Historische tijdlijn */
+
+.my-club-timeline-list {
+  list-style: none;
+  padding: 8px 0 0;
+  margin: 0;
+}
+
+.my-club-timeline-entry {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.my-club-timeline-year {
+  color: var(--accent);
+  font-size: 19px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-club-timeline-content {
+  position: relative;
+  min-width: 0;
+  padding: 0 0 28px 20px;
+  border-left: 2px solid var(--border-color);
+}
+
+.my-club-timeline-content::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--accent-soft);
+}
+
+.my-club-timeline-content h3 {
+  margin: 0 0 6px;
+  color: var(--text-color);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.my-club-timeline-content p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.my-club-timeline-entry:last-child
+.my-club-timeline-content {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+@media (max-width: 600px) {
+  .my-club-timeline-entry {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .my-club-timeline-year {
+    font-size: 16px;
+  }
+
+  .my-club-timeline-content {
+    padding-left: 15px;
+  }
+}
 /* Mijn club - Hall of Fame */
 
 .my-club-hall-of-fame {

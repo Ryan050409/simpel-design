@@ -79,7 +79,47 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
           timeZone: "UTC",
         })
       : "—";
+const timeline: {
+  id: string;
+  year: number;
+  title: string;
+  description: string | null;
+}[] = [];
 
+if (foundedDate && !Number.isNaN(foundedDate.getTime())) {
+  timeline.push({
+    id: "founded",
+    year: foundedDate.getUTCFullYear(),
+    title: t.clubFoundedDate,
+    description: formattedFoundedDate,
+  });
+}
+
+if (clubProfile?.stadiumOpenedYear != null) {
+  timeline.push({
+    id: "stadium",
+    year: clubProfile.stadiumOpenedYear,
+    title: t.clubStadiumOpenedYear,
+    description: clubProfile.stadium,
+  });
+}
+
+for (const milestone of clubHistory?.milestones ?? []) {
+  const translation = milestone.translations.find(
+    (item) => item.language === language,
+  );
+
+  if (!translation) continue;
+
+  timeline.push({
+    id: `milestone-${milestone.id}`,
+    year: milestone.year,
+    title: translation.title,
+    description: translation.description,
+  });
+}
+
+timeline.sort((a, b) => a.year - b.year);
   const websiteUrl = clubProfile?.websiteUrl;
 
   const hasWebsite = websiteUrl && /^https?:\/\//i.test(websiteUrl);
@@ -200,6 +240,39 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
               <p>{cultureText}</p>
               </section>
           )}
+          {/* Historische tijdlijn */}
+
+{timeline.length > 0 && (
+  <section
+    className="dashboard-panel my-club-information my-club-timeline"
+    aria-labelledby="club-timeline-heading"
+  >
+    <h2 id="club-timeline-heading">
+      {t.clubTimeline}
+    </h2>
+
+    <ol className="my-club-timeline-list" role="list">
+      {timeline.map((item) => (
+        <li
+          className="my-club-timeline-entry"
+          key={item.id}
+        >
+          <span className="my-club-timeline-year">
+            {item.year}
+          </span>
+
+          <div className="my-club-timeline-content">
+            <h3>{item.title}</h3>
+
+            {item.description && (
+              <p>{item.description}</p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
           {/* Hall of Fame */}
 
           <Link
