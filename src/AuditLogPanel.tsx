@@ -20,9 +20,7 @@ function parseValues(value: string | null): Record<string, unknown> {
   try {
     const parsed = JSON.parse(value);
 
-    return parsed && typeof parsed === "object"
-      ? parsed
-      : { Gegevens: parsed };
+    return parsed && typeof parsed === "object" ? parsed : { Gegevens: parsed };
   } catch {
     return { Gegevens: value };
   }
@@ -42,9 +40,7 @@ function formatValue(value: unknown, language: Language): string {
 }
 
 function formatDate(value: string, language: Language) {
-  const utcValue = /Z$|[+-]\d{2}:\d{2}$/.test(value)
-    ? value
-    : `${value}Z`;
+  const utcValue = /Z$|[+-]\d{2}:\d{2}$/.test(value) ? value : `${value}Z`;
 
   const date = new Date(utcValue);
 
@@ -67,13 +63,13 @@ function getTrophyLabel(value: string, language: Language): string {
     uefaCup: t.trophyUefaCup,
     intercontinentalCup: t.trophyIntercontinentalCup,
     cupWinnersCup: t.trophyCupWinnersCup,
-uefaSuperCup: t.trophyUefaSuperCup,
-firstDivision: t.trophyFirstDivision,
-conferenceLeague: t.trophyConferenceLeague,
-clubWorldCup: t.trophyClubWorldCup,
-secondDivision: t.trophySecondDivision,
-regionalTitle: t.trophyRegionalTitle,
-intertotoCup: t.trophyIntertotoCup,
+    uefaSuperCup: t.trophyUefaSuperCup,
+    firstDivision: t.trophyFirstDivision,
+    conferenceLeague: t.trophyConferenceLeague,
+    clubWorldCup: t.trophyClubWorldCup,
+    secondDivision: t.trophySecondDivision,
+    regionalTitle: t.trophyRegionalTitle,
+    intertotoCup: t.trophyIntertotoCup,
   };
 
   return Object.prototype.hasOwnProperty.call(labels, value)
@@ -135,61 +131,60 @@ function getChanges(log: AuditLog, language: Language) {
     Gegevens: t.auditLogData,
   };
 
-  const languageLabels: Record<string, string> = { 
-     nl: t.languageDutch,
-  en: t.languageEnglish,
-  de: t.languageGerman,
-  fr: t.languageFrench,
-  sp: t.languageSpanish,
-  pt: t.languagesPortuguese,
-};
+  const languageLabels: Record<string, string> = {
+    nl: t.languageDutch,
+    en: t.languageEnglish,
+    de: t.languageGerman,
+    fr: t.languageFrench,
+    sp: t.languageSpanish,
+    pt: t.languagesPortuguese,
+  };
 
-const translationFields = { 
-  History: t.clubHistory,
-  Culture: t.clubCulture,
-  HistorySourceUrl: `${t.clubHistory} – ${t.clubTrophySource}`,
-  CultureSourceUrl: `${t.clubCulture} – ${t.clubTrophySource}`,
-};
+  const translationFields = {
+    History: t.clubHistory,
+    Culture: t.clubCulture,
+    HistorySourceUrl: `${t.clubHistory} – ${t.clubTrophySource}`,
+    CultureSourceUrl: `${t.clubCulture} – ${t.clubTrophySource}`,
+    Title: t.clubMilestoneTitle,
+    Description: t.clubMilestoneDescription,
+  };
 
-function flattenTranslations(values: Record<string, unknown>) { 
-  const result = {...values };
+  function flattenTranslations(values: Record<string, unknown>) {
+    const result = { ...values };
 
-  if (!Array.isArray(values.Translations)) { 
+    if (!Array.isArray(values.Translations)) {
+      return result;
+    }
+
+    delete result.Translations;
+
+    for (const item of values.Translations) {
+      if (!item || typeof item.Language !== "string") continue;
+
+      const languageCode = item.Language;
+
+      const languageLabel =
+        languageLabels[languageCode]?.trim() ?? languageCode;
+
+      for (const [field, label] of Object.entries(translationFields)) {
+        const key = `Translations ${languageCode} ${field}`;
+
+        fieldLabels[key] = `${label} (${languageLabel})`;
+
+        if (item[field] != null) {
+          result[key] = item[field];
+        }
+      }
+    }
+
     return result;
   }
 
-  delete result.Translations;
-
-  for (const item of values.Translations){ 
-    if (!item || typeof item.Language !== "string") continue; 
-
-    const languageCode = item.Language; 
-
-    const languageLabel = 
-    languageLabels[languageCode]?.trim() ?? languageCode; 
-
-    for (const [field, label] of Object.entries(translationFields)) { 
-      const key= `Translations ${languageCode} ${field}`;
-
-      fieldLabels[key] = `${label} (${languageLabel})`;
-
-      if (item[field] !== null ) { 
-        result[key] = item [field]; 
-      }
-    }
-  }
-
-  return result;
-}
-
-const oldValues = flattenTranslations(parseValues(log.oldValues));
-const newValues = flattenTranslations(parseValues(log.newValues));
+  const oldValues = flattenTranslations(parseValues(log.oldValues));
+  const newValues = flattenTranslations(parseValues(log.newValues));
 
   const keys = [
-    ...new Set([
-      ...Object.keys(oldValues),
-      ...Object.keys(newValues),
-    ]),
+    ...new Set([...Object.keys(oldValues), ...Object.keys(newValues)]),
   ];
 
   function formatFieldValue(key: string, value: unknown) {
@@ -203,8 +198,7 @@ const newValues = flattenTranslations(parseValues(log.newValues));
   return keys
     .filter(
       (key) =>
-        JSON.stringify(oldValues[key]) !==
-        JSON.stringify(newValues[key]),
+        JSON.stringify(oldValues[key]) !== JSON.stringify(newValues[key]),
     )
     .map((key) => ({
       key,
@@ -242,10 +236,26 @@ export default function AuditLogPanel({
 
       case "Match":
         return `${values.Home ?? "?"} - ${values.Away ?? "?"}`;
+      case "ClubMilestone": {
+        const clubName =
+          teams.find((team) => team.id === values.TeamId)?.name ??
+          `#${values.TeamId ?? "—"}`;
 
+        const items = Array.isArray(values.Translations)
+          ? values.Translations
+          : [];
+
+        const title =
+          items.find((item) => item?.Language === language)?.Title ??
+          items[0]?.Title ??
+          t.clubTimeline;
+
+        return `${clubName} - ${title} (${values.Year ?? "—"})`;
+      }
       case "ClubProfile":
       case "ClubTrophy": {
-        const teamId = values.TeamId ??
+        const teamId =
+          values.TeamId ??
           (log.entityType === "ClubProfile" ? log.entityId : null);
         const clubName =
           teams.find((team) => team.id === teamId)?.name ??
@@ -281,6 +291,7 @@ export default function AuditLogPanel({
     Player: capitalize(t.player),
     Team: t.rankingClubLabel,
     ClubProfile: capitalize(t.clubProfile.toLowerCase()),
+    ClubMilestone: t.clubTimeline,
     ClubTrophy: t.clubTrophies,
   };
 
@@ -344,10 +355,7 @@ export default function AuditLogPanel({
     );
   });
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredLogs.length / PAGE_SIZE),
-  );
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
 
   const currentPage = Math.min(page, totalPages);
 
@@ -356,9 +364,7 @@ export default function AuditLogPanel({
     currentPage * PAGE_SIZE,
   );
 
-  const changes = selectedLog
-    ? getChanges(selectedLog, language)
-    : [];
+  const changes = selectedLog ? getChanges(selectedLog, language) : [];
 
   return (
     <section className="audit-log-panel">
@@ -521,8 +527,7 @@ export default function AuditLogPanel({
                 </button>
 
                 <span>
-                  {t.auditLogPage} {currentPage} {t.ofMatches}{" "}
-                  {totalPages}
+                  {t.auditLogPage} {currentPage} {t.ofMatches} {totalPages}
                 </span>
 
                 <button
@@ -554,9 +559,7 @@ export default function AuditLogPanel({
           <div className="audit-log-modal-content">
             <div className="audit-log-modal-header">
               <div>
-                <h2 id="audit-log-modal-title">
-                  {t.auditLogChangeDetails}
-                </h2>
+                <h2 id="audit-log-modal-title">{t.auditLogChangeDetails}</h2>
                 <p>{getEntityName(selectedLog)}</p>
               </div>
 
@@ -610,13 +613,9 @@ export default function AuditLogPanel({
                     <tr key={change.key}>
                       <th scope="row">{change.label}</th>
 
-                      <td className="audit-old-value">
-                        {change.oldValue}
-                      </td>
+                      <td className="audit-old-value">{change.oldValue}</td>
 
-                      <td className="audit-new-value">
-                        {change.newValue}
-                      </td>
+                      <td className="audit-new-value">{change.newValue}</td>
                     </tr>
                   ))}
                 </tbody>

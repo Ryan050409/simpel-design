@@ -67,6 +67,24 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
             .WithMany()
             .HasForeignKey(translation => translation.MilestoneId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<ClubLegend>()
+            .HasOne(legend => legend.ClubProfile)
+            .WithMany()
+            .HasForeignKey(legend => legend.TeamId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<ClubLegendTranslation>()
+            .HasKey(translation => new
+            {
+                translation.LegendId,
+                translation.Language
+            });
+
+        builder.Entity<ClubLegendTranslation>()
+            .HasOne(translation => translation.Legend)
+            .WithMany()
+            .HasForeignKey(translation => translation.LegendId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 
     public DbSet<TodoItem> TodoItems { get; set; } = null!;
@@ -80,5 +98,7 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
     { get; set; } = null!;
     public DbSet<ClubMilestone> ClubMilestones { get; set; } = null!;
     public DbSet<ClubMilestoneTranslation> ClubMilestoneTranslations { get; set; } = null!;
+    public DbSet<ClubLegend> ClubLegends { get; set; } = null!;
+    public DbSet<ClubLegendTranslation> ClubLegendTranslations { get; set; } = null!;
 
 }

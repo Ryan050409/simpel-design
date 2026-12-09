@@ -3791,6 +3791,95 @@ a:focus-visible {
     padding-left: 15px;
   }
 }
+/* Mijn club - Clublegendes */
+
+.my-club-legends-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 320px), 1fr)
+  );
+  gap: 16px;
+}
+
+.my-club-legend-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--secondary-background);
+}
+
+.my-club-legend-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.my-club-legend-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.my-club-legend-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.my-club-legend-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.my-club-legend-identity h3 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.my-club-legend-role {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.my-club-legend-period {
+  color: var(--muted-text-color);
+  font-size: 13px;
+}
+
+.my-club-legend-card p {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+@media (max-width: 600px) {
+  .my-club-legend-card {
+    padding: 16px;
+  }
+
+  .my-club-legend-image {
+    width: 64px;
+    height: 64px;
+  }
+}
 /* Mijn club - Hall of Fame */
 
 .my-club-hall-of-fame {
@@ -10378,17 +10467,20 @@ a:focus-visible {
 }
 /* Admin - Historische tijdlijn */
 
-.admin-club-milestones {
+.admin-club-milestones, 
+.admin-club-legends {
   margin: 28px 0;
   padding-top: 24px;
   border-top: 1px solid var(--border-color);
 }
 
-.admin-milestone-description {
+.admin-milestone-description,
+.admin-legend-description {
   grid-column: 1 / -1;
 }
 
-.admin-milestone-description textarea {
+.admin-milestone-description textarea,
+.admin-legend-description textarea {
   box-sizing: border-box;
   width: 100%;
   min-height: 100px;

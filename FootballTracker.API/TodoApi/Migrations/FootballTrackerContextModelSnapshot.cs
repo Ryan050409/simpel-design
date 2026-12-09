@@ -220,6 +220,66 @@ namespace TodoApi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TodoAPI.Models.ClubLegend", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("FirstYear")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<int?>("LastYear")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("ClubLegends");
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubLegendTranslation", b =>
+                {
+                    b.Property<int>("LegendId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("LegendId", "Language");
+
+                    b.ToTable("ClubLegendTranslations");
+                });
+
             modelBuilder.Entity("TodoAPI.Models.ClubMilestone", b =>
                 {
                     b.Property<int>("Id")
@@ -626,6 +686,28 @@ namespace TodoApi.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubLegend", b =>
+                {
+                    b.HasOne("TodoAPI.Models.ClubProfile", "ClubProfile")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ClubProfile");
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubLegendTranslation", b =>
+                {
+                    b.HasOne("TodoAPI.Models.ClubLegend", "Legend")
+                        .WithMany()
+                        .HasForeignKey("LegendId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Legend");
                 });
 
             modelBuilder.Entity("TodoAPI.Models.ClubMilestone", b =>

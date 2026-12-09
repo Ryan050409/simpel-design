@@ -9,6 +9,9 @@ import type {
   ClubMilestone,
   ClubMilestoneInput,
   ClubMilestoneTranslation,
+  ClubLegend,
+  ClubLegendInput,
+  ClubLegendTranslation,
 } from "./types";
 
 import {
@@ -20,6 +23,9 @@ import {
   createClubMilestoneRequest,
   updateClubMilestoneRequest,
   deleteClubMilestoneRequest,
+  createClubLegendRequest,
+  updateClubLegendRequest,
+  deleteClubLegendRequest,
 } from "./api";
 
 import { trophyTypes, type TrophyType } from "./clubHistory";
@@ -535,6 +541,21 @@ export function ClubHistoryPanel({
           }}
         />
       )}
+      {history.profile && (
+  <ClubLegendPanel
+    teamId={teamId}
+    language={language}
+    translationLanguages={translationLanguages}
+    legends={history.legends}
+    onChanged={(legends) => {
+      setHistory((current) =>
+        current ? { ...current, legends } : current,
+      );
+
+      onSaved();
+    }}
+  />
+)}
       <section className="admin-club-trophies">
         <div className="admin-panel-heading">
           <h3>
@@ -1070,6 +1091,469 @@ function ClubMilestonePanel({
                   onClick={() =>
                     deleteMilestone(milestone)
                   }
+                >
+                  {t.delete}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+type ClubLegendPanelProps = {
+  teamId: number;
+  language: Language;
+  translationLanguages: Record<Language, string>;
+  legends: ClubLegend[];
+  onChanged: (legends: ClubLegend[]) => void;
+};
+
+const emptyLegend: ClubLegendInput = {
+  name: "",
+  firstYear: null,
+  lastYear: null,
+  imagePath: null,
+  sourceUrl: null,
+  translations: [],
+};
+
+function ClubLegendPanel({
+  teamId,
+  language,
+  translationLanguages,
+  legends,
+  onChanged,
+}: ClubLegendPanelProps) {
+  const t = translations[language];
+
+  const [editingId, setEditingId] =
+    useState<number | null>(null);
+
+  const [legend, setLegend] =
+    useState<ClubLegendInput>(emptyLegend);
+
+  const [selectedLanguage, setSelectedLanguage] =
+    useState<Language>(language);
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const activeTranslation = legend.translations.find(
+    (item) => item.language === selectedLanguage,
+  );
+
+  function updateField<K extends keyof ClubLegendInput>(
+    key: K,
+    value: ClubLegendInput[K],
+  ) {
+    setLegend((current) => ({
+      ...current,
+      [key]: value,
+    }));
+
+    setError("");
+  }
+
+  function updateTranslation(
+    field: "role" | "description",
+    value: string,
+  ) {
+    setLegend((current) => {
+      const existing = current.translations.find(
+        (item) => item.language === selectedLanguage,
+      );
+
+      const updated: ClubLegendTranslation = {
+        language: selectedLanguage,
+        role: null,
+        description: "",
+        ...existing,
+        [field]: value,
+      };
+
+      return {
+        ...current,
+        translations: [
+          ...current.translations.filter(
+            (item) => item.language !== selectedLanguage,
+          ),
+          updated,
+        ],
+      };
+    });
+
+    setError("");
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setLegend(emptyLegend);
+    setSelectedLanguage(language);
+    setError("");
+  }
+
+  function editLegend(item: ClubLegend) {
+    setEditingId(item.id);
+
+    setLegend({
+      name: item.name,
+      firstYear: item.firstYear,
+      lastYear: item.lastYear,
+      imagePath: item.imagePath,
+      sourceUrl: item.sourceUrl,
+      translations: item.translations,
+    });
+
+    setSelectedLanguage(language);
+    setError("");
+  }
+
+  async function saveLegend(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    if (isSaving) return;
+
+    const validTranslations = legend.translations
+      .map((item) => ({
+        ...item,
+        role: item.role?.trim() || null,
+        description: item.description.trim(),
+      }))
+      .filter((item) => item.role || item.description);
+
+    const validYears = [
+      legend.firstYear,
+      legend.lastYear,
+    ].every(
+      (year) =>
+        year === null ||
+        (Number.isInteger(year) &&
+          year >= 1 &&
+          year <= 9999),
+    );
+
+    if (
+      !legend.name.trim() ||
+      !validYears ||
+      (legend.firstYear !== null &&
+        legend.lastYear !== null &&
+        legend.firstYear > legend.lastYear) ||
+      validTranslations.length === 0 ||
+      validTranslations.some(
+        (item) => !item.description,
+      )
+    ) {
+      setError(t.clubHistoryInvalidInput);
+      return;
+    }
+
+    const input: ClubLegendInput = {
+      ...legend,
+      name: legend.name.trim(),
+      imagePath: legend.imagePath?.trim() || null,
+      sourceUrl: legend.sourceUrl?.trim() || null,
+      translations: validTranslations,
+    };
+
+    setIsSaving(true);
+    setError("");
+
+    try {
+      const result =
+        editingId === null
+          ? await createClubLegendRequest(teamId, input)
+          : await updateClubLegendRequest(
+              teamId,
+              editingId,
+              input,
+            );
+
+      const updated = [
+        ...legends.filter(
+          (item) => item.id !== result.id,
+        ),
+        result,
+      ].sort(
+        (a, b) =>
+          a.name.localeCompare(b.name) || a.id - b.id,
+      );
+
+      resetForm();
+      onChanged(updated);
+    } catch (error) {
+      setError(
+        error instanceof Error &&
+          error.message === "clubHistoryInvalidInput"
+          ? t.clubHistoryInvalidInput
+          : t.error,
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function deleteLegend(item: ClubLegend) {
+    if (isSaving) return;
+
+    if (
+      !window.confirm(
+        `${t.clubDeleteLegendConfirm}\n\n${item.name}`,
+      )
+    ) {
+      return;
+    }
+
+    setIsSaving(true);
+    setError("");
+
+    try {
+      await deleteClubLegendRequest(teamId, item.id);
+
+      if (editingId === item.id) {
+        resetForm();
+      }
+
+      onChanged(
+        legends.filter(
+          (legend) => legend.id !== item.id,
+        ),
+      );
+    } catch {
+      setError(t.error);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  const yearFields = [
+    {
+      key: "firstYear",
+      label: t.clubLegendFirstYear,
+    },
+    {
+      key: "lastYear",
+      label: t.clubLegendLastYear,
+    },
+  ] as const;
+
+  return (
+    <section className="admin-club-legends">
+      <div className="admin-panel-heading">
+        <h3>
+          {t.clubLegends} ({legends.length})
+        </h3>
+      </div>
+
+      <form
+        className="admin-team-form"
+        onSubmit={saveLegend}
+      >
+        <fieldset
+          className="admin-club-history-fields"
+          disabled={isSaving}
+          aria-label={t.clubLegends}
+        >
+          <label>
+            {t.auditLogName}
+
+            <input
+              type="text"
+              maxLength={150}
+              value={legend.name}
+              onChange={(event) =>
+                updateField("name", event.target.value)
+              }
+              required
+            />
+          </label>
+
+          <label>
+            {t.clubLegendImage}
+
+            <input
+              type="text"
+              maxLength={2048}
+              value={legend.imagePath ?? ""}
+              onChange={(event) =>
+                updateField(
+                  "imagePath",
+                  event.target.value || null,
+                )
+              }
+            />
+          </label>
+
+          {yearFields.map((field) => (
+            <label key={field.key}>
+              {field.label}
+
+              <input
+                type="number"
+                min={1}
+                max={9999}
+                step={1}
+                value={legend[field.key] ?? ""}
+                onChange={(event) =>
+                  updateField(
+                    field.key,
+                    event.target.value === ""
+                      ? null
+                      : event.target.valueAsNumber,
+                  )
+                }
+              />
+            </label>
+          ))}
+
+          <label className="admin-legend-description">
+            {t.clubTrophySource}
+
+            <input
+              type="url"
+              maxLength={2048}
+              placeholder="https://..."
+              value={legend.sourceUrl ?? ""}
+              onChange={(event) =>
+                updateField(
+                  "sourceUrl",
+                  event.target.value || null,
+                )
+              }
+            />
+          </label>
+
+          <label>
+            {t.language}
+
+            <select
+              value={selectedLanguage}
+              onChange={(event) =>
+                setSelectedLanguage(
+                  event.target.value as Language,
+                )
+              }
+            >
+              {Object.entries(translationLanguages).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label.trim()}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+
+          <label>
+            {t.clubLegendRole}
+
+            <input
+              type="text"
+              maxLength={100}
+              value={activeTranslation?.role ?? ""}
+              onChange={(event) =>
+                updateTranslation(
+                  "role",
+                  event.target.value,
+                )
+              }
+            />
+          </label>
+
+          <label className="admin-legend-description">
+            {t.clubMilestoneDescription}
+
+            <textarea
+              rows={5}
+              maxLength={2000}
+              value={activeTranslation?.description ?? ""}
+              onChange={(event) =>
+                updateTranslation(
+                  "description",
+                  event.target.value,
+                )
+              }
+            />
+          </label>
+        </fieldset>
+
+        <div className="admin-player-actions">
+          <button
+            type="submit"
+            className="admin-primary-button"
+            disabled={isSaving}
+          >
+            {isSaving
+              ? t.loading
+              : editingId === null
+                ? `+ ${t.clubAddLegend}`
+                : t.save}
+          </button>
+
+          <button
+            type="button"
+            className="admin-edit-button"
+            disabled={isSaving}
+            onClick={resetForm}
+          >
+            {t.cancel}
+          </button>
+        </div>
+
+        {error && (
+          <p className="admin-form-error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+
+      {legends.length === 0 ? (
+        <div className="admin-empty-state">
+          <strong>{t.clubNoLegends}</strong>
+        </div>
+      ) : (
+        <div className="admin-player-list">
+          {legends.map((item) => (
+            <article
+              key={item.id}
+              className={`admin-player-row ${
+                editingId === item.id
+                  ? "admin-trophy-editing"
+                  : ""
+              }`}
+            >
+              <div className="admin-player-info">
+                <strong>{item.name}</strong>
+
+                <div className="admin-player-meta">
+                  {item.translations.map((translation) => (
+                    <span key={translation.language}>
+                      {translationLanguages[
+                        translation.language
+                      ].trim()}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="admin-player-actions">
+                <button
+                  type="button"
+                  className="admin-edit-button"
+                  disabled={isSaving}
+                  onClick={() => editLegend(item)}
+                >
+                  {t.edit}
+                </button>
+
+                <button
+                  type="button"
+                  className="admin-delete-button"
+                  disabled={isSaving}
+                  onClick={() => deleteLegend(item)}
                 >
                   {t.delete}
                 </button>

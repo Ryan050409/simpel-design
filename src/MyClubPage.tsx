@@ -52,8 +52,8 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
     historyResult?.teamId === teamId ? historyResult?.data : undefined;
 
   const clubProfile = clubHistory?.profile;
-  const clubTranslation = clubProfile?.translations?.find( 
-    (item) => item.language === language, 
+  const clubTranslation = clubProfile?.translations?.find(
+    (item) => item.language === language,
   );
 
   const historyText = clubTranslation?.history?.trim();
@@ -79,47 +79,54 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
           timeZone: "UTC",
         })
       : "—";
-const timeline: {
-  id: string;
-  year: number;
-  title: string;
-  description: string | null;
-}[] = [];
+  const timeline: {
+    id: string;
+    year: number;
+    title: string;
+    description: string | null;
+  }[] = [];
 
-if (foundedDate && !Number.isNaN(foundedDate.getTime())) {
-  timeline.push({
-    id: "founded",
-    year: foundedDate.getUTCFullYear(),
-    title: t.clubFoundedDate,
-    description: formattedFoundedDate,
+  if (foundedDate && !Number.isNaN(foundedDate.getTime())) {
+    timeline.push({
+      id: "founded",
+      year: foundedDate.getUTCFullYear(),
+      title: t.clubFoundedDate,
+      description: formattedFoundedDate,
+    });
+  }
+
+  if (clubProfile?.stadiumOpenedYear != null) {
+    timeline.push({
+      id: "stadium",
+      year: clubProfile.stadiumOpenedYear,
+      title: t.clubStadiumOpenedYear,
+      description: clubProfile.stadium,
+    });
+  }
+
+  for (const milestone of clubHistory?.milestones ?? []) {
+    const translation = milestone.translations.find(
+      (item) => item.language === language,
+    );
+
+    if (!translation) continue;
+
+    timeline.push({
+      id: `milestone-${milestone.id}`,
+      year: milestone.year,
+      title: translation.title,
+      description: translation.description,
+    });
+  }
+
+  timeline.sort((a, b) => a.year - b.year);
+  const clubLegends = (clubHistory?.legends ?? []).flatMap((legend) => {
+    const translation = legend.translations.find(
+      (item) => item.language === language,
+    );
+
+    return translation ? [{ ...legend, translation }] : [];
   });
-}
-
-if (clubProfile?.stadiumOpenedYear != null) {
-  timeline.push({
-    id: "stadium",
-    year: clubProfile.stadiumOpenedYear,
-    title: t.clubStadiumOpenedYear,
-    description: clubProfile.stadium,
-  });
-}
-
-for (const milestone of clubHistory?.milestones ?? []) {
-  const translation = milestone.translations.find(
-    (item) => item.language === language,
-  );
-
-  if (!translation) continue;
-
-  timeline.push({
-    id: `milestone-${milestone.id}`,
-    year: milestone.year,
-    title: translation.title,
-    description: translation.description,
-  });
-}
-
-timeline.sort((a, b) => a.year - b.year);
   const websiteUrl = clubProfile?.websiteUrl;
 
   const hasWebsite = websiteUrl && /^https?:\/\//i.test(websiteUrl);
@@ -214,65 +221,105 @@ timeline.sort((a, b) => a.year - b.year);
           </section>
           {/* ClubGeschiedenis */}
 
-          {historyText && ( 
-            <section 
-            className="dashboard-panel my-club-information" 
-            aria-labelledby="club-history-heading" 
-            > 
-            <h2 id="club-history-reading"> 
-              {t.clubHistory}
-              </h2>
+          {historyText && (
+            <section
+              className="dashboard-panel my-club-information"
+              aria-labelledby="club-history-heading"
+            >
+              <h2 id="club-history-heading">{t.clubHistory}</h2>
 
               <p>{historyText}</p>
             </section>
           )}
           {/* Clubcultuur */}
 
-          {cultureText && ( 
-            <section 
-            className="dashboard-panel my-club-information" 
-            aria-labelledby="club-culture-heading"
-            > 
-            <h2 id="club-culture-heading"> 
-              {t.clubCulture}
-              </h2>
+          {cultureText && (
+            <section
+              className="dashboard-panel my-club-information"
+              aria-labelledby="club-culture-heading"
+            >
+              <h2 id="club-culture-heading">{t.clubCulture}</h2>
 
               <p>{cultureText}</p>
-              </section>
+            </section>
           )}
           {/* Historische tijdlijn */}
 
-{timeline.length > 0 && (
-  <section
-    className="dashboard-panel my-club-information my-club-timeline"
-    aria-labelledby="club-timeline-heading"
-  >
-    <h2 id="club-timeline-heading">
-      {t.clubTimeline}
-    </h2>
+          {timeline.length > 0 && (
+            <section
+              className="dashboard-panel my-club-information my-club-timeline"
+              aria-labelledby="club-timeline-heading"
+            >
+              <h2 id="club-timeline-heading">{t.clubTimeline}</h2>
 
-    <ol className="my-club-timeline-list" role="list">
-      {timeline.map((item) => (
-        <li
-          className="my-club-timeline-entry"
-          key={item.id}
-        >
-          <span className="my-club-timeline-year">
-            {item.year}
-          </span>
+              <ol className="my-club-timeline-list" role="list">
+                {timeline.map((item) => (
+                  <li className="my-club-timeline-entry" key={item.id}>
+                    <span className="my-club-timeline-year">{item.year}</span>
 
-          <div className="my-club-timeline-content">
-            <h3>{item.title}</h3>
+                    <div className="my-club-timeline-content">
+                      <h3>{item.title}</h3>
 
-            {item.description && (
-              <p>{item.description}</p>
-            )}
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
-)}
+                      {item.description && <p>{item.description}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {/* Clublegendes */}
+
+          {clubLegends.length > 0 && (
+            <section
+              className="dashboard-panel my-club-information"
+              aria-labelledby="club-legends-heading"
+            >
+              <h2 id="club-legends-heading">{t.clubLegends}</h2>
+
+              <div className="my-club-legends-grid">
+                {clubLegends.map((legend) => (
+                  <article className="my-club-legend-card" key={legend.id}>
+                    <div className="my-club-legend-header">
+                      <div className="my-club-legend-image">
+                        <span aria-hidden="true">
+                          {legend.name.charAt(0).toUpperCase()}
+                        </span>
+
+                        {legend.imagePath && (
+                          <img
+                            alt=""
+                            loading="lazy"
+                            onError={(event) => {
+                              event.currentTarget.style.display = "none";
+                            }}
+                          />
+                        )}
+                      </div>
+
+                      <div className="my-club-legend-identity">
+                        <h3> {legend.name}</h3>
+
+                        {legend.translation.role && (
+                          <span className="my-club-legend-role">
+                            {legend.translation.role}
+                          </span>
+                        )}
+
+                        {(legend.firstYear !== null ||
+                          legend.lastYear !== null) && (
+                          <span className="my-club-legend-period">
+                            {legend.firstYear ?? "?"} - {legend.lastYear ?? "?"}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <p>{legend.translation.description}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
           {/* Hall of Fame */}
 
           <Link

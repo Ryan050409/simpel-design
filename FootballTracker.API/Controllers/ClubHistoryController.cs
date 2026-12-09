@@ -63,7 +63,20 @@ public class ClubHistoryController : ControllerBase
 
         var translationsByMilestone = milestoneTranslations
             .ToLookup(t => t.MilestoneId);
+        var legends = await _context.ClubLegends
+    .AsNoTracking()
+    .Where(l => l.TeamId == teamId)
+    .OrderBy(l => l.Name)
+    .ThenBy(l => l.Id)
+    .ToListAsync();
 
+        var legendTranslations = await _context.ClubLegendTranslations
+            .AsNoTracking()
+            .Where(t => t.Legend.TeamId == teamId)
+            .ToListAsync();
+
+        var translationsByLegend = legendTranslations
+            .ToLookup(t => t.LegendId);
         return Ok(new
         {
             TeamId = teamId,
@@ -75,10 +88,16 @@ public class ClubHistoryController : ControllerBase
             Trophies = trophies.Select(TrophyData).ToList(),
 
             Milestones = milestones
-                .Select(m => MilestoneData(
-                    m,
-                    translationsByMilestone[m.Id]))
-                .ToList()
+    .Select(m => MilestoneData(
+        m,
+        translationsByMilestone[m.Id]))
+    .ToList(),
+
+            Legends = legends
+    .Select(l => LegendData(
+        l,
+        translationsByLegend[l.Id]))
+    .ToList()
         });
     }
     // Clubprofiel aanmaken of aanpassen
@@ -497,8 +516,194 @@ public class ClubHistoryController : ControllerBase
 
         return NoContent();
     }
-    // Hulpmethodes
+    // Clublegende toevoegen
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{teamId:int}/legends")]
+    public Task<IActionResult> CreateLegend(
+        int teamId,
+        LegendInput input)
+    {
+        return SaveLegend(teamId, null, input);
+    }
 
+    // Clublegende aanpassen
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{teamId:int}/legends/{id:int}")]
+    public Task<IActionResult> UpdateLegend(
+        int teamId,
+        int id,
+        LegendInput input)
+    {
+        return SaveLegend(teamId, id, input);
+    }
+
+    // Clublegende verwijderen
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("{teamId:int}/legends/{id:int}")]
+    public async Task<IActionResult> DeleteLegend(
+        int teamId,
+        int id)
+    {
+        var legend = await _context.ClubLegends
+            .FirstOrDefaultAsync(l =>
+                l.Id == id && l.TeamId == teamId);
+
+        if (legend == null)
+            return NotFound();
+
+        var translations = await _context.ClubLegendTranslations
+            .Where(t => t.LegendId == id)
+            .ToListAsync();
+
+        LogChange(
+            "Delete",
+            "ClubLegend",
+            legend.Id,
+            JsonSerializer.Serialize(
+                LegendData(legend, translations)),
+            null
+        );
+
+        _context.ClubLegends.Remove(legend);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+    // Hulpmethodes
+    private async Task<IActionResult> SaveLegend(
+    int teamId,
+    int? id,
+    LegendInput input)
+    {
+        string[] supportedLanguages =
+            ["nl", "en", "de", "fr", "sp", "pt"];
+
+        if (string.IsNullOrWhiteSpace(input.Name) ||
+            (input.FirstYear.HasValue &&
+             input.LastYear.HasValue &&
+             input.FirstYear.Value > input.LastYear.Value) ||
+            input.Translations == null ||
+            input.Translations.Count == 0 ||
+            input.Translations.Any(t =>
+                t == null ||
+                !supportedLanguages.Contains(t.Language) ||
+                string.IsNullOrWhiteSpace(t.Description)) ||
+            input.Translations.Select(t => t.Language)
+                .Distinct().Count() != input.Translations.Count)
+        {
+            return BadRequest(new
+            {
+                code = "clubHistoryInvalidInput"
+            });
+        }
+
+        var isNew = id == null;
+
+        if (isNew && !await _context.ClubProfiles
+            .AnyAsync(p => p.TeamId == teamId))
+        {
+            return NotFound();
+        }
+
+        var legend = isNew
+            ? new ClubLegend { TeamId = teamId }
+            : await _context.ClubLegends
+                .FirstOrDefaultAsync(l =>
+                    l.Id == id && l.TeamId == teamId);
+
+        if (legend == null)
+            return NotFound();
+
+        var translations = isNew
+            ? new List<ClubLegendTranslation>()
+            : await _context.ClubLegendTranslations
+                .Where(t => t.LegendId == legend.Id)
+                .ToListAsync();
+
+        var oldValues = isNew
+            ? null
+            : JsonSerializer.Serialize(
+                LegendData(legend, translations));
+
+        legend.Name = input.Name.Trim();
+        legend.FirstYear = input.FirstYear;
+        legend.LastYear = input.LastYear;
+
+        legend.ImagePath =
+            string.IsNullOrWhiteSpace(input.ImagePath)
+                ? null
+                : input.ImagePath.Trim();
+
+        legend.SourceUrl =
+            string.IsNullOrWhiteSpace(input.SourceUrl)
+                ? null
+                : input.SourceUrl.Trim();
+
+        if (isNew)
+            _context.ClubLegends.Add(legend);
+
+        var removedTranslations = translations
+            .Where(t => !input.Translations.Any(
+                item => item.Language == t.Language))
+            .ToList();
+
+        foreach (var translation in removedTranslations)
+        {
+            _context.ClubLegendTranslations.Remove(translation);
+            translations.Remove(translation);
+        }
+
+        foreach (var item in input.Translations)
+        {
+            var translation = translations
+                .FirstOrDefault(t => t.Language == item.Language);
+
+            if (translation == null)
+            {
+                translation = new ClubLegendTranslation
+                {
+                    Legend = legend,
+                    Language = item.Language
+                };
+
+                _context.ClubLegendTranslations.Add(translation);
+                translations.Add(translation);
+            }
+
+            translation.Role =
+                string.IsNullOrWhiteSpace(item.Role)
+                    ? null
+                    : item.Role.Trim();
+
+            translation.Description = item.Description.Trim();
+        }
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        if (isNew)
+            await _context.SaveChangesAsync();
+
+        var data = LegendData(legend, translations);
+        var newValues = JsonSerializer.Serialize(data);
+
+        if (!isNew && oldValues == newValues)
+            return Ok(data);
+
+        LogChange(
+            isNew ? "Create" : "Update",
+            "ClubLegend",
+            legend.Id,
+            oldValues,
+            newValues
+        );
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return Ok(data);
+    }
     private Task<bool> TeamExists(int teamId)
     {
         return _context.Teams.AnyAsync(t => t.Id == teamId);
@@ -676,6 +881,31 @@ public class ClubHistoryController : ControllerBase
                 .ToList()
         };
     }
+    private static object LegendData(
+    ClubLegend legend,
+    IEnumerable<ClubLegendTranslation> translations)
+    {
+        return new
+        {
+            legend.Id,
+            legend.TeamId,
+            legend.Name,
+            legend.FirstYear,
+            legend.LastYear,
+            legend.ImagePath,
+            legend.SourceUrl,
+
+            Translations = translations
+                .OrderBy(t => t.Language)
+                .Select(t => new
+                {
+                    t.Language,
+                    t.Role,
+                    t.Description
+                })
+                .ToList()
+        };
+    }
     private static object MilestoneData(
         ClubMilestone milestone,
         IEnumerable<ClubMilestoneTranslation> translations)
@@ -711,6 +941,41 @@ public class ClubHistoryController : ControllerBase
     }
 
     // Invoermodellen
+    public class LegendInput
+    {
+        [Required]
+        [StringLength(150)]
+        public string Name { get; set; } = string.Empty;
+
+        [Range(1, 9999)]
+        public int? FirstYear { get; set; }
+
+        [Range(1, 9999)]
+        public int? LastYear { get; set; }
+
+        [StringLength(2048)]
+        public string? ImagePath { get; set; }
+
+        [StringLength(2048)]
+        public string? SourceUrl { get; set; }
+
+        public List<LegendTranslationInput> Translations
+        { get; set; } = new();
+    }
+
+    public class LegendTranslationInput
+    {
+        [Required]
+        [StringLength(2)]
+        public string Language { get; set; } = string.Empty;
+
+        [StringLength(100)]
+        public string? Role { get; set; }
+
+        [Required]
+        [StringLength(2000)]
+        public string Description { get; set; } = string.Empty;
+    }
     public class MilestoneInput
     {
         [Range(1, 9999)]

@@ -141,12 +141,33 @@ export type ClubMilestoneInput = Omit<
   ClubMilestone,
   "id" | "teamId"
 >;
+export type ClubLegendTranslation = {
+  language: Language;
+  role: string | null;
+  description: string;
+};
 
+export type ClubLegend = {
+  id: number;
+  teamId: number;
+  name: string;
+  firstYear: number | null;
+  lastYear: number | null;
+  imagePath: string | null;
+  sourceUrl: string | null;
+  translations: ClubLegendTranslation[];
+};
+
+export type ClubLegendInput = Omit<
+  ClubLegend,
+  "id" | "teamId"
+>;
 export type ClubHistory = {
   teamId: number;
   profile: ClubProfile | null;
   trophies: ClubTrophy[];
   milestones: ClubMilestone[];
+  legends: ClubLegend[];
 };
 
 export type ClubProfileInput = Omit<ClubProfile, "teamId">;

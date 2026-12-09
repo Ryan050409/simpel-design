@@ -10,6 +10,8 @@ import type {
   ClubTrophyInput,
   ClubMilestone,
   ClubMilestoneInput,
+  ClubLegend,
+  ClubLegendInput,
 } from "./types";
 
 const API_URL = "http://localhost:5001/api";
@@ -289,7 +291,7 @@ export async function getClubHistory(
 async function clubHistoryWriteRequest(
   path: string,
   method: "POST" | "PUT" | "DELETE",
-  body?: ClubProfileInput | ClubTrophyInput | ClubMilestoneInput,
+  body?: ClubProfileInput | ClubTrophyInput | ClubMilestoneInput | ClubLegendInput,
 ): Promise<Response> {
   const token = localStorage.getItem("accessToken");
 
@@ -427,5 +429,45 @@ export async function deleteClubMilestoneRequest(
   await clubHistoryWriteRequest(
     `${teamId}/milestones/${id}`,
     "DELETE",
+  );
+}
+
+// Clublegende toevoegen
+export async function createClubLegendRequest( 
+  teamId: number,
+  legend: ClubLegendInput, 
+): Promise<ClubLegend> { 
+  const response = await clubHistoryWriteRequest( 
+    `${teamId}/legends`,
+    "POST", 
+    legend, 
+  );
+
+  return response.json();
+}
+
+// Clublegende aanpassen 
+export async function updateClubLegendRequest( 
+  teamId: number, 
+  id: number, 
+  legend: ClubLegendInput, 
+): Promise<ClubLegend> { 
+  const response = await clubHistoryWriteRequest( 
+    `${teamId}/legends/${id}`, 
+    "PUT", 
+    legend,
+  ); 
+
+  return response.json();
+}
+
+// Clublegende verwijderen 
+export async function deleteClubLegendRequest ( 
+  teamId:number, 
+  id: number, 
+): Promise<void> { 
+  await clubHistoryWriteRequest( 
+    `${teamId}/legends/${id}`, 
+    "DELETE", 
   );
 }
