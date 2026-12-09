@@ -287,6 +287,8 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
 
                         {legend.imagePath && (
                           <img
+                          key={legend.imagePath}
+                          src={legend.imagePath}
                             alt=""
                             loading="lazy"
                             onError={(event) => {

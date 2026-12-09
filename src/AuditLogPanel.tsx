@@ -128,6 +128,9 @@ function getChanges(log: AuditLog, language: Language) {
     TrophyType: t.clubTrophyType,
     Year: t.clubTrophyYear,
     SourceUrl: t.clubTrophySource,
+    FirstYear: t.clubLegendFirstYear,
+    LastYear: t.clubLegendLastYear,
+    ImagePath: t.clubLegendImage,
     Gegevens: t.auditLogData,
   };
 
@@ -147,6 +150,7 @@ function getChanges(log: AuditLog, language: Language) {
     CultureSourceUrl: `${t.clubCulture} – ${t.clubTrophySource}`,
     Title: t.clubMilestoneTitle,
     Description: t.clubMilestoneDescription,
+    Role: t.clubLegendRole,
   };
 
   function flattenTranslations(values: Record<string, unknown>) {
@@ -236,6 +240,13 @@ export default function AuditLogPanel({
 
       case "Match":
         return `${values.Home ?? "?"} - ${values.Away ?? "?"}`;
+        case "ClubLegend": {
+  const clubName =
+    teams.find((team) => team.id === values.TeamId)?.name ??
+    `#${values.TeamId ?? "—"}`;
+
+  return `${clubName} - ${values.Name ?? `#${log.entityId}`}`;
+}
       case "ClubMilestone": {
         const clubName =
           teams.find((team) => team.id === values.TeamId)?.name ??
@@ -292,7 +303,9 @@ export default function AuditLogPanel({
     Team: t.rankingClubLabel,
     ClubProfile: capitalize(t.clubProfile.toLowerCase()),
     ClubMilestone: t.clubTimeline,
+    ClubLegend: t.clubLegends,
     ClubTrophy: t.clubTrophies,
+
   };
 
   const [logs, setLogs] = useState<AuditLog[]>([]);
