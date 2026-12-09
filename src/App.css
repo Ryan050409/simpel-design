@@ -1737,17 +1737,6 @@ a:focus-visible {
 }
 /* Mijn club navigatie */
 
-.nav > .nav-my-club {
-  gap: 8px;
-}
-
-.nav > .nav-my-club .mobile-nav-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .nav-club-logo {
   display: block;
   width: 24px;
@@ -3306,14 +3295,120 @@ a:focus-visible {
 }
 /* Mijn club - Prijzenkast */
 
+/* Hall of Fame - Pagina en clubselectie */
+
+.hall-of-fame-page .hall-of-fame-panel {
+  max-width: 860px;
+  padding: clamp(18px, 4vw, 32px);
+  text-align: left;
+}
+
+.hall-of-fame-heading {
+  margin-bottom: 24px;
+}
+
+.hall-of-fame-heading h1 {
+  margin: 0 0 6px;
+  font-size: clamp(26px, 4vw, 34px);
+}
+
+.hall-of-fame-heading p {
+  margin: 0;
+  color: var(--muted-text-color);
+  font-size: 14px;
+}
+
+.hall-of-fame-selector {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.hall-of-fame-selector > span {
+  color: var(--muted-text-color);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hall-of-fame-selector select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.hall-of-fame-club {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.hall-of-fame-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hall-of-fame-identity img {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.hall-of-fame-identity h2 {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 24px);
+  overflow-wrap: anywhere;
+}
+
+.hall-of-fame-total {
+  display: grid;
+  flex-shrink: 0;
+  gap: 4px;
+  text-align: right;
+}
+
+.hall-of-fame-total strong {
+  color: var(--accent);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hall-of-fame-total span {
+  color: var(--muted-text-color);
+  font-size: 12px;
+}
+
+.hall-of-fame-content {
+  display: grid;
+  gap: 26px;
+  margin-top: 26px;
+}
+
+/* Hall of Fame - Prijscategorieën */
+
+.club-trophy-section h3 {
+  margin: 0 0 14px;
+  color: var(--muted-text-color);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
 .club-trophies-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 210px), 1fr)
-  );
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 16px;
+  gap: 14px;
 }
 
 .my-club-trophy {
@@ -3322,20 +3417,22 @@ a:focus-visible {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   background: var(--secondary-background);
-  transition: border-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .my-club-trophy summary {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) 86px;
   align-items: center;
-  gap: 18px 12px;
-  min-height: 150px;
-  padding: 20px 20px 38px;
-  box-sizing: border-box;
+  gap: 16px;
+  min-height: 148px;
+  padding: 20px 36px 20px 20px;
   list-style: none;
   cursor: pointer;
+  text-align: left;
 }
 
 .my-club-trophy summary::-webkit-details-marker {
@@ -3345,17 +3442,18 @@ a:focus-visible {
 .my-club-trophy summary::after {
   content: "";
   position: absolute;
-  bottom: 16px;
-  right: 22px;
+  top: 50%;
+  right: 16px;
   width: 7px;
   height: 7px;
   border-right: 2px solid var(--muted-text-color);
   border-bottom: 2px solid var(--muted-text-color);
-  transform: rotate(45deg);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.2s ease;
 }
 
 .my-club-trophy[open] summary::after {
-  transform: rotate(225deg);
+  transform: translateY(-30%) rotate(225deg);
 }
 
 .my-club-trophy:hover,
@@ -3366,45 +3464,147 @@ a:focus-visible {
 .my-club-trophy summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -3px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
+
+/* Trofeeafbeeldingen en informatie */
 
 .club-trophy-icon {
   display: grid;
+  grid-column: 2;
+  grid-row: 1;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 16px;
-  background: var(--accent-soft);
+  width: 100%;
+  aspect-ratio: 1;
   color: var(--accent);
 }
 
+.club-trophy-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.16));
+}
+
 .club-trophy-icon svg {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
+}
+
+.club-trophy-info {
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
 }
 
 .club-trophy-count {
   color: var(--text-color);
-  font-size: 38px;
-  font-weight: 850;
+  font-size: 36px;
+  font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .my-club-trophy-name {
-  grid-column: 1 / -1;
   color: var(--text-color);
-  font-size: 14px;
-  font-weight: 750;
+  font-size: 15px;
+  font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
+.club-trophy-latest {
+  color: var(--muted-text-color);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Nationale prijzen - Landskampioenschappen */
+
+.my-club-trophy--leagueTitle {
+  grid-column: 1 / -1;
+  border-color: var(--accent);
+  background:
+    linear-gradient(
+      120deg,
+      var(--accent-soft),
+      transparent 85%
+    ),
+    var(--secondary-background);
+}
+
+.my-club-trophy--leagueTitle summary {
+  grid-template-columns: minmax(0, 1fr) clamp(100px, 20vw, 180px);
+  min-height: 210px;
+  padding: 24px 40px 24px 24px;
+}
+
+.my-club-trophy--leagueTitle .club-trophy-count {
+  color: var(--accent);
+  font-size: clamp(48px, 7vw, 72px);
+}
+
+.my-club-trophy--leagueTitle .my-club-trophy-name {
+  font-size: clamp(16px, 3vw, 20px);
+}
+
+.my-club-trophy--leagueTitle .club-trophy-info {
+  gap: 10px;
+}
+
+/* Internationale prijzen */
+
+.club-trophy-section--international .club-trophies-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.club-trophy-section--international .my-club-trophy summary {
+  grid-template-columns: 58px minmax(0, 1fr);
+  min-height: 100px;
+  gap: 18px;
+  padding: 16px 36px 16px 18px;
+}
+
+.club-trophy-section--international .club-trophy-icon {
+  grid-column: 1;
+}
+
+.club-trophy-section--international .club-trophy-info {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.club-trophy-section--international .club-trophy-count {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  font-size: 30px;
+}
+
+.club-trophy-section--international .my-club-trophy-name {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.club-trophy-section--international .club-trophy-latest {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* Gewonnen jaartallen */
+
 .my-club-trophy-years {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 8px;
   padding: 16px;
   border-top: 1px solid var(--border-color);
 }
@@ -3412,13 +3612,57 @@ a:focus-visible {
 .my-club-trophy-years span {
   padding: 6px 10px;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--card-background);
   color: var(--text-color);
   font-size: 12px;
   font-weight: 600;
 }
 
+/* Hall of Fame - Mobiel */
+
+@media (max-width: 600px) {
+  .hall-of-fame-total strong {
+    font-size: 30px;
+  }
+
+  .hall-of-fame-identity img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .club-trophies-grid {
+    gap: 10px;
+  }
+
+  .my-club-trophy summary {
+    grid-template-columns: minmax(0, 1fr) 64px;
+    min-height: 126px;
+    gap: 10px;
+    padding: 16px 30px 16px 14px;
+  }
+
+  .my-club-trophy--leagueTitle summary {
+    grid-template-columns: minmax(0, 1fr) 100px;
+    min-height: 166px;
+  }
+
+  .club-trophy-count {
+    font-size: 30px;
+  }
+
+  .club-trophy-section--international .my-club-trophy summary {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 30px 12px 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .club-trophies-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* Mijn club - Stadion */
 
 .my-club-page .my-club-stadium {
@@ -3509,32 +3753,12 @@ a:focus-visible {
     padding: 12px;
   }
 
-  .club-trophies-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .my-club-trophy summary {
-    padding: 18px 10px 32px;
-  }
-
-  .club-trophy-icon {
-    width: 60px;
-    height: 60px;
-    font-size: 32px;
-  }
-
-  .club-trophy-count {
-    font-size: 32px;
-  }
-
   .club-stadium-image {
     aspect-ratio: 16 / 9;
   }
 }
 
 @media (max-width: 360px) {
-  .club-trophies-grid,
   .my-club-facts {
     grid-template-columns: 1fr;
   }

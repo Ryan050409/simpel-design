@@ -25,9 +25,12 @@ import type { Player, Match, Team } from "./types.ts";
 import { getTeams, getPlayers, getMatches } from "./api";
 import ClubsPage from "./ClubsPage.tsx";
 import ClubDetailPage from "./ClubDetailPage";
+import HallOfFamePage from "./HallOfFamePage.tsx";
 
 function AppContent() {
   const location = useLocation();
+  const isClubWorldActive =
+    location.pathname === "/mijn-club" || location.pathname === "/hall-of-fame";
 
   const isCompetitieActive = [
     "/wedstrijden",
@@ -54,6 +57,7 @@ function AppContent() {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showCompetitieMenu, setShowCompetitieMenu] = useState(false);
   const [showSpelersMenu, setShowSpelersMenu] = useState(false);
+  const [showClubMenu, setShowClubMenu] = useState(false);
   const [language, setLanguage] = useState<Language>(() => {
     const savedLanguage = localStorage.getItem("language");
 
@@ -79,6 +83,7 @@ function AppContent() {
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const competitieMenuRef = useRef<HTMLDivElement>(null);
   const spelersMenuRef = useRef<HTMLDivElement>(null);
+  const clubMenuRef = useRef<HTMLDivElement>(null);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     const savedTheme = localStorage.getItem("theme");
@@ -197,6 +202,7 @@ function AppContent() {
     setShowProfileMenu(false);
     setShowCompetitieMenu(false);
     setShowSpelersMenu(false);
+    setShowClubMenu(false);
   };
 
   useEffect(() => {
@@ -238,29 +244,40 @@ function AppContent() {
   // Sluit de navigatiedropdowns bij het wisselen van pagina.
   // Sluit de navigatiedropdowns bij een klik buiten het menu.
   useEffect(() => {
-    if (!showCompetitieMenu && !showSpelersMenu) return;
+    if (
+      !showProfileMenu &&
+      !showClubMenu &&
+      !showCompetitieMenu &&
+      !showSpelersMenu
+    )
+      return;
 
-    function handleNavigationOutsideClick(event: MouseEvent) {
+    function handleOutsideClick(event: MouseEvent) {
       const target = event.target as Node;
 
-      if (
-        competitieMenuRef.current &&
-        !competitieMenuRef.current.contains(target)
-      ) {
+      if (!profileMenuRef.current?.contains(target)) {
+        setShowProfileMenu(false);
+      }
+
+      if (!clubMenuRef.current?.contains(target)) {
+        setShowClubMenu(false);
+      }
+
+      if (!competitieMenuRef.current?.contains(target)) {
         setShowCompetitieMenu(false);
       }
 
-      if (spelersMenuRef.current && !spelersMenuRef.current.contains(target)) {
+      if (!spelersMenuRef.current?.contains(target)) {
         setShowSpelersMenu(false);
       }
     }
 
-    document.addEventListener("mousedown", handleNavigationOutsideClick);
+    document.addEventListener("mousedown", handleOutsideClick);
 
     return () => {
-      document.removeEventListener("mousedown", handleNavigationOutsideClick);
+      document.removeEventListener("mousedown", handleOutsideClick);
     };
-  }, [showCompetitieMenu, showSpelersMenu]);
+  }, [showProfileMenu, showClubMenu, showCompetitieMenu, showSpelersMenu]);
   /*
     Als de gebruiker uitlogt terwijl de adminpagina openstaat,
     sturen we hem terug naar Home.
@@ -375,22 +392,44 @@ function AppContent() {
           <span className="mobile-nav-label">{t.home}</span>
         </NavLink>
 
-        <NavLink
-          to="/mijn-club"
-          className="nav-my-club"
-          aria-label="t.myClub"
-          onClick={closeNavigationMenus}
-        >
-          <span className="mobile-nav-icon" aria-hidden="true">
-            {teamLogos[team] ? (
-              <img className="nav-club-logo" src={teamLogos[team]} alt="" />
-            ) : (
-              "🛡️"
-            )}
-          </span>
+        <div className="nav-dropdown" ref={clubMenuRef}>
+          <button
+            type="button"
+            className={`nav-dropdown-trigger ${isClubWorldActive ? "active" : ""}`}
+            aria-expanded={showClubMenu}
+            aria-haspopup="true"
+            onClick={() => {
+              setShowClubMenu((open) => !open);
+              setShowCompetitieMenu(false);
+              setShowSpelersMenu(false);
+              setShowProfileMenu(false);
+            }}
+          >
+            <span className="mobile-nav-icon" aria-hidde="true">
+              {teamLogos[team] ? (
+                <img className="nav-club-logo" src={teamLogos[team]} alt="" />
+              ) : (
+                "🛡️"
+              )}
+            </span>
 
-          <span className="mobile-nav-label">{t.myClub}</span>
-        </NavLink>
+            <span className="mobile-nav-label">
+              {t.clubWorld} <span aria-hidden="true">⌄</span>
+            </span>
+          </button>
+
+          {showClubMenu && (
+            <div className="nav-dropdown-content">
+              <NavLink to="/mijn-club" onClick={closeNavigationMenus}>
+                🛡️ {t.myClub}
+              </NavLink>
+
+              <NavLink to="/hall-of-fame" onClick={closeNavigationMenus}>
+                🏆 Hall of Fame
+              </NavLink>
+            </div>
+          )}
+        </div>
 
         <div className="nav-dropdown" ref={competitieMenuRef}>
           <button
@@ -493,7 +532,12 @@ function AppContent() {
             aria-label={t.profileMenuAriaLabel}
             aria-expanded={showProfileMenu}
             aria-haspopup="true"
-            onClick={() => setShowProfileMenu((open) => !open)}
+            onClick={() => {
+              setShowProfileMenu((open) => !open);
+              setShowClubMenu(false);
+              setShowCompetitieMenu(false);
+              setShowSpelersMenu(false);
+            }}
           >
             <span className="mobile-nav-icon" aria-hidden="true">
               ⚙️
@@ -647,15 +691,15 @@ function AppContent() {
         />
         <Route
           path="/mijn-club"
-          element={
-            <MyClubPage
-              team={team}
-              language={language}
-              teams={teams}
-            />
-          }
+          element={<MyClubPage team={team} language={language} teams={teams} />}
         />
 
+        <Route
+          path="/hall-of-fame"
+          element={
+            <HallOfFamePage team={team} teams={teams} language={language} />
+          }
+        />
         <Route
           path="/dashboard"
           element={<Navigate to="/mijn-club" replace />}
