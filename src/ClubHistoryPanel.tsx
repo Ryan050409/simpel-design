@@ -6,6 +6,9 @@ import type {
   ClubProfileTranslation,
   ClubTrophy,
   ClubTrophyInput,
+  ClubMilestone,
+  ClubMilestoneInput,
+  ClubMilestoneTranslation,
 } from "./types";
 
 import {
@@ -14,6 +17,9 @@ import {
   createClubTrophyRequest,
   updateClubTrophyRequest,
   deleteClubTrophyRequest,
+  createClubMilestoneRequest,
+  updateClubMilestoneRequest,
+  deleteClubMilestoneRequest,
 } from "./api";
 
 import { trophyTypes, type TrophyType } from "./clubHistory";
@@ -514,6 +520,21 @@ export function ClubHistoryPanel({
           </p>
         )}
       </form>
+      {history.profile && (
+        <ClubMilestonePanel
+          teamId={teamId}
+          language={language}
+          translationLanguages={translationLanguages}
+          milestones={history.milestones}
+          onChanged={(milestones) => {
+            setHistory((current) =>
+              current ? { ...current, milestones } : current,
+            );
+
+            onSaved();
+          }}
+        />
+      )}
       <section className="admin-club-trophies">
         <div className="admin-panel-heading">
           <h3>
@@ -666,5 +687,397 @@ export function ClubHistoryPanel({
         )}
       </section>
     </div>
+  );
+}
+type ClubMilestonePanelProps = {
+  teamId: number;
+  language: Language;
+  translationLanguages: Record<Language, string>;
+  milestones: ClubMilestone[];
+  onChanged: (milestones: ClubMilestone[]) => void;
+};
+
+function ClubMilestonePanel({
+  teamId,
+  language,
+  translationLanguages,
+  milestones,
+  onChanged,
+}: ClubMilestonePanelProps) {
+  const t = translations[language];
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [year, setYear] = useState("");
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [selectedLanguage, setSelectedLanguage] =
+    useState<Language>(language);
+
+  const [items, setItems] =
+    useState<ClubMilestoneTranslation[]>([]);
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const activeTranslation = items.find(
+    (item) => item.language === selectedLanguage,
+  );
+
+  function updateTranslation(
+    field: "title" | "description",
+    value: string,
+  ) {
+    setItems((current) => {
+      const existing = current.find(
+        (item) => item.language === selectedLanguage,
+      );
+
+      const updated: ClubMilestoneTranslation = {
+        language: selectedLanguage,
+        title: "",
+        description: null,
+        ...existing,
+        [field]: value,
+      };
+
+      return [
+        ...current.filter(
+          (item) => item.language !== selectedLanguage,
+        ),
+        updated,
+      ];
+    });
+
+    setError("");
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setYear("");
+    setSourceUrl("");
+    setItems([]);
+    setSelectedLanguage(language);
+    setError("");
+  }
+
+  function getMilestoneTitle(milestone: ClubMilestone) {
+    return (
+      milestone.translations.find(
+        (item) => item.language === language,
+      )?.title ??
+      milestone.translations[0]?.title ??
+      "—"
+    );
+  }
+
+  function editMilestone(milestone: ClubMilestone) {
+    setEditingId(milestone.id);
+    setYear(String(milestone.year));
+    setSourceUrl(milestone.sourceUrl ?? "");
+    setItems(milestone.translations);
+    setSelectedLanguage(language);
+    setError("");
+  }
+
+  async function saveMilestone(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    if (isSaving) return;
+
+    const numericYear = Number(year);
+
+    const validTranslations = items
+      .map((item) => ({
+        ...item,
+        title: item.title.trim(),
+        description: item.description?.trim() || null,
+      }))
+      .filter((item) => item.title || item.description);
+
+    if (
+      !Number.isInteger(numericYear) ||
+      numericYear < 1 ||
+      numericYear > 9999 ||
+      validTranslations.length === 0 ||
+      validTranslations.some((item) => !item.title)
+    ) {
+      setError(t.clubHistoryInvalidInput);
+      return;
+    }
+
+    const input: ClubMilestoneInput = {
+      year: numericYear,
+      sourceUrl: sourceUrl.trim() || null,
+      translations: validTranslations,
+    };
+
+    setIsSaving(true);
+    setError("");
+
+    try {
+      const result =
+        editingId === null
+          ? await createClubMilestoneRequest(teamId, input)
+          : await updateClubMilestoneRequest(
+              teamId,
+              editingId,
+              input,
+            );
+
+      const updated = [
+        ...milestones.filter(
+          (item) => item.id !== result.id,
+        ),
+        result,
+      ].sort((a, b) => a.year - b.year || a.id - b.id);
+
+      resetForm();
+      onChanged(updated);
+    } catch (error) {
+      setError(
+        error instanceof Error &&
+          error.message === "clubHistoryInvalidInput"
+          ? t.clubHistoryInvalidInput
+          : t.error,
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function deleteMilestone(
+    milestone: ClubMilestone,
+  ) {
+    if (isSaving) return;
+
+    if (
+      !window.confirm(
+        `${t.clubDeleteMilestoneConfirm}\n\n${getMilestoneTitle(milestone)} (${milestone.year})`,
+      )
+    ) {
+      return;
+    }
+
+    setIsSaving(true);
+    setError("");
+
+    try {
+      await deleteClubMilestoneRequest(
+        teamId,
+        milestone.id,
+      );
+
+      if (editingId === milestone.id) {
+        resetForm();
+      }
+
+      onChanged(
+        milestones.filter(
+          (item) => item.id !== milestone.id,
+        ),
+      );
+    } catch {
+      setError(t.error);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <section className="admin-club-milestones">
+      <div className="admin-panel-heading">
+        <h3>
+          {t.clubTimeline} ({milestones.length})
+        </h3>
+      </div>
+
+      <form
+        className="admin-team-form"
+        onSubmit={saveMilestone}
+      >
+        <fieldset
+          className="admin-club-history-fields"
+          disabled={isSaving}
+          aria-label={t.clubTimeline}
+        >
+          <label>
+            {t.clubTrophyYear}
+
+            <input
+              type="number"
+              min={1}
+              max={9999}
+              step={1}
+              value={year}
+              onChange={(event) =>
+                setYear(event.target.value)
+              }
+              required
+            />
+          </label>
+
+          <label>
+            {t.clubTrophySource}
+
+            <input
+              type="url"
+              maxLength={2048}
+              value={sourceUrl}
+              onChange={(event) =>
+                setSourceUrl(event.target.value)
+              }
+              placeholder="https://..."
+            />
+          </label>
+
+          <label>
+            {t.language}
+
+            <select
+              value={selectedLanguage}
+              onChange={(event) =>
+                setSelectedLanguage(
+                  event.target.value as Language,
+                )
+              }
+            >
+              {Object.entries(translationLanguages).map(
+                ([value, label]) => (
+                  <option key={value} value={value}>
+                    {label.trim()}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+
+          <label>
+            {t.clubMilestoneTitle}
+
+            <input
+              type="text"
+              maxLength={150}
+              value={activeTranslation?.title ?? ""}
+              onChange={(event) =>
+                updateTranslation(
+                  "title",
+                  event.target.value,
+                )
+              }
+            />
+          </label>
+
+          <label className="admin-milestone-description">
+            {t.clubMilestoneDescription}
+
+            <textarea
+              rows={4}
+              maxLength={1000}
+              value={
+                activeTranslation?.description ?? ""
+              }
+              onChange={(event) =>
+                updateTranslation(
+                  "description",
+                  event.target.value,
+                )
+              }
+            />
+          </label>
+        </fieldset>
+
+        <div className="admin-player-actions">
+          <button
+            type="submit"
+            className="admin-primary-button"
+            disabled={isSaving}
+          >
+            {isSaving
+              ? t.loading
+              : editingId === null
+                ? `+ ${t.clubAddMilestone}`
+                : t.save}
+          </button>
+
+          <button
+            type="button"
+            className="admin-edit-button"
+            disabled={isSaving}
+            onClick={resetForm}
+          >
+            {t.cancel}
+          </button>
+        </div>
+
+        {error && (
+          <p className="admin-form-error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+
+      {milestones.length === 0 ? (
+        <div className="admin-empty-state">
+          <strong>{t.clubNoMilestones}</strong>
+        </div>
+      ) : (
+        <div className="admin-player-list">
+          {milestones.map((milestone) => (
+            <article
+              key={milestone.id}
+              className={`admin-player-row ${
+                editingId === milestone.id
+                  ? "admin-trophy-editing"
+                  : ""
+              }`}
+            >
+              <div className="admin-player-info">
+                <strong>
+                  {milestone.year} –{" "}
+                  {getMilestoneTitle(milestone)}
+                </strong>
+
+                <div className="admin-player-meta">
+                  {milestone.translations.map(
+                    (item) => (
+                      <span key={item.language}>
+                        {translationLanguages[
+                          item.language
+                        ].trim()}
+                      </span>
+                    ),
+                  )}
+                </div>
+              </div>
+
+              <div className="admin-player-actions">
+                <button
+                  type="button"
+                  className="admin-edit-button"
+                  disabled={isSaving}
+                  onClick={() =>
+                    editMilestone(milestone)
+                  }
+                >
+                  {t.edit}
+                </button>
+
+                <button
+                  type="button"
+                  className="admin-delete-button"
+                  disabled={isSaving}
+                  onClick={() =>
+                    deleteMilestone(milestone)
+                  }
+                >
+                  {t.delete}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

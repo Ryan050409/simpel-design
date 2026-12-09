@@ -220,6 +220,54 @@ namespace TodoApi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TodoAPI.Models.ClubMilestone", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("ClubMilestones");
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubMilestoneTranslation", b =>
+                {
+                    b.Property<int>("MilestoneId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("MilestoneId", "Language");
+
+                    b.ToTable("ClubMilestoneTranslations");
+                });
+
             modelBuilder.Entity("TodoAPI.Models.ClubProfile", b =>
                 {
                     b.Property<int>("TeamId")
@@ -578,6 +626,28 @@ namespace TodoApi.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubMilestone", b =>
+                {
+                    b.HasOne("TodoAPI.Models.ClubProfile", "ClubProfile")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ClubProfile");
+                });
+
+            modelBuilder.Entity("TodoAPI.Models.ClubMilestoneTranslation", b =>
+                {
+                    b.HasOne("TodoAPI.Models.ClubMilestone", "Milestone")
+                        .WithMany()
+                        .HasForeignKey("MilestoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Milestone");
                 });
 
             modelBuilder.Entity("TodoAPI.Models.ClubProfile", b =>

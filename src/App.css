@@ -6399,6 +6399,9 @@ a:focus-visible {
   vertical-align: top;
 }
 
+.audit-changes-table td { 
+  white-space: pre-wrap;
+}
 @media (max-width: 600px) {
   .audit-log-table th,
   .audit-log-table td {
@@ -10301,7 +10304,32 @@ a:focus-visible {
 .admin-club-history-fields input {
   box-sizing: border-box;
 }
+/* Admin - Historische tijdlijn */
 
+.admin-club-milestones {
+  margin: 28px 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.admin-milestone-description {
+  grid-column: 1 / -1;
+}
+
+.admin-milestone-description textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  resize: vertical;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--input-background);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+}
 .admin-club-history-success {
   margin: 12px 0 0;
   font-size: 0.86rem;

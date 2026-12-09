@@ -123,11 +123,30 @@ export type ClubTrophy = {
   year: number;
   sourceUrl: string | null;
 };
+export type ClubMilestoneTranslation = {
+  language: Language;
+  title: string;
+  description: string | null;
+};
+
+export type ClubMilestone = {
+  id: number;
+  teamId: number;
+  year: number;
+  sourceUrl: string | null;
+  translations: ClubMilestoneTranslation[];
+};
+
+export type ClubMilestoneInput = Omit<
+  ClubMilestone,
+  "id" | "teamId"
+>;
 
 export type ClubHistory = {
   teamId: number;
   profile: ClubProfile | null;
   trophies: ClubTrophy[];
+  milestones: ClubMilestone[];
 };
 
 export type ClubProfileInput = Omit<ClubProfile, "teamId">;

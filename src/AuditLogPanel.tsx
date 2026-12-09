@@ -135,8 +135,55 @@ function getChanges(log: AuditLog, language: Language) {
     Gegevens: t.auditLogData,
   };
 
-  const oldValues = parseValues(log.oldValues);
-  const newValues = parseValues(log.newValues);
+  const languageLabels: Record<string, string> = { 
+     nl: t.languageDutch,
+  en: t.languageEnglish,
+  de: t.languageGerman,
+  fr: t.languageFrench,
+  sp: t.languageSpanish,
+  pt: t.languagesPortuguese,
+};
+
+const translationFields = { 
+  History: t.clubHistory,
+  Culture: t.clubCulture,
+  HistorySourceUrl: `${t.clubHistory} – ${t.clubTrophySource}`,
+  CultureSourceUrl: `${t.clubCulture} – ${t.clubTrophySource}`,
+};
+
+function flattenTranslations(values: Record<string, unknown>) { 
+  const result = {...values };
+
+  if (!Array.isArray(values.Translations)) { 
+    return result;
+  }
+
+  delete result.Translations;
+
+  for (const item of values.Translations){ 
+    if (!item || typeof item.Language !== "string") continue; 
+
+    const languageCode = item.Language; 
+
+    const languageLabel = 
+    languageLabels[languageCode]?.trim() ?? languageCode; 
+
+    for (const [field, label] of Object.entries(translationFields)) { 
+      const key= `Translations ${languageCode} ${field}`;
+
+      fieldLabels[key] = `${label} (${languageLabel})`;
+
+      if (item[field] !== null ) { 
+        result[key] = item [field]; 
+      }
+    }
+  }
+
+  return result;
+}
+
+const oldValues = flattenTranslations(parseValues(log.oldValues));
+const newValues = flattenTranslations(parseValues(log.newValues));
 
   const keys = [
     ...new Set([

@@ -49,17 +49,38 @@ public class ClubHistoryController : ControllerBase
             .ThenBy(t => t.TrophyType)
             .ToListAsync();
 
+        var milestones = await _context.ClubMilestones
+            .AsNoTracking()
+            .Where(m => m.TeamId == teamId)
+            .OrderBy(m => m.Year)
+            .ThenBy(m => m.Id)
+            .ToListAsync();
+
+        var milestoneTranslations = await _context.ClubMilestoneTranslations
+            .AsNoTracking()
+            .Where(t => t.Milestone.TeamId == teamId)
+            .ToListAsync();
+
+        var translationsByMilestone = milestoneTranslations
+            .ToLookup(t => t.MilestoneId);
+
         return Ok(new
         {
             TeamId = teamId,
+
             Profile = profile == null
                 ? null
                 : ProfileData(profile, translations),
 
-            Trophies = trophies.Select(TrophyData).ToList()
+            Trophies = trophies.Select(TrophyData).ToList(),
+
+            Milestones = milestones
+                .Select(m => MilestoneData(
+                    m,
+                    translationsByMilestone[m.Id]))
+                .ToList()
         });
     }
-
     // Clubprofiel aanmaken of aanpassen
     [Authorize(Roles = "Admin")]
     [HttpPut("{teamId:int}/profile")]
@@ -422,7 +443,60 @@ public class ClubHistoryController : ControllerBase
 
         return NoContent();
     }
-   
+    // Historische gebeurtenis toevoegen
+    [Authorize(Roles = "Admin")]
+    [HttpPost("{teamId:int}/milestones")]
+    public Task<IActionResult> CreateMilestone(
+        int teamId,
+        MilestoneInput input)
+    {
+        return SaveMilestone(teamId, null, input);
+    }
+
+    // Historische gebeurtenis aanpassen
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{teamId:int}/milestones/{id:int}")]
+    public Task<IActionResult> UpdateMilestone(
+        int teamId,
+        int id,
+        MilestoneInput input)
+    {
+        return SaveMilestone(teamId, id, input);
+    }
+
+    // Historische gebeurtenis verwijderen
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("{teamId:int}/milestones/{id:int}")]
+    public async Task<IActionResult> DeleteMilestone(
+        int teamId,
+        int id)
+    {
+        var milestone = await _context.ClubMilestones
+            .FirstOrDefaultAsync(m =>
+                m.Id == id && m.TeamId == teamId);
+
+        if (milestone == null)
+            return NotFound();
+
+        var translations = await _context.ClubMilestoneTranslations
+            .Where(t => t.MilestoneId == id)
+            .ToListAsync();
+
+        LogChange(
+            "Delete",
+            "ClubMilestone",
+            milestone.Id,
+            JsonSerializer.Serialize(
+                MilestoneData(milestone, translations)),
+            null
+        );
+
+        _context.ClubMilestones.Remove(milestone);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
     // Hulpmethodes
 
     private Task<bool> TeamExists(int teamId)
@@ -458,7 +532,120 @@ public class ClubHistoryController : ControllerBase
             newValues: newValues
         );
     }
+    private async Task<IActionResult> SaveMilestone(
+    int teamId,
+    int? id,
+    MilestoneInput input)
+    {
+        string[] supportedLanguages =
+            ["nl", "en", "de", "fr", "sp", "pt"];
 
+        if (input.Translations == null ||
+            input.Translations.Count == 0 ||
+            input.Translations.Any(t =>
+                t == null ||
+                !supportedLanguages.Contains(t.Language) ||
+                string.IsNullOrWhiteSpace(t.Title)) ||
+            input.Translations.Select(t => t.Language)
+                .Distinct().Count() != input.Translations.Count)
+        {
+            return BadRequest(new
+            {
+                code = "clubHistoryInvalidInput"
+            });
+        }
+
+        var isNew = id == null;
+
+        if (isNew && !await _context.ClubProfiles
+            .AnyAsync(p => p.TeamId == teamId))
+        {
+            return NotFound();
+        }
+
+        var milestone = isNew
+            ? new ClubMilestone { TeamId = teamId }
+            : await _context.ClubMilestones
+                .FirstOrDefaultAsync(m =>
+                    m.Id == id && m.TeamId == teamId);
+
+        if (milestone == null)
+            return NotFound();
+
+        var translations = isNew
+            ? new List<ClubMilestoneTranslation>()
+            : await _context.ClubMilestoneTranslations
+                .Where(t => t.MilestoneId == milestone.Id)
+                .ToListAsync();
+
+        var oldValues = isNew
+            ? null
+            : JsonSerializer.Serialize(
+                MilestoneData(milestone, translations));
+
+        milestone.Year = input.Year;
+        milestone.SourceUrl = input.SourceUrl?.Trim();
+
+        if (isNew)
+            _context.ClubMilestones.Add(milestone);
+
+        var removedTranslations = translations
+            .Where(t => !input.Translations.Any(
+                item => item.Language == t.Language))
+            .ToList();
+
+        foreach (var translation in removedTranslations)
+        {
+            _context.ClubMilestoneTranslations.Remove(translation);
+            translations.Remove(translation);
+        }
+
+        foreach (var item in input.Translations)
+        {
+            var translation = translations
+                .FirstOrDefault(t => t.Language == item.Language);
+
+            if (translation == null)
+            {
+                translation = new ClubMilestoneTranslation
+                {
+                    Milestone = milestone,
+                    Language = item.Language
+                };
+
+                _context.ClubMilestoneTranslations.Add(translation);
+                translations.Add(translation);
+            }
+
+            translation.Title = item.Title.Trim();
+            translation.Description = item.Description?.Trim();
+        }
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        if (isNew)
+            await _context.SaveChangesAsync();
+
+        var data = MilestoneData(milestone, translations);
+        var newValues = JsonSerializer.Serialize(data);
+
+        if (!isNew && oldValues == newValues)
+            return Ok(data);
+
+        LogChange(
+            isNew ? "Create" : "Update",
+            "ClubMilestone",
+            milestone.Id,
+            oldValues,
+            newValues
+        );
+
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return Ok(data);
+    }
     private static object ProfileData(
     ClubProfile profile,
     IEnumerable<ClubProfileTranslation> translations)
@@ -489,7 +676,28 @@ public class ClubHistoryController : ControllerBase
                 .ToList()
         };
     }
+    private static object MilestoneData(
+        ClubMilestone milestone,
+        IEnumerable<ClubMilestoneTranslation> translations)
+    {
+        return new
+        {
+            milestone.Id,
+            milestone.TeamId,
+            milestone.Year,
+            milestone.SourceUrl,
 
+            Translations = translations
+                .OrderBy(t => t.Language)
+                .Select(t => new
+                {
+                    t.Language,
+                    t.Title,
+                    t.Description
+                })
+                .ToList()
+        };
+    }
     private static object TrophyData(ClubTrophy trophy)
     {
         return new
@@ -503,7 +711,31 @@ public class ClubHistoryController : ControllerBase
     }
 
     // Invoermodellen
+    public class MilestoneInput
+    {
+        [Range(1, 9999)]
+        public int Year { get; set; }
 
+        [StringLength(2048)]
+        public string? SourceUrl { get; set; }
+
+        public List<MilestoneTranslationInput> Translations
+        { get; set; } = new();
+    }
+
+    public class MilestoneTranslationInput
+    {
+        [Required]
+        [StringLength(2)]
+        public string Language { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(150)]
+        public string Title { get; set; } = string.Empty;
+
+        [StringLength(1000)]
+        public string? Description { get; set; }
+    }
     public class ProfileInput
     {
         public DateOnly? FoundedDate { get; set; }
@@ -556,5 +788,6 @@ public class ClubHistoryController : ControllerBase
         public int Year { get; set; }
 
         public string? SourceUrl { get; set; }
+
     }
 }
