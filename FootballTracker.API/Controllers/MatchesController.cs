@@ -391,14 +391,6 @@ public class MatchesController : ControllerBase
             MatchId = match.Id
         });
     }
-
-    // POST: api/Matches/sync-all-lineups
-    [HttpPost("sync-all-lineups")]
-    public IActionResult SyncAllLineups()
-    {
-        return StatusCode(503, "StrikerAPI-synchronisatie is tijdelijk uitgeschakeld.");
-    }
-
     // PUT: api/Matches/5
     [Authorize(Roles = "Admin")]
     [HttpPut("{id}")]

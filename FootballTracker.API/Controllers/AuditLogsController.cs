@@ -26,17 +26,4 @@ public class AuditLogsController : ControllerBase
             .ThenByDescending(log => log.Id)
             .ToListAsync();
     }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<AuditLog>> GetAuditLog(int id)
-    {
-        var log = await _context.AuditLogs.FindAsync(id);
-
-        if (log == null)
-        {
-            return NotFound();
-        }
-
-        return log;
-    }
 }

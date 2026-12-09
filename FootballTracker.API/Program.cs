@@ -58,25 +58,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapGet("/api/external-football/matches", async (
-    int? season,
-    StrikerApiService strikerApiService) =>
-{
-    try
-    {
-        var matches = await strikerApiService
-            .GetEredivisieGamesAsync(season ?? 2026);
-
-        return Results.Ok(matches);
-    }
-    catch (HttpRequestException)
-    {
-        return Results.Problem(
-            "Wedstrijdgegevens ophalen bij StrikerAPI is mislukt.",
-            statusCode: 502
-        );
-    }
-}).RequireAuthorization(policy => policy.RequireRole("Admin"));
 
 app.MapGroup("/api/auth")
     .MapIdentityApi<IdentityUser>();
