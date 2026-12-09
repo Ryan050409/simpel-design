@@ -71,6 +71,9 @@ uefaSuperCup: t.trophyUefaSuperCup,
 firstDivision: t.trophyFirstDivision,
 conferenceLeague: t.trophyConferenceLeague,
 clubWorldCup: t.trophyClubWorldCup,
+secondDivision: t.trophySecondDivision,
+regionalTitle: t.trophyRegionalTitle,
+intertotoCup: t.trophyIntertotoCup,
   };
 
   return Object.prototype.hasOwnProperty.call(labels, value)

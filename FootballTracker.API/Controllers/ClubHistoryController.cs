@@ -363,7 +363,57 @@ public class ClubHistoryController : ControllerBase
 
         return NoContent();
     }
+    // Overbodige trofeecategorieën opruimen
+    [Authorize(Roles = "Admin")]
+    [HttpPost("trophies/cleanup")]
+    public async Task<IActionResult> CleanupTrophies(
+        [FromQuery] bool apply = false)
+    {
+        var excludedTypes = new[]
+        {
+        "secondDivision",
+        "regionalTitle",
+        "intertotoCup"
+    };
 
+        var trophies = await _context.ClubTrophies
+            .Where(t => excludedTypes.Contains(t.TrophyType))
+            .ToListAsync();
+
+        var overview = trophies
+            .GroupBy(t => t.TrophyType)
+            .Select(group => new
+            {
+                trophyType = group.Key,
+                count = group.Count()
+            })
+            .ToList();
+
+        if (apply)
+        {
+            foreach (var trophy in trophies)
+            {
+                LogChange(
+                    "Delete",
+                    "ClubTrophy",
+                    trophy.Id,
+                    JsonSerializer.Serialize(TrophyData(trophy)),
+                    null
+                );
+            }
+
+            _context.ClubTrophies.RemoveRange(trophies);
+
+            await _context.SaveChangesAsync();
+        }
+
+        return Ok(new
+        {
+            applied = apply,
+            total = trophies.Count,
+            categories = overview
+        });
+    }
     // Hulpmethodes
 
     private Task<bool> TeamExists(int teamId)

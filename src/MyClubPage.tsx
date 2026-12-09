@@ -60,7 +60,10 @@ function MyClubPage({
       : undefined;
 
   const clubProfile = clubHistory?.profile;
-  const trophies = clubHistory?.trophies ?? [];
+ const trophies = (clubHistory?.trophies ?? []).filter(
+  (trophy) =>
+    trophyTypes.some((type) => type === trophy.trophyType),
+);
 
   const locale = language === "sp" ? "es" : language;
 
@@ -94,14 +97,7 @@ conferenceLeague: t.trophyConferenceLeague,
 clubWorldCup: t.trophyClubWorldCup,
   };
 
-  const categories = [
-    ...new Set([
-      ...trophyTypes,
-      ...trophies.map((trophy) => trophy.trophyType),
-    ]),
-  ];
-
-  const trophyGroups = categories
+ const trophyGroups = trophyTypes
     .map((type) => {
       const years = trophies
         .filter((trophy) => trophy.trophyType === type)
