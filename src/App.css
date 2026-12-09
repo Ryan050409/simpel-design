@@ -3696,6 +3696,29 @@ a:focus-visible {
   font-size: clamp(24px, 4vw, 32px);
   font-variant-numeric: tabular-nums;
 }
+/* Mijn club - Clubgeschiedenis en clubcultuur */
+
+.my-club-information {
+  padding: clamp(20px, 4vw, 30px);
+  text-align: left;
+}
+
+.my-club-information h2 {
+  margin: 0 0 18px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+  color: var(--text-color);
+  font-size: 21px;
+}
+
+.my-club-information p {
+  margin: 0;
+  color: var(--muted-text-color);
+  font-size: 15px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* Mijn club - Hall of Fame */
 
 .my-club-hall-of-fame {

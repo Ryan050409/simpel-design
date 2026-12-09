@@ -52,6 +52,12 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
     historyResult?.teamId === teamId ? historyResult?.data : undefined;
 
   const clubProfile = clubHistory?.profile;
+  const clubTranslation = clubProfile?.translations?.find( 
+    (item) => item.language === language, 
+  );
+
+  const historyText = clubTranslation?.history?.trim();
+  const cultureText = clubTranslation?.culture?.trim();
   const trophies = (clubHistory?.trophies ?? []).filter((trophy) =>
     trophyTypes.some((type) => type === trophy.trophyType),
   );
@@ -166,6 +172,34 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
               </dl>
             </div>
           </section>
+          {/* ClubGeschiedenis */}
+
+          {historyText && ( 
+            <section 
+            className="dashboard-panel my-club-information" 
+            aria-labelledby="club-history-heading" 
+            > 
+            <h2 id="club-history-reading"> 
+              {t.clubHistory}
+              </h2>
+
+              <p>{historyText}</p>
+            </section>
+          )}
+          {/* Clubcultuur */}
+
+          {cultureText && ( 
+            <section 
+            className="dashboard-panel my-club-information" 
+            aria-labelledby="club-culture-heading"
+            > 
+            <h2 id="club-culture-heading"> 
+              {t.clubCulture}
+              </h2>
+
+              <p>{cultureText}</p>
+              </section>
+          )}
           {/* Hall of Fame */}
 
           <Link

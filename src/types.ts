@@ -1,3 +1,5 @@
+import type { Language } from "./translations";
+
 export type PlayerPosition =
   | "GK"
   | "CB"
@@ -93,6 +95,13 @@ export type AuditLog = {
   newValues: string | null;
   createdAt: string;
 };
+export type ClubProfileTranslation = { 
+  language: Language; 
+  history: string | null;
+  culture: string | null; 
+  historySourceUrl: string | null;
+  cultureSourceUrl: string | null;
+};
 export type ClubProfile = {
   teamId: number;
   foundedDate: string | null;
@@ -104,6 +113,7 @@ export type ClubProfile = {
   nickname: string | null;
   clubColors: string | null;
   websiteUrl: string | null;
+  translations: ClubProfileTranslation[];
 };
 
 export type ClubTrophy = {

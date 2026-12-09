@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import type {
   ClubHistory,
   ClubProfileInput,
+  ClubProfileTranslation,
   ClubTrophy,
   ClubTrophyInput,
 } from "./types";
@@ -34,6 +35,7 @@ const emptyProfile: ClubProfileInput = {
   nickname: null,
   clubColors: null,
   websiteUrl: null,
+  translations: [],
 };
 
 export function ClubHistoryPanel({
@@ -42,9 +44,23 @@ export function ClubHistoryPanel({
   onSaved,
 }: ClubHistoryPanelProps) {
   const t = translations[language];
+  const [translationLanguage, setTranslationLanguage] =
+    useState<Language>(language);
 
+  const translationLanguages: Record<Language, string> = {
+    nl: t.languageDutch,
+    en: t.languageEnglish,
+    de: t.languageGerman,
+    fr: t.languageFrench,
+    sp: t.languageSpanish,
+    pt: t.languagesPortuguese,
+  };
   const [history, setHistory] = useState<ClubHistory | null>(null);
   const [profile, setProfile] = useState<ClubProfileInput>(emptyProfile);
+  const activeTranslation = profile.translations.find(
+    (item) => item.language === translationLanguage,
+  );
+
   const [loadError, setLoadError] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -100,7 +116,38 @@ export function ClubHistoryPanel({
     setSaved(false);
     setSaveError("");
   }
+  function updateTranslation(
+    key: Exclude<keyof ClubProfileTranslation, "language">,
+    value: string | null,
+  ) {
+    setProfile((current) => {
+      const existing = current.translations.find(
+        (item) => item.language === translationLanguage,
+      );
 
+      const updated: ClubProfileTranslation = {
+        language: translationLanguage,
+        history: null,
+        culture: null,
+        historySourceUrl: null,
+        cultureSourceUrl: null,
+        ...existing,
+        [key]: value,
+      };
+
+      return {
+        ...current,
+        translations: [
+          ...current.translations.filter(
+            (item) => item.language !== translationLanguage,
+          ),
+          updated,
+        ],
+      };
+    });
+    setSaved(false);
+    setSaveError("");
+  }
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -131,146 +178,129 @@ export function ClubHistoryPanel({
   }
 
   const trophyLabels: Record<TrophyType, string> = {
-  leagueTitle: t.trophyLeagueTitle,
-  knvbCup: t.trophyKnvbCup,
-  dutchSuperCup: t.trophyDutchSuperCup,
-  europeanCup: t.trophyEuropeanCup,
-  uefaCup: t.trophyUefaCup,
-  intercontinentalCup: t.trophyIntercontinentalCup,
-  cupWinnersCup: t.trophyCupWinnersCup,
-uefaSuperCup: t.trophyUefaSuperCup,
-firstDivision: t.trophyFirstDivision,
-conferenceLeague: t.trophyConferenceLeague,
-clubWorldCup: t.trophyClubWorldCup,
-};
-
-function getTrophyLabel(value: string) {
-  const type = trophyTypes.find((item) => item === value);
-
-  return type ? trophyLabels[type] : value;
-}
-
-function resetTrophyForm() {
-  setEditingTrophyId(null);
-  setTrophyType("");
-  setTrophyYear("");
-  setTrophySource("");
-  setTrophyError("");
-}
-
-function editTrophy(trophy: ClubTrophy) {
-  setEditingTrophyId(trophy.id);
-  setTrophyType(trophy.trophyType);
-  setTrophyYear(String(trophy.year));
-  setTrophySource(trophy.sourceUrl ?? "");
-  setTrophyError("");
-}
-
-async function saveTrophy(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-
-  if (isSavingTrophy) return;
-
-  const year = Number(trophyYear);
-
-  if (
-    !trophyType ||
-    !Number.isInteger(year) ||
-    year < 1 ||
-    year > 9999
-  ) {
-    setTrophyError("clubHistoryInvalidInput");
-    return;
-  }
-
-  const input: ClubTrophyInput = {
-    trophyType,
-    year,
-    sourceUrl: trophySource.trim() || null,
+    leagueTitle: t.trophyLeagueTitle,
+    knvbCup: t.trophyKnvbCup,
+    dutchSuperCup: t.trophyDutchSuperCup,
+    europeanCup: t.trophyEuropeanCup,
+    uefaCup: t.trophyUefaCup,
+    intercontinentalCup: t.trophyIntercontinentalCup,
+    cupWinnersCup: t.trophyCupWinnersCup,
+    uefaSuperCup: t.trophyUefaSuperCup,
+    firstDivision: t.trophyFirstDivision,
+    conferenceLeague: t.trophyConferenceLeague,
+    clubWorldCup: t.trophyClubWorldCup,
   };
 
-  setIsSavingTrophy(true);
-  setTrophyError("");
+  function getTrophyLabel(value: string) {
+    const type = trophyTypes.find((item) => item === value);
 
-  try {
-    const result =
-      editingTrophyId === null
-        ? await createClubTrophyRequest(teamId, input)
-        : await updateClubTrophyRequest(
-            teamId,
-            editingTrophyId,
-            input,
-          );
-
-    setHistory((current) => {
-      if (!current) return current;
-
-      const trophies = [
-        ...current.trophies.filter(
-          (item) => item.id !== result.id,
-        ),
-        result,
-      ].sort(
-        (a, b) =>
-          b.year - a.year ||
-          a.trophyType.localeCompare(b.trophyType),
-      );
-
-      return { ...current, trophies };
-    });
-
-    resetTrophyForm();
-    onSaved();
-  } catch (error) {
-    setTrophyError(
-      error instanceof Error ? error.message : "unknown",
-    );
-  } finally {
-    setIsSavingTrophy(false);
+    return type ? trophyLabels[type] : value;
   }
-}
 
-async function deleteTrophy(trophy: ClubTrophy) {
-  if (isSavingTrophy) return;
+  function resetTrophyForm() {
+    setEditingTrophyId(null);
+    setTrophyType("");
+    setTrophyYear("");
+    setTrophySource("");
+    setTrophyError("");
+  }
 
-  const confirmed = window.confirm(
-    `${t.clubDeleteTrophyConfirm}\n\n${getTrophyLabel(
-      trophy.trophyType,
-    )} (${trophy.year})`,
-  );
+  function editTrophy(trophy: ClubTrophy) {
+    setEditingTrophyId(trophy.id);
+    setTrophyType(trophy.trophyType);
+    setTrophyYear(String(trophy.year));
+    setTrophySource(trophy.sourceUrl ?? "");
+    setTrophyError("");
+  }
 
-  if (!confirmed) return;
+  async function saveTrophy(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-  setIsSavingTrophy(true);
-  setTrophyError("");
+    if (isSavingTrophy) return;
 
-  try {
-    await deleteClubTrophyRequest(teamId, trophy.id);
+    const year = Number(trophyYear);
 
-    setHistory((current) =>
-      current
-        ? {
-            ...current,
-            trophies: current.trophies.filter(
-              (item) => item.id !== trophy.id,
-            ),
-          }
-        : current,
-    );
-
-    if (editingTrophyId === trophy.id) {
-      resetTrophyForm();
+    if (!trophyType || !Number.isInteger(year) || year < 1 || year > 9999) {
+      setTrophyError("clubHistoryInvalidInput");
+      return;
     }
 
-    onSaved();
-  } catch (error) {
-    setTrophyError(
-      error instanceof Error ? error.message : "unknown",
-    );
-  } finally {
-    setIsSavingTrophy(false);
+    const input: ClubTrophyInput = {
+      trophyType,
+      year,
+      sourceUrl: trophySource.trim() || null,
+    };
+
+    setIsSavingTrophy(true);
+    setTrophyError("");
+
+    try {
+      const result =
+        editingTrophyId === null
+          ? await createClubTrophyRequest(teamId, input)
+          : await updateClubTrophyRequest(teamId, editingTrophyId, input);
+
+      setHistory((current) => {
+        if (!current) return current;
+
+        const trophies = [
+          ...current.trophies.filter((item) => item.id !== result.id),
+          result,
+        ].sort(
+          (a, b) => b.year - a.year || a.trophyType.localeCompare(b.trophyType),
+        );
+
+        return { ...current, trophies };
+      });
+
+      resetTrophyForm();
+      onSaved();
+    } catch (error) {
+      setTrophyError(error instanceof Error ? error.message : "unknown");
+    } finally {
+      setIsSavingTrophy(false);
+    }
   }
-}
+
+  async function deleteTrophy(trophy: ClubTrophy) {
+    if (isSavingTrophy) return;
+
+    const confirmed = window.confirm(
+      `${t.clubDeleteTrophyConfirm}\n\n${getTrophyLabel(
+        trophy.trophyType,
+      )} (${trophy.year})`,
+    );
+
+    if (!confirmed) return;
+
+    setIsSavingTrophy(true);
+    setTrophyError("");
+
+    try {
+      await deleteClubTrophyRequest(teamId, trophy.id);
+
+      setHistory((current) =>
+        current
+          ? {
+              ...current,
+              trophies: current.trophies.filter(
+                (item) => item.id !== trophy.id,
+              ),
+            }
+          : current,
+      );
+
+      if (editingTrophyId === trophy.id) {
+        resetTrophyForm();
+      }
+
+      onSaved();
+    } catch (error) {
+      setTrophyError(error instanceof Error ? error.message : "unknown");
+    } finally {
+      setIsSavingTrophy(false);
+    }
+  }
   const textFields = [
     {
       key: "foundedDate",
@@ -380,7 +410,89 @@ async function deleteTrophy(trophy: ClubTrophy) {
             </label>
           ))}
         </fieldset>
+        <fieldset
+          className="admin-club-history-fields admin-club-translation-fields"
+          disabled={isSaving}
+        >
+          <legend>{t.clubHistory}</legend>
 
+          <label>
+            {t.language}
+
+            <select
+              value={translationLanguage}
+              onChange={(event) =>
+                setTranslationLanguage(event.target.value as Language)
+              }
+            >
+              {Object.entries(translationLanguages).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label.trim()}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            {t.clubHistory}
+
+            <textarea
+              rows={7}
+              maxLength={4000}
+              value={activeTranslation?.history ?? ""}
+              onChange={(event) =>
+                updateTranslation("history", event.target.value || null)
+              }
+            />
+          </label>
+
+          <label>
+            {t.clubTrophySource}
+
+            <input
+              type="text"
+              maxLength={2048}
+              placeholder="https://..."
+              value={activeTranslation?.historySourceUrl ?? ""}
+              onChange={(event) =>
+                updateTranslation(
+                  "historySourceUrl",
+                  event.target.value || null,
+                )
+              }
+            />
+          </label>
+
+          <label>
+            {t.clubCulture}
+
+            <textarea
+              rows={5}
+              maxLength={2000}
+              value={activeTranslation?.culture ?? ""}
+              onChange={(event) =>
+                updateTranslation("culture", event.target.value || null)
+              }
+            />
+          </label>
+
+          <label>
+            {t.clubTrophySource}
+
+            <input
+              type="text"
+              maxLength={2048}
+              placeholder="https://..."
+              value={activeTranslation?.cultureSourceUrl ?? ""}
+              onChange={(event) =>
+                updateTranslation(
+                  "cultureSourceUrl",
+                  event.target.value || null,
+                )
+              }
+            />
+          </label>
+        </fieldset>
         <button
           type="submit"
           className="admin-primary-button"
@@ -402,167 +514,157 @@ async function deleteTrophy(trophy: ClubTrophy) {
           </p>
         )}
       </form>
-     <section className="admin-club-trophies">
-  <div className="admin-panel-heading">
-    <h3>
-      🏆 {t.clubTrophies} ({history.trophies.length})
-    </h3>
-  </div>
+      <section className="admin-club-trophies">
+        <div className="admin-panel-heading">
+          <h3>
+            🏆 {t.clubTrophies} ({history.trophies.length})
+          </h3>
+        </div>
 
-  <form className="admin-team-form" onSubmit={saveTrophy}>
-    <fieldset
-      className="admin-club-history-fields"
-      disabled={isSavingTrophy}
-      aria-label={t.clubTrophies}
-    >
-      <label>
-        {t.clubTrophyType}
+        <form className="admin-team-form" onSubmit={saveTrophy}>
+          <fieldset
+            className="admin-club-history-fields"
+            disabled={isSavingTrophy}
+            aria-label={t.clubTrophies}
+          >
+            <label>
+              {t.clubTrophyType}
 
-        <select
-          value={trophyType}
-          onChange={(event) =>
-            setTrophyType(event.target.value)
-          }
-          required
-        >
-          <option value="" disabled>
-            {t.clubTrophyType}
-          </option>
+              <select
+                value={trophyType}
+                onChange={(event) => setTrophyType(event.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  {t.clubTrophyType}
+                </option>
 
-          {trophyType &&
-            !trophyTypes.some((type) => type === trophyType) && (
-              <option value={trophyType}>{trophyType}</option>
-            )}
+                {trophyType &&
+                  !trophyTypes.some((type) => type === trophyType) && (
+                    <option value={trophyType}>{trophyType}</option>
+                  )}
 
-          {trophyTypes.map((type) => (
-            <option key={type} value={type}>
-              {trophyLabels[type]}
-            </option>
-          ))}
-        </select>
-      </label>
+                {trophyTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {trophyLabels[type]}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-      <label>
-        {t.clubTrophyYear}
+            <label>
+              {t.clubTrophyYear}
 
-        <input
-          type="number"
-          min={1}
-          max={9999}
-          step={1}
-          value={trophyYear}
-          onChange={(event) =>
-            setTrophyYear(event.target.value)
-          }
-          required
-        />
-      </label>
+              <input
+                type="number"
+                min={1}
+                max={9999}
+                step={1}
+                value={trophyYear}
+                onChange={(event) => setTrophyYear(event.target.value)}
+                required
+              />
+            </label>
 
-      <label className="admin-club-trophy-source">
-        {t.clubTrophySource}
+            <label className="admin-club-trophy-source">
+              {t.clubTrophySource}
 
-        <input
-          type="url"
-          value={trophySource}
-          onChange={(event) =>
-            setTrophySource(event.target.value)
-          }
-          placeholder="https://..."
-        />
-      </label>
-    </fieldset>
-
-    <div className="admin-player-actions">
-      <button
-        type="submit"
-        className="admin-primary-button"
-        disabled={isSavingTrophy}
-      >
-        {isSavingTrophy
-          ? t.loading
-          : editingTrophyId === null
-            ? `+ ${t.clubAddTrophy}`
-            : t.save}
-      </button>
-
-      {editingTrophyId !== null && (
-        <button
-          type="button"
-          className="admin-edit-button"
-          onClick={resetTrophyForm}
-          disabled={isSavingTrophy}
-        >
-          {t.cancel}
-        </button>
-      )}
-    </div>
-
-    {trophyError && (
-      <p className="admin-form-error" role="alert">
-        {trophyError === "clubTrophyAlreadyExists"
-          ? t.clubTrophyAlreadyExists
-          : trophyError === "clubHistoryInvalidInput"
-            ? t.clubHistoryInvalidInput
-            : t.error}
-      </p>
-    )}
-  </form>
-
-  {history.trophies.length === 0 ? (
-    <div className="admin-empty-state">
-      <strong>{t.clubNoTrophies}</strong>
-    </div>
-  ) : (
-    <div className="admin-player-list">
-      {history.trophies.map((trophy) => (
-        <article
-          className={`admin-player-row ${
-            editingTrophyId === trophy.id
-              ? "admin-trophy-editing"
-              : ""
-          }`}
-          key={trophy.id}
-        >
-          <div className="admin-player-info">
-            <strong>
-              🏆 {getTrophyLabel(trophy.trophyType)}
-            </strong>
-
-            <div className="admin-player-meta">
-              <span>{trophy.year}</span>
-            </div>
-          </div>
+              <input
+                type="url"
+                value={trophySource}
+                onChange={(event) => setTrophySource(event.target.value)}
+                placeholder="https://..."
+              />
+            </label>
+          </fieldset>
 
           <div className="admin-player-actions">
             <button
-              type="button"
-              className="admin-edit-button"
-              onClick={() => editTrophy(trophy)}
+              type="submit"
+              className="admin-primary-button"
               disabled={isSavingTrophy}
-              aria-label={`${t.edit}: ${getTrophyLabel(
-                trophy.trophyType,
-              )} ${trophy.year}`}
             >
-              {t.edit}
+              {isSavingTrophy
+                ? t.loading
+                : editingTrophyId === null
+                  ? `+ ${t.clubAddTrophy}`
+                  : t.save}
             </button>
 
-            <button
-              type="button"
-              className="admin-delete-button"
-              onClick={() => deleteTrophy(trophy)}
-              disabled={isSavingTrophy}
-              aria-label={`${t.delete}: ${getTrophyLabel(
-                trophy.trophyType,
-              )} ${trophy.year}`}
-            >
-              {t.delete}
-            </button>
+            {editingTrophyId !== null && (
+              <button
+                type="button"
+                className="admin-edit-button"
+                onClick={resetTrophyForm}
+                disabled={isSavingTrophy}
+              >
+                {t.cancel}
+              </button>
+            )}
           </div>
-        </article>
-      ))}
-    </div>
-  )}
-</section>
+
+          {trophyError && (
+            <p className="admin-form-error" role="alert">
+              {trophyError === "clubTrophyAlreadyExists"
+                ? t.clubTrophyAlreadyExists
+                : trophyError === "clubHistoryInvalidInput"
+                  ? t.clubHistoryInvalidInput
+                  : t.error}
+            </p>
+          )}
+        </form>
+
+        {history.trophies.length === 0 ? (
+          <div className="admin-empty-state">
+            <strong>{t.clubNoTrophies}</strong>
+          </div>
+        ) : (
+          <div className="admin-player-list">
+            {history.trophies.map((trophy) => (
+              <article
+                className={`admin-player-row ${
+                  editingTrophyId === trophy.id ? "admin-trophy-editing" : ""
+                }`}
+                key={trophy.id}
+              >
+                <div className="admin-player-info">
+                  <strong>🏆 {getTrophyLabel(trophy.trophyType)}</strong>
+
+                  <div className="admin-player-meta">
+                    <span>{trophy.year}</span>
+                  </div>
+                </div>
+
+                <div className="admin-player-actions">
+                  <button
+                    type="button"
+                    className="admin-edit-button"
+                    onClick={() => editTrophy(trophy)}
+                    disabled={isSavingTrophy}
+                    aria-label={`${t.edit}: ${getTrophyLabel(
+                      trophy.trophyType,
+                    )} ${trophy.year}`}
+                  >
+                    {t.edit}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="admin-delete-button"
+                    onClick={() => deleteTrophy(trophy)}
+                    disabled={isSavingTrophy}
+                    aria-label={`${t.delete}: ${getTrophyLabel(
+                      trophy.trophyType,
+                    )} ${trophy.year}`}
+                  >
+                    {t.delete}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
