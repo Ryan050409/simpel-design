@@ -1,24 +1,12 @@
 import type { Match, Team } from "./types";
 import type { Language } from "./translations";
-import { hasValidScore, createStandings } from "./matchUtils";
+import {  createStandings } from "./matchUtils";
 
 type StandingsPageProps = {
   teams: Team[];
   matches: Match[];
   team: string;
   language: Language;
-};
-
-type Standing = {
-  name: string;
-  played: number;
-  won: number;
-  drawn: number;
-  lost: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDifference: number;
-  points: number;
 };
 
 const labels = {
@@ -173,71 +161,6 @@ const teamLogos: Record<string, string> = {
   "Willem II": "/WillemII_Logo.png",
 };
 
-function createStandings(teams: Team[], matches: Match[]): Standing[] {
-  const standings = new Map<string, Standing>();
-
-  // Start every club at zero, including clubs without matches.
-  teams.forEach((team) => {
-    standings.set(team.name, {
-      name: team.name,
-      played: 0,
-      won: 0,
-      drawn: 0,
-      lost: 0,
-      goalsFor: 0,
-      goalsAgainst: 0,
-      goalDifference: 0,
-      points: 0,
-    });
-  });
-
-  // Count only matches with a valid score.
-  matches.filter(hasValidScore).forEach((match) => {
-    const home = standings.get(match.home);
-    const away = standings.get(match.away);
-
-    // Ignore matches for clubs that are not in the team list.
-    if (!home || !away || home.name === away.name) return;
-
-    home.played += 1;
-    away.played += 1;
-
-    home.goalsFor += match.homeGoals;
-    home.goalsAgainst += match.awayGoals;
-
-    away.goalsFor += match.awayGoals;
-    away.goalsAgainst += match.homeGoals;
-
-    if (match.homeGoals > match.awayGoals) {
-      home.won += 1;
-      away.lost += 1;
-      home.points += 3;
-    } else if (match.homeGoals < match.awayGoals) {
-      away.won += 1;
-      home.lost += 1;
-      away.points += 3;
-    } else {
-      home.drawn += 1;
-      away.drawn += 1;
-      home.points += 1;
-      away.points += 1;
-    }
-  });
-
-  return Array.from(standings.values())
-    .map((club) => ({
-      ...club,
-      goalDifference: club.goalsFor - club.goalsAgainst,
-    }))
-    .sort(
-      (a, b) =>
-        b.points - a.points ||
-        b.goalDifference - a.goalDifference ||
-        b.goalsFor - a.goalsFor ||
-        a.name.localeCompare(b.name),
-    );
-}
-
 export default function StandingsPage({
   teams,
   matches,
@@ -247,11 +170,12 @@ export default function StandingsPage({
   const t = labels[language] ?? labels.nl;
 
   const standings = createStandings(teams, matches);
-  const validMatches = matches.filter(hasValidScore);
-  const countedMatches = validMatches.length;
 
-  const totalGoals = validMatches.reduce(
-    (total, match) => total + match.homeGoals + match.awayGoals,
+  const countedMatches =
+    standings.reduce((total, club) => total + club.played, 0) / 2;
+
+  const totalGoals = standings.reduce(
+    (total, club) => total + club.goalsFor,
     0,
   );
 

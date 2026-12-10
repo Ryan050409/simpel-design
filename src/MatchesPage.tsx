@@ -401,7 +401,11 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
 
                   <span
                     className={`match-card-status ${
-                      isUpcoming ? "status-upcoming" : "status-played"
+                      hasResult
+                        ? "status-played"
+                        : isUpcoming
+                          ? "status-upcoming"
+                          : ""
                     }`}
                   >
                     {hasResult
@@ -449,7 +453,9 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
                         </span>
                       </>
                     ) : (
-                      <span className="match-card-vs">VS</span>
+                      <span className="match-card-vs">
+                        {isUpcoming ? "VS" : "—"}
+                      </span>
                     )}
                   </div>
 

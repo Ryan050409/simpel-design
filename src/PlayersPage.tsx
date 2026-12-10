@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import type { Player, Team, PlayerPosition } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
@@ -8,6 +9,7 @@ type PlayersPageProps = {
   teams: Team[];
   language: Language;
 };
+
 function getPositionGroup(position: PlayerPosition) {
   if (position === "GK") return "goalkeeper";
 
@@ -18,10 +20,13 @@ function getPositionGroup(position: PlayerPosition) {
   if (["CDM", "CM", "CAM", "LM", "RM"].includes(position)) {
     return "midfielder";
   }
+
   return "attacker";
 }
+
 function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
   const t = translations[language];
+
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -32,12 +37,14 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [showTeamFilter, setShowTeamFilter] = useState(false);
   const [teamSearchTerm, setTeamSearchTerm] = useState("");
+
   const scrollToTeam = (teamId: string) => {
     document.getElementById(`team-${teamId}`)?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
   };
+
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
@@ -58,30 +65,34 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
       behavior: "smooth",
     });
   };
+
   const filteredPlayers = playerList
     .filter((player) => {
       const fullName = `${player.firstname} ${player.lastname}`.toLowerCase();
 
-      const matchesSearch = fullName.includes(searchTerm.toLowerCase().trim());
+      const matchesSearch = fullName.includes(
+        searchTerm.toLowerCase().trim(),
+      );
 
       const matchesPosition =
         positionFilter === "all" || player.position === positionFilter;
 
       const matchesTeam =
         selectedTeams.length === 0 || selectedTeams.includes(player.team);
+
       return matchesSearch && matchesPosition && matchesTeam;
     })
     .slice()
     .sort((a, b) => {
       switch (sortOrder) {
         case "goals":
-          return (b.goals ?? 0) - (a.goals ?? 0);
+          return (b.goals ?? -1) - (a.goals ?? -1);
 
         case "assists":
-          return (b.assists ?? 0) - (a.assists ?? 0);
+          return (b.assists ?? -1) - (a.assists ?? -1);
 
         case "matches":
-          return (b.matches ?? 0) - (a.matches ?? 0);
+          return (b.matches ?? -1) - (a.matches ?? -1);
 
         case "name":
         default:
@@ -91,16 +102,16 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
       }
     });
 
-const statLabels = {
-  goals: t.goalsStat,
-  assists: t.assistsStat,
-  tackles: t.tacklesStat,
-  interceptions: t.interceptionsStat,
-  saves: t.savesStat,
-  oneVsOne: t.oneVsOneSavesStat,
-  matches: t.matchesStat,
-  minutes: t.minutesStat,
-};
+  const statLabels = {
+    goals: t.goalsStat,
+    assists: t.assistsStat,
+    tackles: t.tacklesStat,
+    interceptions: t.interceptionsStat,
+    saves: t.savesStat,
+    oneVsOne: t.oneVsOneSavesStat,
+    matches: t.matchesStat,
+    minutes: t.minutesStat,
+  };
 
   return (
     <div className="players-page">
@@ -129,180 +140,197 @@ const statLabels = {
           </strong>
         </div>
       </div>
+
       <div className="players-filter-panel">
-  <div className="players-filter-heading">
-      <div className="players-view-switch">
-        <button
-          type="button"
-          className={viewMode === "cards" ? "active" : ""}
-          aria-pressed={viewMode === "cards"}
-          onClick={() => setViewMode("cards")}
-        >
-          ▦ {t.playersCardsView}
-        </button>
-
-        <button
-          type="button"
-          className={viewMode === "list" ? "active" : ""}
-          aria-pressed={viewMode === "list"}
-          onClick={() => setViewMode("list")}
-        >
-          ☰ {t.playersListView}
-        </button>
-      </div>
-      <div className="players-filter-results" aria-live="polite">
-  <strong>{filteredPlayers.length}</strong>{" "}
-  {t.resultsCount.toLowerCase()}
-</div>
-</div>
-<div className="player-filters">
-      <div className="player-search">
-        <label htmlFor="player-search-input">{t.searchPlayerLabel}</label>
-        <input
-          id="player-search-input"
-          type="search"
-          placeholder={t.searchPlayerPlaceholderPage}
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-        />
-      </div>
-      
-        <div className="player-filter">
-          <label htmlFor="player-position-filter">{t.filterByPosition}</label>
-
-          <select
-            id="player-position-filter"
-            value={positionFilter}
-            onChange={(event) =>
-              setPositionFilter(event.target.value as PlayerPosition | "all")
-            }
-          >
-            <option value="all">{t.allPositions}</option>
-
-            <optgroup label="Keeper">
-              <option value="GK">GK</option>
-            </optgroup>
-
-            <optgroup label="Verdedigers">
-              <option value="CB">CB</option>
-              <option value="LB">LB</option>
-              <option value="RB">RB</option>
-              <option value="LWB">LWB</option>
-              <option value="RWB">RWB</option>
-            </optgroup>
-
-            <optgroup label="Middenvelders">
-              <option value="CDM">CDM</option>
-              <option value="CM">CM</option>
-              <option value="CAM">CAM</option>
-              <option value="LM">LM</option>
-              <option value="RM">RM</option>
-            </optgroup>
-
-            <optgroup label="Aanvallers">
-              <option value="LW">LW</option>
-              <option value="RW">RW</option>
-              <option value="CF">CF</option>
-              <option value="ST">ST</option>
-            </optgroup>
-          </select>
-        </div>
-
-        <div className="player-filter">
-          <label htmlFor="player-sort-order">{t.sortPlayersBy}</label>
-
-          <select
-            id="player-sort-order"
-            value={sortOrder}
-            onChange={(event) => setSortOrder(event.target.value)}
-          >
-            <option value="name">{t.sortAlphabetically}</option>
-            <option value="goals">{t.sortPlayerGoals}</option>
-            <option value="assists">{t.sortPlayerAssists}</option>
-            <option value="matches">{t.sortPlayerMatches}</option>
-          </select>
-        </div>
-        <div className="player-filter player-team-filter">
-          <label>Teams</label>
-          <button
-            type="button"
-            className="team-filter-button"
-            onClick={() => setShowTeamFilter(!showTeamFilter)}
-            aria-expanded={showTeamFilter}
-            aria-haspopup="true"
-          >
-            {selectedTeams.length === 0
-              ? "Alle teams"
-              : `${selectedTeams.length} teams geselecteerd`}
-
-            <span>{showTeamFilter ? "▲" : "▼"}</span>
-          </button>
-
-          {showTeamFilter && (
-            <div className="team-filter-dropdown">
-              <input
-                type="search"
-                className="team-filter-search"
-                placeholder="Zoek team"
-                value={teamSearchTerm}
-                onChange={(event) => setTeamSearchTerm(event.target.value)}
-              />
-              <button
-                type="button"
-                className="team-filter-clear"
-                onClick={() => setSelectedTeams([])}
-              >
-                Alle teams tonen
-              </button>
-              {teams
-                .slice()
-                .filter((team) =>
-                  team.name
-                    .toLowerCase()
-                    .includes(teamSearchTerm.toLowerCase()),
-                )
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .map((team) => (
-                  <label key={team.id} className="team-filter-option">
-                    <input
-                      type="checkbox"
-                      checked={selectedTeams.includes(team.name)}
-                      onChange={() => {
-                        setSelectedTeams((previous) =>
-                          previous.includes(team.name)
-                            ? previous.filter((name) => name !== team.name)
-                            : [...previous, team.name],
-                        );
-                      }}
-                    />
-                    {team.name}
-                  </label>
-                ))}
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="players-team-shortcuts">
-  <h3>{t.clubsLabel}</h3>
-      <nav className="players-team-navigation" aria-label={t.players}>
-        {teams
-          .slice()
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .filter((team) =>
-            filteredPlayers.some((player) => player.team === team.name),
-          )
-          .map((team) => (
+        <div className="players-filter-heading">
+          <div className="players-view-switch">
             <button
-              key={team.id}
               type="button"
-              onClick={() => scrollToTeam(String(team.id))}
+              className={viewMode === "cards" ? "active" : ""}
+              aria-pressed={viewMode === "cards"}
+              onClick={() => setViewMode("cards")}
             >
-              {team.name}
+              ▦ {t.playersCardsView}
             </button>
-          ))}
-      </nav>
+
+            <button
+              type="button"
+              className={viewMode === "list" ? "active" : ""}
+              aria-pressed={viewMode === "list"}
+              onClick={() => setViewMode("list")}
+            >
+              ☰ {t.playersListView}
+            </button>
+          </div>
+
+          <div className="players-filter-results" aria-live="polite">
+            <strong>{filteredPlayers.length}</strong>{" "}
+            {t.resultsCount.toLowerCase()}
+          </div>
+        </div>
+
+        <div className="player-filters">
+          <div className="player-search">
+            <label htmlFor="player-search-input">
+              {t.searchPlayerLabel}
+            </label>
+
+            <input
+              id="player-search-input"
+              type="search"
+              placeholder={t.searchPlayerPlaceholderPage}
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+          </div>
+
+          <div className="player-filter">
+            <label htmlFor="player-position-filter">
+              {t.filterByPosition}
+            </label>
+
+            <select
+              id="player-position-filter"
+              value={positionFilter}
+              onChange={(event) =>
+                setPositionFilter(event.target.value as PlayerPosition | "all")
+              }
+            >
+              <option value="all">{t.allPositions}</option>
+
+              <optgroup label="Keeper">
+                <option value="GK">GK</option>
+              </optgroup>
+
+              <optgroup label="Verdedigers">
+                <option value="CB">CB</option>
+                <option value="LB">LB</option>
+                <option value="RB">RB</option>
+                <option value="LWB">LWB</option>
+                <option value="RWB">RWB</option>
+              </optgroup>
+
+              <optgroup label="Middenvelders">
+                <option value="CDM">CDM</option>
+                <option value="CM">CM</option>
+                <option value="CAM">CAM</option>
+                <option value="LM">LM</option>
+                <option value="RM">RM</option>
+              </optgroup>
+
+              <optgroup label="Aanvallers">
+                <option value="LW">LW</option>
+                <option value="RW">RW</option>
+                <option value="CF">CF</option>
+                <option value="ST">ST</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div className="player-filter">
+            <label htmlFor="player-sort-order">
+              {t.sortPlayersBy}
+            </label>
+
+            <select
+              id="player-sort-order"
+              value={sortOrder}
+              onChange={(event) => setSortOrder(event.target.value)}
+            >
+              <option value="name">{t.sortAlphabetically}</option>
+              <option value="goals">{t.sortPlayerGoals}</option>
+              <option value="assists">{t.sortPlayerAssists}</option>
+              <option value="matches">{t.sortPlayerMatches}</option>
+            </select>
+          </div>
+
+          <div className="player-filter player-team-filter">
+            <label>Teams</label>
+
+            <button
+              type="button"
+              className="team-filter-button"
+              onClick={() => setShowTeamFilter(!showTeamFilter)}
+              aria-expanded={showTeamFilter}
+              aria-haspopup="true"
+            >
+              {selectedTeams.length === 0
+                ? "Alle teams"
+                : `${selectedTeams.length} teams geselecteerd`}
+
+              <span>{showTeamFilter ? "▲" : "▼"}</span>
+            </button>
+
+            {showTeamFilter && (
+              <div className="team-filter-dropdown">
+                <input
+                  type="search"
+                  className="team-filter-search"
+                  placeholder="Zoek team"
+                  value={teamSearchTerm}
+                  onChange={(event) => setTeamSearchTerm(event.target.value)}
+                />
+
+                <button
+                  type="button"
+                  className="team-filter-clear"
+                  onClick={() => setSelectedTeams([])}
+                >
+                  Alle teams tonen
+                </button>
+
+                {teams
+                  .slice()
+                  .filter((team) =>
+                    team.name
+                      .toLowerCase()
+                      .includes(teamSearchTerm.toLowerCase()),
+                  )
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((team) => (
+                    <label key={team.id} className="team-filter-option">
+                      <input
+                        type="checkbox"
+                        checked={selectedTeams.includes(team.name)}
+                        onChange={() => {
+                          setSelectedTeams((previous) =>
+                            previous.includes(team.name)
+                              ? previous.filter((name) => name !== team.name)
+                              : [...previous, team.name],
+                          );
+                        }}
+                      />
+                      {team.name}
+                    </label>
+                  ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="players-team-shortcuts">
+          <h3>{t.clubsLabel}</h3>
+
+          <nav className="players-team-navigation" aria-label={t.players}>
+            {teams
+              .slice()
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .filter((team) =>
+                filteredPlayers.some((player) => player.team === team.name),
+              )
+              .map((team) => (
+                <button
+                  key={team.id}
+                  type="button"
+                  onClick={() => scrollToTeam(String(team.id))}
+                >
+                  {team.name}
+                </button>
+              ))}
+          </nav>
+        </div>
       </div>
-      </div>
+
       {showScrollTop && (
         <button
           type="button"
@@ -317,6 +345,7 @@ const statLabels = {
           ↑
         </button>
       )}
+
       <div className="players-by-team">
         {filteredPlayers.length === 0 && (
           <p role="status">{t.noPlayersMatchSearch}</p>
@@ -340,6 +369,7 @@ const statLabels = {
               >
                 <div className="players-team-header">
                   <h2>{team.name}</h2>
+
                   <span>
                     {teamPlayers.length}{" "}
                     {teamPlayers.length === 1 ? t.player : t.playerCount}
@@ -402,12 +432,12 @@ const statLabels = {
                         ).includes(player.position) && (
                           <>
                             <div className="player-stat">
-                              <strong>{player.goals ?? 0}</strong>
+                              <strong>{player.goals ?? "—"}</strong>
                               <span>{statLabels.goals}</span>
                             </div>
 
                             <div className="player-stat">
-                              <strong>{player.assists ?? 0}</strong>
+                              <strong>{player.assists ?? "—"}</strong>
                               <span>{statLabels.assists}</span>
                             </div>
                           </>
@@ -419,12 +449,12 @@ const statLabels = {
                         ).includes(player.position) && (
                           <>
                             <div className="player-stat">
-                              <strong>{player.tackles ?? 0}</strong>
+                              <strong>{player.tackles ?? "—"}</strong>
                               <span>{statLabels.tackles}</span>
                             </div>
 
                             <div className="player-stat">
-                              <strong>{player.interceptions ?? 0}</strong>
+                              <strong>{player.interceptions ?? "—"}</strong>
                               <span>{statLabels.interceptions}</span>
                             </div>
                           </>
@@ -434,24 +464,24 @@ const statLabels = {
                         {player.position === "GK" && (
                           <>
                             <div className="player-stat">
-                              <strong>{player.saves ?? 0}</strong>
+                              <strong>{player.saves ?? "—"}</strong>
                               <span>{statLabels.saves}</span>
                             </div>
 
                             <div className="player-stat">
-                              <strong>{player.oneVSOneSaves ?? 0}</strong>
+                              <strong>{player.oneVSOneSaves ?? "—"}</strong>
                               <span>{statLabels.oneVsOne}</span>
                             </div>
                           </>
                         )}
 
                         <div className="player-stat">
-                          <strong>{player.matches ?? 0}</strong>
+                          <strong>{player.matches ?? "—"}</strong>
                           <span>{statLabels.matches}</span>
                         </div>
 
                         <div className="player-stat">
-                          <strong>{player.minutesPlayed ?? 0}</strong>
+                          <strong>{player.minutesPlayed ?? "—"}</strong>
                           <span>{statLabels.minutes}</span>
                         </div>
                       </div>
@@ -664,5 +694,3 @@ export function PlayerDetails({
 }
 
 export default PlayersPage;
-
-      
