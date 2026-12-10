@@ -7,7 +7,23 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-
+import {
+  House,
+  Shield,
+  Trophy,
+  Users,
+  Settings,
+  ShieldCheck,
+  ChevronDown,
+  CalendarDays,
+  ChartNoAxesColumn,
+  Scale,
+  UserRound,
+  CircleHelp,
+  Menu,
+  X,
+  Star,
+} from "lucide-react";
 import "./App.css";
 import PlayersPage from "./PlayersPage.tsx";
 import PlayersRankingPage from "./PlayersRankingPage.tsx";
@@ -286,229 +302,272 @@ function AppContent() {
 
   return (
     <div className={`app ${theme}`}>
-      <header className="mobile-header">
-        <div className="mobile-header-logo">
-          <span className="mobile-header-logo-icon" aria-hidden="true">
-            ⚽
-          </span>
-          <span className="mobile-header-logo-text">Football Tracker</span>
-        </div>
+      
+<header className="mobile-header">
+  <div className="mobile-header-logo">
+    <span className="mobile-header-logo-icon" aria-hidden="true">
+      ⚽
+    </span>
+    <span className="mobile-header-logo-text">Football Tracker</span>
+  </div>
 
-        <button
-          type="button"
-          className="mobile-header-favorite"
-          aria-label={t.favoriteClub}
-          onClick={() => {
-            setShowProfileMenu(true);
-            setShowCompetitieMenu(false);
-            setShowSpelersMenu(false);
-            setShowMobileMenu(true);
-          }}
-        >
-          ★
-        </button>
+  <button
+    type="button"
+    className="mobile-header-favorite"
+    aria-label={t.favoriteClub}
+    onClick={() => {
+      setShowProfileMenu(true);
+      setShowClubMenu(false);
+      setShowCompetitieMenu(false);
+      setShowSpelersMenu(false);
+      setShowMobileMenu(true);
+    }}
+  >
+    <Star size={20} aria-hidden="true" />
+  </button>
 
-        <button
-          type="button"
-          className="mobile-header-login"
-          onClick={() => {
-            setShowProfileMenu(true);
-            setShowCompetitieMenu(false);
-            setShowSpelersMenu(false);
-            setShowMobileMenu(true);
-          }}
-        >
-          {isLoggedIn ? t.profile : t.signIn}
-        </button>
+  <button
+    type="button"
+    className="mobile-header-login"
+    onClick={() => {
+      setShowProfileMenu(true);
+      setShowClubMenu(false);
+      setShowCompetitieMenu(false);
+      setShowSpelersMenu(false);
+      setShowMobileMenu(true);
+    }}
+  >
+    {isLoggedIn ? t.profile : t.signIn}
+  </button>
 
-        <button
-          type="button"
-          className="mobile-header-toggle"
-          aria-label={showMobileMenu ? t.closeButton : t.openButton}
-          aria-controls="primary-navigation"
-          aria-expanded={showMobileMenu}
-          onClick={() => {
-            if (showMobileMenu) {
-              closeNavigationMenus();
-            } else {
-              setShowMobileMenu(true);
-              setShowProfileMenu(false);
-              setShowCompetitieMenu(false);
-              setShowSpelersMenu(false);
-            }
-          }}
-        >
-          {showMobileMenu ? "✕" : "☰"}
-        </button>
-      </header>
-      <nav
-        id="primary-navigation"
-        className={`nav ${showMobileMenu ? "mobile-menu-open" : ""}`}
-        aria-label={t.mainNavigationLabel}
-      >
-        <NavLink
-          to="/"
-          aria-label={t.homeAriaLabel}
-          onClick={closeNavigationMenus}
-        >
-          <span className="mobile-nav-icon" aria-hidden="true">
-            🏠
-          </span>
-          <span className="mobile-nav-label">{t.home}</span>
-        </NavLink>
+  <button
+    type="button"
+    className="mobile-header-toggle"
+    aria-label={showMobileMenu ? t.closeButton : t.openButton}
+    aria-controls="primary-navigation"
+    aria-expanded={showMobileMenu}
+    onClick={() => {
+      if (showMobileMenu) {
+        closeNavigationMenus();
+      } else {
+        setShowMobileMenu(true);
+        setShowProfileMenu(false);
+        setShowClubMenu(false);
+        setShowCompetitieMenu(false);
+        setShowSpelersMenu(false);
+      }
+    }}
+  >
+    {showMobileMenu ? (
+      <X size={24} aria-hidden="true" />
+    ) : (
+      <Menu size={24} aria-hidden="true" />
+    )}
+  </button>
+</header>
 
-        <div className="nav-dropdown" ref={clubMenuRef}>
-          <button
-            type="button"
-            className={`nav-dropdown-trigger ${isClubWorldActive ? "active" : ""}`}
-            aria-expanded={showClubMenu}
-            aria-haspopup="true"
-            onClick={() => {
-              setShowClubMenu((open) => !open);
-              setShowCompetitieMenu(false);
-              setShowSpelersMenu(false);
-              setShowProfileMenu(false);
-            }}
-          >
-            <span className="mobile-nav-icon" aria-hidden="true">
-              {teamLogos[team] ? (
-                <img className="nav-club-logo" src={teamLogos[team]} alt="" />
-              ) : (
-                "🛡️"
-              )}
-            </span>
+<nav
+  id="primary-navigation"
+  className={`nav ${showMobileMenu ? "mobile-menu-open" : ""}`}
+  aria-label={t.mainNavigationLabel}
+>
+  <NavLink
+    to="/"
+    end
+    aria-label={t.homeAriaLabel}
+    onClick={closeNavigationMenus}
+  >
+    <span className="mobile-nav-icon" aria-hidden="true">
+      <House size={20} />
+    </span>
+    <span className="mobile-nav-label">{t.home}</span>
+  </NavLink>
 
-            <span className="mobile-nav-label">
-              {t.clubWorld} <span aria-hidden="true">⌄</span>
-            </span>
-          </button>
-
-          {showClubMenu && (
-            <div className="nav-dropdown-content">
-              <NavLink to="/mijn-club" onClick={closeNavigationMenus}>
-                🛡️ {t.myClub}
-              </NavLink>
-
-              <NavLink to="/hall-of-fame" onClick={closeNavigationMenus}>
-                🏆 Hall of Fame
-              </NavLink>
-            </div>
-          )}
-        </div>
-
-        <div className="nav-dropdown" ref={competitieMenuRef}>
-          <button
-            type="button"
-            className={`nav-dropdown-trigger ${isCompetitieActive ? "active" : ""}`}
-            aria-expanded={showCompetitieMenu}
-            aria-haspopup="true"
-            onClick={() => {
-              setShowCompetitieMenu((open) => !open);
-              setShowSpelersMenu(false);
-              setShowProfileMenu(false);
-            }}
-          >
-            <span className="mobile-nav-icon" aria-hidden="true">
-              🏆
-            </span>
-            <span className="mobile-nav-label">
-              {t.competition} <span aria-hidden="true">⌄</span>
-            </span>
-          </button>
-
-          {showCompetitieMenu && (
-            <div className="nav-dropdown-content">
-              <NavLink to="/wedstrijden" onClick={closeNavigationMenus}>
-                ⚽ {t.matches}
-              </NavLink>
-
-              <NavLink to="/stand" onClick={closeNavigationMenus}>
-                🏆 {t.standings}
-              </NavLink>
-
-              <NavLink to="/competitie/clubs" onClick={closeNavigationMenus}>
-                🛡️ {t.clubsLabel}
-              </NavLink>
-            </div>
-          )}
-        </div>
-
-        <div className="nav-dropdown" ref={spelersMenuRef}>
-          <button
-            type="button"
-            className={`nav-dropdown-trigger ${isSpelersActive ? "active" : ""}`}
-            aria-expanded={showSpelersMenu}
-            aria-haspopup="true"
-            onClick={() => {
-              setShowSpelersMenu((open) => !open);
-              setShowCompetitieMenu(false);
-              setShowProfileMenu(false);
-            }}
-          >
-            <span className="mobile-nav-icon" aria-hidden="true">
-              👥
-            </span>
-            <span className="mobile-nav-label">
-              {t.players} <span aria-hidden="true">⌄</span>
-            </span>
-          </button>
-
-          {showSpelersMenu && (
-            <div className="nav-dropdown-content">
-              <NavLink to="/spelers" onClick={closeNavigationMenus}>
-                👤 {t.playerStatistics}
-              </NavLink>
-
-              <NavLink to="/spelersranglijst" onClick={closeNavigationMenus}>
-                📊 {t.playersRankingTitle}
-              </NavLink>
-              <NavLink to="/spelers-vergelijken" onClick={closeNavigationMenus}>
-                ⚖️ {t.playersCompareTitle}
-              </NavLink>
-            </div>
-          )}
-        </div>
-
-        <NavLink
-          className="mobile-menu-help"
-          to="/help"
-          onClick={closeNavigationMenus}
-        >
-          {t.help}
-        </NavLink>
-
-        {isAdmin && (
-          <NavLink
-            to="/admin"
-            aria-label={t.adminAriaLabel}
-            onClick={closeNavigationMenus}
-          >
-            <span className="mobile-nav-icon" aria-hidden="true">
-              🛡️
-            </span>
-            <span className="mobile-nav-label">{t.admin}</span>
-          </NavLink>
+  <div className="nav-dropdown" ref={clubMenuRef}>
+    <button
+      type="button"
+      className={`nav-dropdown-trigger ${isClubWorldActive ? "active" : ""}`}
+      aria-expanded={showClubMenu}
+      aria-haspopup="true"
+      onClick={() => {
+        setShowClubMenu((open) => !open);
+        setShowCompetitieMenu(false);
+        setShowSpelersMenu(false);
+        setShowProfileMenu(false);
+      }}
+    >
+      <span className="mobile-nav-icon" aria-hidden="true">
+        {teamLogos[team] ? (
+          <img
+            className="nav-club-logo"
+            src={teamLogos[team]}
+            alt=""
+          />
+        ) : (
+          <Shield size={20} />
         )}
+      </span>
 
-        <div className="profile-menu" ref={profileMenuRef}>
-          <button
-            type="button"
-            className="profile-menu-trigger"
-            aria-label={t.profileMenuAriaLabel}
-            aria-expanded={showProfileMenu}
-            aria-haspopup="true"
-            onClick={() => {
-              setShowProfileMenu((open) => !open);
-              setShowClubMenu(false);
-              setShowCompetitieMenu(false);
-              setShowSpelersMenu(false);
-            }}
-          >
-            <span className="mobile-nav-icon" aria-hidden="true">
-              ⚙️
-            </span>
-            <span className="mobile-nav-label">{t.settings}</span>
-          </button>
+      <span className="mobile-nav-label">
+        {t.clubWorld}
+        <ChevronDown size={16} aria-hidden="true" />
+      </span>
+    </button>
+
+    {showClubMenu && (
+      <div className="nav-dropdown-content">
+        <NavLink to="/mijn-club" onClick={closeNavigationMenus}>
+          <Shield size={18} aria-hidden="true" />
+          {t.myClub}
+        </NavLink>
+
+        <NavLink to="/hall-of-fame" onClick={closeNavigationMenus}>
+          <Trophy size={18} aria-hidden="true" />
+          Hall of Fame
+        </NavLink>
+      </div>
+    )}
+  </div>
+
+  <div className="nav-dropdown" ref={competitieMenuRef}>
+    <button
+      type="button"
+      className={`nav-dropdown-trigger ${isCompetitieActive ? "active" : ""}`}
+      aria-expanded={showCompetitieMenu}
+      aria-haspopup="true"
+      onClick={() => {
+        setShowCompetitieMenu((open) => !open);
+        setShowClubMenu(false);
+        setShowSpelersMenu(false);
+        setShowProfileMenu(false);
+      }}
+    >
+      <span className="mobile-nav-icon" aria-hidden="true">
+        <Trophy size={20} />
+      </span>
+
+      <span className="mobile-nav-label">
+        {t.competition}
+        <ChevronDown size={16} aria-hidden="true" />
+      </span>
+    </button>
+
+    {showCompetitieMenu && (
+      <div className="nav-dropdown-content">
+        <NavLink to="/wedstrijden" onClick={closeNavigationMenus}>
+          <CalendarDays size={18} aria-hidden="true" />
+          {t.matches}
+        </NavLink>
+
+        <NavLink to="/stand" onClick={closeNavigationMenus}>
+          <Trophy size={18} aria-hidden="true" />
+          {t.standings}
+        </NavLink>
+
+        <NavLink
+          to="/competitie/clubs"
+          onClick={closeNavigationMenus}
+        >
+          <Shield size={18} aria-hidden="true" />
+          {t.clubsLabel}
+        </NavLink>
+      </div>
+    )}
+  </div>
+
+  <div className="nav-dropdown" ref={spelersMenuRef}>
+    <button
+      type="button"
+      className={`nav-dropdown-trigger ${isSpelersActive ? "active" : ""}`}
+      aria-expanded={showSpelersMenu}
+      aria-haspopup="true"
+      onClick={() => {
+        setShowSpelersMenu((open) => !open);
+        setShowClubMenu(false);
+        setShowCompetitieMenu(false);
+        setShowProfileMenu(false);
+      }}
+    >
+      <span className="mobile-nav-icon" aria-hidden="true">
+        <Users size={20} />
+      </span>
+
+      <span className="mobile-nav-label">
+        {t.players}
+        <ChevronDown size={16} aria-hidden="true" />
+      </span>
+    </button>
+
+    {showSpelersMenu && (
+      <div className="nav-dropdown-content">
+        <NavLink to="/spelers" onClick={closeNavigationMenus}>
+          <UserRound size={18} aria-hidden="true" />
+          {t.playerStatistics}
+        </NavLink>
+
+        <NavLink
+          to="/spelersranglijst"
+          onClick={closeNavigationMenus}
+        >
+          <ChartNoAxesColumn size={18} aria-hidden="true" />
+          {t.playersRankingTitle}
+        </NavLink>
+
+        <NavLink
+          to="/spelers-vergelijken"
+          onClick={closeNavigationMenus}
+        >
+          <Scale size={18} aria-hidden="true" />
+          {t.playersCompareTitle}
+        </NavLink>
+      </div>
+    )}
+  </div>
+
+  <NavLink
+    className="mobile-menu-help"
+    to="/help"
+    onClick={closeNavigationMenus}
+  >
+    <span className="mobile-nav-icon" aria-hidden="true">
+      <CircleHelp size={20} />
+    </span>
+    <span className="mobile-nav-label">{t.help}</span>
+  </NavLink>
+
+  {isAdmin && (
+    <NavLink
+      to="/admin"
+      aria-label={t.adminAriaLabel}
+      onClick={closeNavigationMenus}
+    >
+      <span className="mobile-nav-icon" aria-hidden="true">
+        <ShieldCheck size={20} />
+      </span>
+      <span className="mobile-nav-label">{t.admin}</span>
+    </NavLink>
+  )}
+
+  <div className="profile-menu" ref={profileMenuRef}>
+    <button
+      type="button"
+      className="profile-menu-trigger"
+      aria-label={t.profileMenuAriaLabel}
+      aria-expanded={showProfileMenu}
+      aria-haspopup="true"
+      onClick={() => {
+        setShowProfileMenu((open) => !open);
+        setShowClubMenu(false);
+        setShowCompetitieMenu(false);
+        setShowSpelersMenu(false);
+      }}
+    >
+      <span className="mobile-nav-icon" aria-hidden="true">
+        <Settings size={20} />
+      </span>
+      <span className="mobile-nav-label">{t.settings}</span>
+    </button>
+
 
           {showProfileMenu && (
             <div className="profile-menu-dropdown">
