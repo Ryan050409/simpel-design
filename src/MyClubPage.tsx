@@ -86,23 +86,6 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
     description: string | null;
   }[] = [];
 
-  if (foundedDate && !Number.isNaN(foundedDate.getTime())) {
-    timeline.push({
-      id: "founded",
-      year: foundedDate.getUTCFullYear(),
-      title: t.clubFoundedDate,
-      description: formattedFoundedDate,
-    });
-  }
-
-  if (clubProfile?.stadiumOpenedYear != null) {
-    timeline.push({
-      id: "stadium",
-      year: clubProfile.stadiumOpenedYear,
-      title: t.clubStadiumOpenedYear,
-      description: clubProfile.stadium,
-    });
-  }
 
   for (const milestone of clubHistory?.milestones ?? []) {
     const translation = milestone.translations.find(

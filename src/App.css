@@ -10041,6 +10041,7 @@ a:focus-visible {
 
 .admin-player-info {
   min-width: 0;
+  text-align: left;
 }
 
 .admin-player-meta {
