@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { Match, Player } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos";
+import { hasValidScore, isUpcomingMatch } from "./matchUtils";
 
 type HomePageProps = {
   matches: Match[];
@@ -13,73 +14,73 @@ type HomePageProps = {
 function HomePage({ matches, playerList, team, language }: HomePageProps) {
   const t = translations[language];
 
+  // Alle wedstrijden van het favoriete team
+  const teamMatches = matches.filter(
+    (match) => match.home === team || match.away === team,
+  );
 
-// Alle wedstrijden van het favoriete team
-const teamMatches = matches.filter(
-  (match) => match.home === team || match.away === team,
-);
+  // Alleen wedstrijden met een volledige uitslag
+  const playedTeamMatches = teamMatches.filter(hasValidScore);
 
-// Alleen wedstrijden met een volledige uitslag
-const playedTeamMatches = teamMatches.filter(
-  (match) =>
-    typeof match.homeGoals === "number" &&
-    typeof match.awayGoals === "number",
-);
+  // Alleen wedstrijden zonder uitslag
+ const now = new Date();
 
-// Alleen wedstrijden zonder uitslag
 const upcomingTeamMatches = teamMatches.filter(
-  (match) =>
-    match.homeGoals === null &&
-    match.awayGoals === null,
+  (match) => isUpcomingMatch(match, now),
 );
+  // Laatst gespeelde wedstrijden: nieuwste eerst
+  const recentMatches = [...playedTeamMatches]
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 6);
 
-// Laatst gespeelde wedstrijden: nieuwste eerst
-const recentMatches = [...playedTeamMatches]
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  .slice(0, 6);
+  // Eerstvolgende wedstrijden: oudste datum eerst
+  const upcomingMatches = [...upcomingTeamMatches]
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .slice(0, 5);
 
-// Eerstvolgende wedstrijden: oudste datum eerst
-const upcomingMatches = [...upcomingTeamMatches]
-  .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-  .slice(0, 5);
+  const latestMatch = recentMatches[0];
+  const previousMatches = recentMatches.slice(1);
 
-const latestMatch = recentMatches[0];
-const previousMatches = recentMatches.slice(1);
+  // Resultaat van de laatst gespeelde wedstrijd
+  const latestMatchResult =
+    latestMatch &&
+    latestMatch.homeGoals !== null &&
+    latestMatch.awayGoals !== null
+      ? latestMatch.homeGoals === latestMatch.awayGoals
+        ? t.draw
+        : (
+              latestMatch.home === team
+                ? latestMatch.homeGoals > latestMatch.awayGoals
+                : latestMatch.awayGoals > latestMatch.homeGoals
+            )
+          ? t.won
+          : t.lost
+      : null;
+  // Statistieken uitsluitend op basis van gespeelde wedstrijden
+  const wins = playedTeamMatches.filter((match) => {
+    const teamGoals = match.home === team ? match.homeGoals! : match.awayGoals!;
+    const opponentGoals =
+      match.home === team ? match.awayGoals! : match.homeGoals!;
 
-// Resultaat van de laatst gespeelde wedstrijd
-const latestMatchResult =
-  latestMatch &&
-  latestMatch.homeGoals !== null &&
-  latestMatch.awayGoals !== null
-    ? latestMatch.homeGoals === latestMatch.awayGoals
-      ? t.draw
-      : (
-            latestMatch.home === team
-              ? latestMatch.homeGoals > latestMatch.awayGoals
-              : latestMatch.awayGoals > latestMatch.homeGoals
-          )
-        ? t.won
-        : t.lost
-    : null;
-// Statistieken uitsluitend op basis van gespeelde wedstrijden
-const wins = playedTeamMatches.filter((match) => {
-  const teamGoals = match.home === team ? match.homeGoals! : match.awayGoals!;
-  const opponentGoals = match.home === team ? match.awayGoals! : match.homeGoals!;
+    return teamGoals > opponentGoals;
+  }).length;
 
-  return teamGoals > opponentGoals;
-}).length;
+  const draws = playedTeamMatches.filter(
+    (match) => match.homeGoals === match.awayGoals,
+  ).length;
 
-const draws = playedTeamMatches.filter(
-  (match) => match.homeGoals === match.awayGoals,
-).length;
-
-const losses = playedTeamMatches.length - wins - draws;
+  const losses = playedTeamMatches.length - wins - draws;
 
   const teamPlayers = playerList.filter((player) => player.team === team);
 
-  const topScorer = [...teamPlayers].sort(
-  (a, b) => (b.goals ?? 0) - (a.goals ?? 0),
-)[0];
+  const topScorer = teamPlayers
+    .filter(
+      (player): player is Player & { goals: number } =>
+        typeof player.goals === "number" &&
+        Number.isInteger(player.goals) &&
+        player.goals > 0,
+    )
+    .sort((a, b) => b.goals - a.goals)[0];
 
   return (
     <div className="home-page">
@@ -329,49 +330,48 @@ const losses = playedTeamMatches.length - wins - draws;
         </div>
 
         <div className="home-page-side-column">
-
-<div className="home-page-panel">
-  <div className="home-page-panel-heading">
-    <div>
-      <span className="home-page-panel-label">📅 Aankomend</span>
-      <h2>{t.matches}</h2>
-    </div>
-    <Link to="/wedstrijden">{t.allMatches} →</Link>
-  </div>
-
-  {upcomingMatches.length > 0 ? (
-    <div className="home-page-match-list">
-      {upcomingMatches.map((match) => (
-        <div className="home-page-match" key={match.id}>
-          <div className="home-page-match-teams">
-            <div className="home-page-match-team">
-              {teamLogos[match.home] && (
-                <img src={teamLogos[match.home]} alt="" />
-              )}
-              <strong>{match.home}</strong>
+          <div className="home-page-panel">
+            <div className="home-page-panel-heading">
+              <div>
+                <span className="home-page-panel-label">📅 Aankomend</span>
+                <h2>{t.matches}</h2>
+              </div>
+              <Link to="/wedstrijden">{t.allMatches} →</Link>
             </div>
 
-            <strong className="home-page-match-score">vs</strong>
+            {upcomingMatches.length > 0 ? (
+              <div className="home-page-match-list">
+                {upcomingMatches.map((match) => (
+                  <div className="home-page-match" key={match.id}>
+                    <div className="home-page-match-teams">
+                      <div className="home-page-match-team">
+                        {teamLogos[match.home] && (
+                          <img src={teamLogos[match.home]} alt="" />
+                        )}
+                        <strong>{match.home}</strong>
+                      </div>
 
-            <div className="home-page-match-team home-page-match-opponent">
-              {teamLogos[match.away] && (
-                <img src={teamLogos[match.away]} alt="" />
-              )}
-              <strong>{match.away}</strong>
-            </div>
+                      <strong className="home-page-match-score">vs</strong>
+
+                      <div className="home-page-match-team home-page-match-opponent">
+                        {teamLogos[match.away] && (
+                          <img src={teamLogos[match.away]} alt="" />
+                        )}
+                        <strong>{match.away}</strong>
+                      </div>
+                    </div>
+
+                    <span className="home-page-match-date">{match.date}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="home-page-empty">
+                <span aria-hidden="true">📅</span>
+                <p>Geen aankomende wedstrijden.</p>
+              </div>
+            )}
           </div>
-
-          <span className="home-page-match-date">{match.date}</span>
-        </div>
-      ))}
-    </div>
-  ) : (
-    <div className="home-page-empty">
-      <span aria-hidden="true">📅</span>
-      <p>Geen aankomende wedstrijden.</p>
-    </div>
-  )}
-</div>
 
           <div className="home-page-panel home-page-team-panel">
             <span className="home-page-panel-label">⭐ {t.favoriteTeam}</span>

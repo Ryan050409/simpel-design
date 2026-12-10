@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Match, TeamLineup } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos";
-
+import { hasValidScore, isUpcomingMatch } from "./matchUtils";
 type MatchesPageProps = {
   matches: Match[];
   team: string;
@@ -65,7 +65,7 @@ function getClubForm(matches: Match[], club: string, beforeDate: string) {
   return matches
     .filter((match) => {
       const isClubInMatch = match.home === club || match.away === club;
-      const isPlayed = match.homeGoals !== null && match.awayGoals !== null;
+      const isPlayed = hasValidScore(match);
       const isBeforeSelectedMatch = new Date(match.date).getTime() < cutoff;
 
       return isClubInMatch && isPlayed && isBeforeSelectedMatch;
@@ -103,7 +103,7 @@ function getHeadToHead(matches: Match[], selected: Match) {
         (match.home === selected.home && match.away === selected.away) ||
         (match.home === selected.away && match.away === selected.home);
 
-      const isPlayed = match.homeGoals !== null && match.awayGoals !== null;
+      const isPlayed = hasValidScore(match);
 
       const isEarlier =
         new Date(match.date).getTime() < new Date(selected.date).getTime();
@@ -166,11 +166,9 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
   });
 
   const statusFilteredMatches = venueFilteredMatches.filter((match) => {
-    const hasResult =
-      typeof match.homeGoals === "number" &&
-      typeof match.awayGoals === "number";
+    const hasResult = hasValidScore(match);
 
-    const isUpcoming = match.homeGoals == null && match.awayGoals == null;
+    const isUpcoming = isUpcomingMatch(match, new Date());
 
     if (matchStatus === "upcoming") return isUpcoming;
     if (matchStatus === "played") return hasResult;
@@ -185,14 +183,10 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
     return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
   });
 
-  const playedCount = visibleMatches.filter(
-    (match) =>
-      typeof match.homeGoals === "number" &&
-      typeof match.awayGoals === "number",
-  ).length;
+  const playedCount = visibleMatches.filter(hasValidScore).length;
 
-  const upcomingCount = visibleMatches.filter(
-    (match) => match.homeGoals === null && match.awayGoals === null,
+  const upcomingCount = visibleMatches.filter((match) =>
+    isUpcomingMatch(match, new Date()),
   ).length;
 
   return (
@@ -376,12 +370,9 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
           </div>
         ) : (
           sortedMatches.map((match) => {
-            const hasResult =
-              typeof match.homeGoals === "number" &&
-              typeof match.awayGoals === "number";
+            const hasResult = hasValidScore(match);
 
-            const isUpcoming =
-              match.homeGoals === null && match.awayGoals === null;
+            const isUpcoming = isUpcomingMatch(match, new Date());
 
             const homeIsFavorite = match.home === team;
             const awayIsFavorite = match.away === team;
@@ -413,7 +404,11 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
                       isUpcoming ? "status-upcoming" : "status-played"
                     }`}
                   >
-                    {isUpcoming ? t.upcomingMatches : t.played}
+                    {hasResult
+                      ? t.played
+                      : isUpcoming
+                        ? t.upcomingMatches
+                        : t.noResult}
                   </span>
                 </div>
 
@@ -523,7 +518,9 @@ export function MatchCenter({
   onClose,
 }: MatchCenterProps) {
   const t = translations[language];
+  const hasResult = hasValidScore(selectedMatch);
 
+  const isUpcoming = isUpcomingMatch(selectedMatch, new Date());
   const [activeMatchTab, setActiveMatchTab] = useState<
     "overview" | "lineups" | "stats"
   >("overview");
@@ -558,16 +555,14 @@ export function MatchCenter({
 
             <span
               className={`match-modal-status ${
-                selectedMatch.homeGoals !== null &&
-                selectedMatch.awayGoals !== null
-                  ? "played"
-                  : "upcoming"
+                hasResult ? "played" : isUpcoming ? "upcoming" : ""
               }`}
             >
-              {selectedMatch.homeGoals !== null &&
-              selectedMatch.awayGoals !== null
+              {hasResult
                 ? t.played
-                : t.upcomingMatches}
+                : isUpcoming
+                  ? t.upcomingMatches
+                  : t.noResult}
             </span>
           </div>
 
@@ -584,17 +579,19 @@ export function MatchCenter({
 
             <div className="match-modal-score-center">
               <div className="match-modal-score-value">
-                {selectedMatch.homeGoals === null ||
-                selectedMatch.awayGoals === null
-                  ? "VS"
-                  : `${selectedMatch.homeGoals} - ${selectedMatch.awayGoals}`}
+                {hasResult
+                  ? `${selectedMatch.homeGoals} - ${selectedMatch.awayGoals}`
+                  : isUpcoming
+                    ? "VS"
+                    : "—"}
               </div>
 
               <span className="match-modal-score-label">
-                {selectedMatch.homeGoals === null ||
-                selectedMatch.awayGoals === null
-                  ? t.matchNotPlayed
-                  : t.matchFinalScore}
+                {hasResult
+                  ? t.matchFinalScore
+                  : isUpcoming
+                    ? t.matchNotPlayed
+                    : t.noResult}
               </span>
             </div>
 

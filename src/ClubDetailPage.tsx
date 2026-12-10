@@ -5,7 +5,7 @@ import { translations, type Language } from "./translations";
 import teamLogos from "./teamLogos";
 import { MatchCenter } from "./MatchesPage";
 import { PlayerDetails } from "./PlayersPage";
-
+import { hasValidScore, isUpcomingMatch, createStandings } from "./matchUtils";
 type ClubTab = "overview" | "matches" | "squad" | "statistics";
 type ClubDetailPageProps = {
   teams: Team[];
@@ -25,19 +25,6 @@ const localeByLanguage: Record<Language, string> = {
   pt: "pt-PT",
 };
 
-function hasValidScore(match: Match): match is Match & {
-  homeGoals: number;
-  awayGoals: number;
-} {
-  return (
-    match.homeGoals !== null &&
-    match.awayGoals !== null &&
-    Number.isInteger(match.homeGoals) &&
-    Number.isInteger(match.awayGoals) &&
-    match.homeGoals >= 0 &&
-    match.awayGoals >= 0
-  );
-}
 
 function getMatchTimestamp(match: Match): number {
   const timestamp = Date.parse(match.date);
@@ -185,34 +172,16 @@ function getLeaguePosition(
   matches: Match[],
   clubname: string,
 ): number | null {
-  const knownTeams = new Set(teams.map((team) => team.name));
+  const standings = createStandings(teams, matches);
 
-  const validMatches = matches.filter(
-    (match) =>
-      hasValidScore(match) &&
-      match.home !== match.away &&
-      knownTeams.has(match.home) &&
-      knownTeams.has(match.away),
+  const index = standings.findIndex(
+    (standing) => standing.name === clubname,
   );
-
-  const standings = Array.from(knownTeams)
-    .map((name) => ({
-      name,
-      ...calculateClubStats(validMatches, name),
-    }))
-    .sort(
-      (a, b) =>
-        b.points - a.points ||
-        b.goalDifference - a.goalDifference ||
-        b.goalsFor - a.goalsFor ||
-        a.name.localeCompare(b.name),
-    );
-
-  const index = standings.findIndex((standing) => standing.name === clubname);
 
   if (index === -1 || standings[index].played === 0) {
     return null;
   }
+
   return index + 1;
 }
 
@@ -239,27 +208,7 @@ function getClubLeaders(players: Player[], statistics: "goals" | "assists") {
     players: leaders,
   };
 }
-function isUpcomingMatch(match: Match, now: Date): boolean {
-  const timestamp = getMatchTimestamp(match);
 
-  if (
-    !Number.isFinite(timestamp) ||
-    match.homeGoals !== null ||
-    match.awayGoals !== null
-  ) {
-    return false;
-  }
-
-  const matchDate = new Date(timestamp);
-  const today = new Date(now);
-
-  today.setHours(0, 0, 0, 0);
-
-  const hasKickoffTime =
-    matchDate.getHours() !== 0 || matchDate.getMinutes() !== 0;
-
-  return timestamp >= (hasKickoffTime ? now.getTime() : today.getTime());
-}
 function getSquadPositionGroup(position: Player["position"]) {
   switch (position) {
     case "GK":
