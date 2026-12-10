@@ -120,7 +120,6 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
   const [selectedTeams, setSelectedTeams] = useState<string[]>([team]);
   const [selectedMatchDays, setSelectedMatchDays] = useState<number[]>([]);
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
-  
 
   const availableTeams = Array.from(
     new Set(matches.flatMap((match) => [match.home, match.away])),
@@ -497,16 +496,15 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
         )}
       </section>
 
-      
-{selectedMatch && (
-  <MatchCenter
-    key={selectedMatch.id}
-    selectedMatch={selectedMatch}
-    matches={matches}
-    language={language}
-    onClose={() => setSelectedMatch(null)}
-  />
-)}
+      {selectedMatch && (
+        <MatchCenter
+          key={selectedMatch.id}
+          selectedMatch={selectedMatch}
+          matches={matches}
+          language={language}
+          onClose={() => setSelectedMatch(null)}
+        />
+      )}
     </main>
   );
 }
@@ -530,373 +528,355 @@ export function MatchCenter({
     "overview" | "lineups" | "stats"
   >("overview");
 
-  const [selectedLineupTeam, setSelectedLineupTeam] =
-    useState<"home" | "away">("home");
+  const [selectedLineupTeam, setSelectedLineupTeam] = useState<"home" | "away">(
+    "home",
+  );
 
   return (
-
-        <div
-          className="match-modal-overlay"
+    <div className="match-modal-overlay" onClick={onClose}>
+      <section
+        className="match-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="match-modal-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="match-modal-close"
           onClick={onClose}
+          aria-label={t.closeButton}
         >
-          <section
-            className="match-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="match-modal-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="match-modal-close"
-              onClick={onClose}
-              aria-label={t.closeButton}
+          ×
+        </button>
+
+        <h2 id="match-modal-title">{t.matchCenter}</h2>
+
+        <div className="match-modal-header">
+          <div className="match-modal-topline">
+            <span className="match-modal-competition">EREDIVISIE</span>
+
+            <span
+              className={`match-modal-status ${
+                selectedMatch.homeGoals !== null &&
+                selectedMatch.awayGoals !== null
+                  ? "played"
+                  : "upcoming"
+              }`}
             >
-              ×
-            </button>
+              {selectedMatch.homeGoals !== null &&
+              selectedMatch.awayGoals !== null
+                ? t.played
+                : t.upcomingMatches}
+            </span>
+          </div>
 
-            <h2 id="match-modal-title">Match Center</h2>
-
-            <div className="match-modal-header">
-              <div className="match-modal-topline">
-                <span className="match-modal-competition">EREDIVISIE</span>
-
-                <span
-                  className={`match-modal-status ${
-                    selectedMatch.homeGoals !== null &&
-                    selectedMatch.awayGoals !== null
-                      ? "played"
-                      : "upcoming"
-                  }`}
-                >
-                  {selectedMatch.homeGoals !== null &&
-                  selectedMatch.awayGoals !== null
-                    ? "Afgelopen"
-                    : "Programma"}
-                </span>
-              </div>
-
-              <div className="match-modal-score">
-                <div className="match-modal-club">
-                  <img
-                    src={teamLogos[selectedMatch.home]}
-                    alt={`${selectedMatch.home} logo`}
-                    className="match-modal-team-logo"
-                  />
-                  <h3>{selectedMatch.home}</h3>
-                  <span>Thuis</span>
-                </div>
-
-                <div className="match-modal-score-center">
-                  <div className="match-modal-score-value">
-                    {selectedMatch.homeGoals === null ||
-                    selectedMatch.awayGoals === null
-                      ? "VS"
-                      : `${selectedMatch.homeGoals} - ${selectedMatch.awayGoals}`}
-                  </div>
-
-                  <span className="match-modal-score-label">
-                    {selectedMatch.homeGoals === null ||
-                    selectedMatch.awayGoals === null
-                      ? "Nog niet gespeeld"
-                      : "Eindstand"}
-                  </span>
-                </div>
-
-                <div className="match-modal-club">
-                  <img
-                    src={teamLogos[selectedMatch.away]}
-                    alt={`${selectedMatch.away} logo`}
-                    className="match-modal-team-logo"
-                  />
-                  <h3>{selectedMatch.away}</h3>
-                  <span>Uit</span>
-                </div>
-              </div>
-
-              <div className="match-modal-date">
-                <span>{formatMatchDate(selectedMatch.date, language)}</span>
-                <span>Speelronde {selectedMatch.matchday}</span>
-              </div>
+          <div className="match-modal-score">
+            <div className="match-modal-club">
+              <img
+                src={teamLogos[selectedMatch.home]}
+                alt={`${selectedMatch.home} logo`}
+                className="match-modal-team-logo"
+              />
+              <h3>{selectedMatch.home}</h3>
+              <span>{t.homeLabel}</span>
             </div>
 
-            <nav className="match-modal-tabs" aria-label="Wedstrijdonderdelen">
-              <button
-                type="button"
-                className={activeMatchTab === "overview" ? "active" : ""}
-                onClick={() => setActiveMatchTab("overview")}
-              >
-                Overzicht
-              </button>
+            <div className="match-modal-score-center">
+              <div className="match-modal-score-value">
+                {selectedMatch.homeGoals === null ||
+                selectedMatch.awayGoals === null
+                  ? "VS"
+                  : `${selectedMatch.homeGoals} - ${selectedMatch.awayGoals}`}
+              </div>
 
-              <button
-                type="button"
-                className={activeMatchTab === "lineups" ? "active" : ""}
-                onClick={() => setActiveMatchTab("lineups")}
-              >
-                Opstellingen
-              </button>
+              <span className="match-modal-score-label">
+                {selectedMatch.homeGoals === null ||
+                selectedMatch.awayGoals === null
+                  ? t.matchNotPlayed
+                  : t.matchFinalScore}
+              </span>
+            </div>
 
-              <button
-                type="button"
-                className={activeMatchTab === "stats" ? "active" : ""}
-                onClick={() => setActiveMatchTab("stats")}
-              >
-                Statistieken
-              </button>
-            </nav>
+            <div className="match-modal-club">
+              <img
+                src={teamLogos[selectedMatch.away]}
+                alt={`${selectedMatch.away} logo`}
+                className="match-modal-team-logo"
+              />
+              <h3>{selectedMatch.away}</h3>
+              <span>{t.awayLabel}</span>
+            </div>
+          </div>
 
-            <div className="match-modal-tab-content">
-              {activeMatchTab === "overview" && (
-                <>
-                  <div className="match-modal-section">
-                    <h3>Recente vorm</h3>
+          <div className="match-modal-date">
+            <span>{formatMatchDate(selectedMatch.date, language)}</span>
+            <span>
+              {t.matchdayLabel} {selectedMatch.matchday}
+            </span>
+          </div>
+        </div>
 
-                    <div className="match-form-grid">
-                      {[selectedMatch.home, selectedMatch.away].map((club) => {
-                        const form = getClubForm(
-                          matches,
-                          club,
-                          selectedMatch.date,
-                        );
+        <nav className="match-modal-tabs" aria-label={t.matchSections}>
+          <button
+            type="button"
+            className={activeMatchTab === "overview" ? "active" : ""}
+            onClick={() => setActiveMatchTab("overview")}
+          >
+            {t.clubOverview}
+          </button>
 
-                        return (
-                          <div className="match-form-team" key={club}>
-                            <h4>{club}</h4>
+          <button
+            type="button"
+            className={activeMatchTab === "lineups" ? "active" : ""}
+            onClick={() => setActiveMatchTab("lineups")}
+          >
+            {t.matchLineups}
+          </button>
 
-                            {form.length === 0 ? (
-                              <p>Geen eerdere wedstrijden beschikbaar.</p>
-                            ) : (
-                              <div className="match-form-results">
-                                {form.map((item) => (
-                                  <div
-                                    className={`match-form-result result-${item.result.toLowerCase()}`}
-                                    key={item.id}
-                                    title={`${item.home} ${item.homeGoals} - ${item.awayGoals} ${item.away}`}
-                                  >
-                                    {item.result}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
+          <button
+            type="button"
+            className={activeMatchTab === "stats" ? "active" : ""}
+            onClick={() => setActiveMatchTab("stats")}
+          >
+            {t.stats}
+          </button>
+        </nav>
 
-                  <div className="match-modal-section">
-                    <h3>Onderlinge resultaten</h3>
+        <div className="match-modal-tab-content">
+          {activeMatchTab === "overview" && (
+            <>
+              <div className="match-modal-section">
+                <h3>{t.clubRecentForm}</h3>
 
-                    {(() => {
-                      const previousMatches = getHeadToHead(
-                        matches,
-                        selectedMatch,
-                      );
+                <div className="match-form-grid">
+                  {[selectedMatch.home, selectedMatch.away].map((club) => {
+                    const form = getClubForm(matches, club, selectedMatch.date);
 
-                      if (previousMatches.length === 0) {
-                        return (
-                          <p>Geen eerdere onderlinge wedstrijden gevonden.</p>
-                        );
-                      }
-
-                      return (
-                        <div className="match-head-to-head">
-                          {previousMatches.map((previousMatch) => (
-                            <div
-                              className="match-head-to-head-row"
-                              key={previousMatch.id}
-                            >
-                              <span>
-                                {formatMatchDate(previousMatch.date, language)}
-                              </span>
-
-                              <strong>
-                                {previousMatch.home} {previousMatch.homeGoals} -{" "}
-                                {previousMatch.awayGoals} {previousMatch.away}
-                              </strong>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </>
-              )}
-
-              {activeMatchTab === "lineups" &&
-                (() => {
-                  const homeLineup = parseLineup(selectedMatch.homeLineup);
-                  const awayLineup = parseLineup(selectedMatch.awayLineup);
-                  const selectedLineup =
-                    selectedLineupTeam === "home" ? homeLineup : awayLineup;
-
-                  const selectedClub =
-                    selectedLineupTeam === "home"
-                      ? selectedMatch.home
-                      : selectedMatch.away;
-                  if (!homeLineup || !awayLineup) {
                     return (
-                      <div className="match-modal-section">
-                        <h3>Opstellingen</h3>
-                        <p>Opstellingen nog niet bekend.</p>
-                      </div>
-                    );
-                  }
+                      <div className="match-form-team" key={club}>
+                        <h4>{club}</h4>
 
-                  return (
-                    <div className="match-modal-section">
-                      <h3>Opstellingen</h3>
-                      <div className="lineup-team-selector">
-                        <button
-                          type="button"
-                          className={
-                            selectedLineupTeam === "home" ? "active" : ""
-                          }
-                          onClick={() => setSelectedLineupTeam("home")}
-                        >
-                          <img
-                            src={teamLogos[selectedMatch.home]}
-                            alt={selectedMatch.home}
-                          />
-                          <span>{selectedMatch.home}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          className={
-                            selectedLineupTeam === "away" ? "active" : ""
-                          }
-                          onClick={() => setSelectedLineupTeam("away")}
-                        >
-                          <img
-                            src={teamLogos[selectedMatch.away]}
-                            alt={selectedMatch.away}
-                          />
-                          <span>{selectedMatch.away}</span>
-                        </button>
-                      </div>
-                      <div className="match-lineups">
-                        {selectedLineup && (
-                          <div className="match-lineup-team">
-                            <h4>{selectedClub}</h4>
-                            <p>Formatie: {selectedLineup.formation}</p>
-
-                            <h5>Basiself</h5>
-
-                            <div className="lineup-pitch">
-                              <div className="pitch-line pitch-center-line" />
-                              <div className="pitch-center-circle" />
-                              <div className="pitch-center-dot" />
-
-                              <div className="pitch-penalty-area pitch-penalty-top" />
-                              <div className="pitch-penalty-area pitch-penalty-bottom" />
-
-                              {(selectedLineup.starting_xi ?? []).map(
-                                (player) => (
-                                  <div
-                                    key={player.player_id}
-                                    className={`lineup-player lineup-player-${player.formation_place}`}
-                                  >
-                                    <span className="lineup-player-number">
-                                      {player.jersey ?? "-"}
-                                    </span>
-
-                                    <span className="lineup-player-name">
-                                      {player.name}
-                                    </span>
-
-                                    <span className="lineup-player-position">
-                                      {player.position ?? "Onbekend"}
-                                    </span>
-                                  </div>
-                                ),
-                              )}
-                            </div>
-
-                            <div className="lineup-substitutes">
-                              <div className="lineup-substitute-section">
-                                <h5>Ingevallen wissels</h5>
-
-                                {(selectedLineup.substitutes_used ?? []).map(
-                                  (player) => {
-                                    const replacedPlayer = (
-                                      selectedLineup.starting_xi ?? []
-                                    ).find(
-                                      (starter) =>
-                                        starter.minute_off != null &&
-                                        starter.minute_off === player.minute_on,
-                                    );
-
-                                    return (
-                                      <div
-                                        className="lineup-substitute-player"
-                                        key={player.player_id}
-                                      >
-                                        <span className="substitute-number">
-                                          {player.jersey ?? "-"}
-                                        </span>
-
-                                        <div className="substitute-details">
-                                          <span className="substitute-name">
-                                            {player.name}
-                                          </span>
-                                          <span className="substitute-replaced">
-                                            {replacedPlayer
-                                              ? `Voor ${replacedPlayer.name}`
-                                              : "Vervangen speler onbekend"}
-                                          </span>
-                                        </div>
-
-                                        <span className="substitute-minute">
-                                          {player.minute_on != null
-                                            ? `${player.minute_on}'`
-                                            : ""}
-                                        </span>
-                                      </div>
-                                    );
-                                  },
-                                )}
+                        {form.length === 0 ? (
+                          <p>Geen eerdere wedstrijden beschikbaar.</p>
+                        ) : (
+                          <div className="match-form-results">
+                            {form.map((item) => (
+                              <div
+                                className={`match-form-result result-${item.result.toLowerCase()}`}
+                                key={item.id}
+                                title={`${item.home} ${item.homeGoals} - ${item.awayGoals} ${item.away}`}
+                              >
+                                {item.result}
                               </div>
-
-                              <div className="lineup-substitute-section">
-                                <h5>Ongebruikte wissels</h5>
-
-                                {(selectedLineup.unused_substitutes ?? []).map(
-                                  (player) => (
-                                    <div
-                                      className="lineup-substitute-player"
-                                      key={player.player_id}
-                                    >
-                                      <span className="substitute-number">
-                                        {player.jersey ?? "-"}
-                                      </span>
-                                      <span className="substitute-name">
-                                        {player.name}
-                                      </span>
-                                    </div>
-                                  ),
-                                )}
-                              </div>
-                            </div>
+                            ))}
                           </div>
                         )}
                       </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="match-modal-section">
+                <h3>Onderlinge resultaten</h3>
+
+                {(() => {
+                  const previousMatches = getHeadToHead(matches, selectedMatch);
+
+                  if (previousMatches.length === 0) {
+                    return <p>Geen eerdere onderlinge wedstrijden gevonden.</p>;
+                  }
+
+                  return (
+                    <div className="match-head-to-head">
+                      {previousMatches.map((previousMatch) => (
+                        <div
+                          className="match-head-to-head-row"
+                          key={previousMatch.id}
+                        >
+                          <span>
+                            {formatMatchDate(previousMatch.date, language)}
+                          </span>
+
+                          <strong>
+                            {previousMatch.home} {previousMatch.homeGoals} -{" "}
+                            {previousMatch.awayGoals} {previousMatch.away}
+                          </strong>
+                        </div>
+                      ))}
                     </div>
                   );
                 })()}
+              </div>
+            </>
+          )}
 
-              {activeMatchTab === "stats" && (
+          {activeMatchTab === "lineups" &&
+            (() => {
+              const homeLineup = parseLineup(selectedMatch.homeLineup);
+              const awayLineup = parseLineup(selectedMatch.awayLineup);
+              const selectedLineup =
+                selectedLineupTeam === "home" ? homeLineup : awayLineup;
+
+              const selectedClub =
+                selectedLineupTeam === "home"
+                  ? selectedMatch.home
+                  : selectedMatch.away;
+              if (!homeLineup || !awayLineup) {
+                return (
+                  <div className="match-modal-section">
+                    <h3>Opstellingen</h3>
+                    <p>Opstellingen nog niet bekend.</p>
+                  </div>
+                );
+              }
+
+              return (
                 <div className="match-modal-section">
-                  <h3>Wedstrijdstatistieken</h3>
-                  <p>
-                    Hier komen onder andere balbezit, schoten, hoekschoppen en
-                    overtredingen.
-                  </p>
+                  <h3>Opstellingen</h3>
+                  <div className="lineup-team-selector">
+                    <button
+                      type="button"
+                      className={selectedLineupTeam === "home" ? "active" : ""}
+                      onClick={() => setSelectedLineupTeam("home")}
+                    >
+                      <img
+                        src={teamLogos[selectedMatch.home]}
+                        alt={selectedMatch.home}
+                      />
+                      <span>{selectedMatch.home}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={selectedLineupTeam === "away" ? "active" : ""}
+                      onClick={() => setSelectedLineupTeam("away")}
+                    >
+                      <img
+                        src={teamLogos[selectedMatch.away]}
+                        alt={selectedMatch.away}
+                      />
+                      <span>{selectedMatch.away}</span>
+                    </button>
+                  </div>
+                  <div className="match-lineups">
+                    {selectedLineup && (
+                      <div className="match-lineup-team">
+                        <h4>{selectedClub}</h4>
+                        <p>Formatie: {selectedLineup.formation}</p>
+
+                        <h5>Basiself</h5>
+
+                        <div className="lineup-pitch">
+                          <div className="pitch-line pitch-center-line" />
+                          <div className="pitch-center-circle" />
+                          <div className="pitch-center-dot" />
+
+                          <div className="pitch-penalty-area pitch-penalty-top" />
+                          <div className="pitch-penalty-area pitch-penalty-bottom" />
+
+                          {(selectedLineup.starting_xi ?? []).map((player) => (
+                            <div
+                              key={player.player_id}
+                              className={`lineup-player lineup-player-${player.formation_place}`}
+                            >
+                              <span className="lineup-player-number">
+                                {player.jersey ?? "-"}
+                              </span>
+
+                              <span className="lineup-player-name">
+                                {player.name}
+                              </span>
+
+                              <span className="lineup-player-position">
+                                {player.position ?? t.matchUnknownPosition}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="lineup-substitutes">
+                          <div className="lineup-substitute-section">
+                            <h5>Ingevallen wissels</h5>
+
+                            {(selectedLineup.substitutes_used ?? []).map(
+                              (player) => {
+                                const replacedPlayer = (
+                                  selectedLineup.starting_xi ?? []
+                                ).find(
+                                  (starter) =>
+                                    starter.minute_off != null &&
+                                    starter.minute_off === player.minute_on,
+                                );
+
+                                return (
+                                  <div
+                                    className="lineup-substitute-player"
+                                    key={player.player_id}
+                                  >
+                                    <span className="substitute-number">
+                                      {player.jersey ?? "-"}
+                                    </span>
+
+                                    <div className="substitute-details">
+                                      <span className="substitute-name">
+                                        {player.name}
+                                      </span>
+                                      <span className="substitute-replaced">
+                                        {replacedPlayer
+                                          ? `${t.matchReplacedPlayer} ${replacedPlayer.name}`
+                                          : t.matchReplacedPlayerUnknown}
+                                      </span>
+                                    </div>
+
+                                    <span className="substitute-minute">
+                                      {player.minute_on != null
+                                        ? `${player.minute_on}'`
+                                        : ""}
+                                    </span>
+                                  </div>
+                                );
+                              },
+                            )}
+                          </div>
+
+                          <div className="lineup-substitute-section">
+                            <h5>Ongebruikte wissels</h5>
+
+                            {(selectedLineup.unused_substitutes ?? []).map(
+                              (player) => (
+                                <div
+                                  className="lineup-substitute-player"
+                                  key={player.player_id}
+                                >
+                                  <span className="substitute-number">
+                                    {player.jersey ?? "-"}
+                                  </span>
+                                  <span className="substitute-name">
+                                    {player.name}
+                                  </span>
+                                </div>
+                              ),
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
+              );
+            })()}
+
+          {activeMatchTab === "stats" && (
+            <div className="match-modal-section">
+              <h3>Wedstrijdstatistieken</h3>
+              <p>{t.matchStatsUnavailable}</p>
             </div>
-          </section>
+          )}
         </div>
-      )}
+      </section>
+    </div>
+  );
+}
 export default MatchesPage;
