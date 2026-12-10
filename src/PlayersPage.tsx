@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import type { Player, Team, PlayerPosition } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos.ts";
+import { ArrowUp } from "lucide-react";
 
 type PlayersPageProps = {
   playerList: Player[];
@@ -342,7 +343,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           title="Terug naar boven"
           tabIndex={showScrollTop ? 0 : -1}
         >
-          ↑
+         <ArrowUp aria-hidden="true" />
         </button>
       )}
 

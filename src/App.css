@@ -7172,42 +7172,55 @@ a:focus-visible {
   padding: 0;
 }
 
-.scroll-top-button {
+.app .players-page button.scroll-top-button {
   position: fixed;
-  top: 20px;
-  right: 20px;
-  z-index: 9999;
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  color: #1e293b;
-  border: 2px solid #2563eb;
-  border-radius: 50%;
-  font-size: 26px;
-  font-weight: 700;
+  bottom: 24px;
+  right: max(16px, calc((100% - 1100px) / 2 - 60px));
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: var(--card-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color-hover);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
   cursor: pointer;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
-  animation: scrollTopSlideIn 0.4s ease forwards;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.scroll-top-button:hover {
-  background: #2563eb;
+.app .players-page button.scroll-top-button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
   color: #ffffff;
 }
 
-.dark .scroll-top-button {
-  background: #1e293b;
-  color: #ffffff;
-  border-color: #60a5fa;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.6);
+.scroll-top-button svg {
+  width: 22px;
+  height: 22px;
 }
 
-.dark .scroll-top-button:hover {
-  background: #60a5fa;
-  color: #0f172a;
+@media (max-width: 600px) {
+  .app .players-page button.scroll-top-button {
+    right: 16px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 600px) {
+  .scroll-top-button {
+    top: auto;
+    right: 14px;
+    bottom: 72px;
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
 }
 
 @keyframes scrollTopSlideIn {
