@@ -5528,8 +5528,18 @@ a:focus-visible {
   width: 100%;
 }
 
-.lineup-pitch .lineup-player-name {
+.lineup-pitch:not(.lineup-pitch-list) .lineup-player-name,
+.lineup-pitch:not(.lineup-pitch-list) .lineup-player-position {
   max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .lineup-pitch:not(.lineup-pitch-list) {
+    min-height: 440px;
+  }
 }
 @keyframes matchOverlayIn {
   from {

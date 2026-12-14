@@ -80,39 +80,37 @@ function getFormationPositions(lineup: TeamLineup) {
   const position = (player: (typeof players)[number]) =>
     player.position?.toLowerCase() ?? "";
 
-  const keepers = players.filter((p) => /goalkeeper/.test(position(p)));
+  const getDepth = (player: (typeof players)[number]) => {
+    const name = position(player);
 
-  const defenders = players.filter((p) => /defender|back/.test(position(p)));
-  const midfielders = players.filter((p) => /midfielder/.test(position(p)));
+    if (/goalkeeper|\bgk\b/.test(name)) return 0;
+    if (/wing[\s-]*back|\blwb\b|\brwb\b/.test(name)) return 20;
+    if (/defender|back|\bcb\b|\blb\b|\brb\b/.test(name)) return 10;
+    if (/defensive|holding|\bcdm\b/.test(name)) return 25;
+    if (/attacking midfielder|\bcam\b/.test(name)) return 40;
+    if (/midfield|\bcm\b|\blm\b|\brm\b/.test(name)) return 30;
+    if (/wing|left forward|right forward|\blw\b|\brw\b/.test(name)) return 45;
+    if (/forward|striker|\bcf\b|\bst\b/.test(name)) return 50;
 
-  const forwards = players.filter((p) =>
-    /forward|striker|winger/.test(position(p)),
-  );
-
-  const midfieldLines = [midfielders];
-
-  if (rows.length === 5) {
-    const deeper = midfielders.filter((p) =>
-      /defensive|holding|center (left |right )?midfielder|central midfielder/.test(
-        position(p),
-      ),
-    );
-
-    const attacking = midfielders.filter((p) => !deeper.includes(p));
-
-    midfieldLines.splice(0, 1, deeper, attacking);
-  }
-
-  const lines = [keepers, defenders, ...midfieldLines, forwards];
+    return -1;
+  };
 
   if (
-    lines.length !== rows.length ||
-    lines.some((line, i) => line.length !== rows[i]) ||
-    new Set(lines.flat()).size !== 11
+    players.some((player) => getDepth(player) === -1) ||
+    players.filter((player) => getDepth(player) === 0).length !== 1
   ) {
     return null;
   }
 
+  const sortedPlayers = [...players].sort((a, b) => getDepth(a) - getDepth(b));
+
+  let offset = 0;
+
+  const lines = rows.map((count) => {
+    const line = sortedPlayers.slice(offset, offset + count);
+    offset += count;
+    return line;
+  });
   const side = (player: (typeof players)[number]) => {
     const name = position(player);
     if (name.includes("left")) return name.includes("center") ? -1 : -2;
@@ -749,7 +747,7 @@ export function MatchCenter({
                         <h4>{club}</h4>
 
                         {form.length === 0 ? (
-                          <p>Geen eerdere wedstrijden beschikbaar.</p>
+                          <p>{t.clubNoRecentForm}</p>
                         ) : (
                           <div className="match-form-results">
                             {form.map((item) => (
@@ -770,13 +768,13 @@ export function MatchCenter({
               </div>
 
               <div className="match-modal-section">
-                <h3>Onderlinge resultaten</h3>
+                <h3>{t.matchHeadToHead}</h3>
 
                 {(() => {
                   const previousMatches = getHeadToHead(matches, selectedMatch);
 
                   if (previousMatches.length === 0) {
-                    return <p>Geen eerdere onderlinge wedstrijden gevonden.</p>;
+                    return <p>{t.matchNoHeadToHead}</p>;
                   }
 
                   return (
@@ -826,8 +824,8 @@ export function MatchCenter({
               if (!homeLineup && !awayLineup) {
                 return (
                   <div className="match-modal-section">
-                    <h3>Opstellingen</h3>
-                    <p>Opstellingen nog niet bekend.</p>
+                    <h3>{t.matchLineups}</h3>
+                    <p>{t.matchLineupsUnavailable}</p>
                   </div>
                 );
               }
@@ -866,9 +864,11 @@ export function MatchCenter({
                     {selectedLineup && (
                       <div className="match-lineup-team">
                         <h4>{selectedClub}</h4>
-                        <p>Formatie: {selectedLineup.formation}</p>
+                        <p>
+                          {t.matchFormation}: {selectedLineup.formation}
+                        </p>
 
-                        <h5>Basiself</h5>
+                        <h5>{t.matchStartingEleven}</h5>
 
                         <div
                           className={`lineup-pitch ${!formationPositions ? "lineup-pitch-list" : ""}`}
@@ -903,7 +903,7 @@ export function MatchCenter({
 
                         <div className="lineup-substitutes">
                           <div className="lineup-substitute-section">
-                            <h5>Ingevallen wissels</h5>
+                            <h5>{t.matchUsedSubstitutes}</h5>
 
                             {(selectedLineup.substitutes_used ?? []).map(
                               (player) => {
@@ -947,7 +947,7 @@ export function MatchCenter({
                           </div>
 
                           <div className="lineup-substitute-section">
-                            <h5>Ongebruikte wissels</h5>
+                            <h5>{t.matchUnusedSubstitutes}</h5>
 
                             {(selectedLineup.unused_substitutes ?? []).map(
                               (player) => (
