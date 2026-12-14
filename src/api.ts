@@ -27,21 +27,21 @@ export async function getTeams(): Promise<Team[]> {
 }
 //Team aanmaken //
 export async function createTeamRequest(name: string): Promise<Team> {
-const token = localStorage.getItem("accessToken"); 
+  const token = localStorage.getItem("accessToken");
 
-const response = await fetch(`${API_URL}/Teams`,{ 
-  method: "POST",
-  headers: { 
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${token}`,
-  },
-  body: JSON.stringify({ name}),
-});
+  const response = await fetch(`${API_URL}/Teams`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ name }),
+  });
 
-if (!response.ok){ 
-  throw new Error(`Team toevoegen is mislukt (${response.status}).`);
-}
-return response.json();
+  if (!response.ok) {
+    throw new Error(`Team toevoegen is mislukt (${response.status}).`);
+  }
+  return response.json();
 }
 //Teams verwijderen //
 
@@ -203,6 +203,28 @@ export async function deleteMatchRequest(id: number): Promise<void> {
     throw new Error("Wedstrijd verwijderen is mislukt.");
   }
 }
+export async function registerRequest(
+  email: string,
+  password: string,
+): Promise<void> {
+  const response = await fetch(`${API_URL}/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!response.ok) {
+    if (response.status === 429) {
+      throw new Error("registrationRateLimited");
+    }
+
+    throw new Error(
+      response.status === 400 ? "registrationInvalid" : "registrationFailed",
+    );
+  }
+}
 export type LoginResponse = {
   tokenType: string;
   accessToken: string;
@@ -223,9 +245,7 @@ export async function loginRequest(
   });
 
   if (!response.ok) {
-    throw new Error(
-      "Inloggen mislukt. Controleer je e-mailadres en wachtwoord.",
-    );
+    throw new Error("loginFailed");
   }
 
   return response.json();
@@ -261,7 +281,9 @@ export async function getAuditLogs(): Promise<AuditLog[]> {
   });
 
   if (!response.ok) {
-    throw new Error(`Activiteitenlogboek ophalen mislukt (${response.status}).`);
+    throw new Error(
+      `Activiteitenlogboek ophalen mislukt (${response.status}).`,
+    );
   }
 
   return response.json();
@@ -269,12 +291,8 @@ export async function getAuditLogs(): Promise<AuditLog[]> {
 // CLUBHISTORIE
 
 // Alle historische clubinformatie ophalen
-export async function getClubHistory(
-  teamId: number,
-): Promise<ClubHistory> {
-  const response = await fetch(
-    `${API_URL}/ClubHistory/${teamId}`,
-  );
+export async function getClubHistory(teamId: number): Promise<ClubHistory> {
+  const response = await fetch(`${API_URL}/ClubHistory/${teamId}`);
 
   if (!response.ok) {
     throw new Error(
@@ -291,7 +309,11 @@ export async function getClubHistory(
 async function clubHistoryWriteRequest(
   path: string,
   method: "POST" | "PUT" | "DELETE",
-  body?: ClubProfileInput | ClubTrophyInput | ClubMilestoneInput | ClubLegendInput,
+  body?:
+    | ClubProfileInput
+    | ClubTrophyInput
+    | ClubMilestoneInput
+    | ClubLegendInput,
 ): Promise<Response> {
   const token = localStorage.getItem("accessToken");
 
@@ -299,21 +321,14 @@ async function clubHistoryWriteRequest(
     throw new Error("clubHistoryUnauthorized");
   }
 
-  const response = await fetch(
-    `${API_URL}/ClubHistory/${path}`,
-    {
-      method,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        ...(body !== undefined
-          ? { "Content-Type": "application/json" }
-          : {}),
-      },
-      body: body !== undefined
-        ? JSON.stringify(body)
-        : undefined,
+  const response = await fetch(`${API_URL}/ClubHistory/${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
     },
-  );
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
 
   if (!response.ok) {
     switch (response.status) {
@@ -387,10 +402,7 @@ export async function deleteClubTrophyRequest(
   teamId: number,
   id: number,
 ): Promise<void> {
-  await clubHistoryWriteRequest(
-    `${teamId}/trophies/${id}`,
-    "DELETE",
-  );
+  await clubHistoryWriteRequest(`${teamId}/trophies/${id}`, "DELETE");
 }
 // Historische gebeurtenis toevoegen
 export async function createClubMilestoneRequest(
@@ -426,48 +438,42 @@ export async function deleteClubMilestoneRequest(
   teamId: number,
   id: number,
 ): Promise<void> {
-  await clubHistoryWriteRequest(
-    `${teamId}/milestones/${id}`,
-    "DELETE",
-  );
+  await clubHistoryWriteRequest(`${teamId}/milestones/${id}`, "DELETE");
 }
 
 // Clublegende toevoegen
-export async function createClubLegendRequest( 
+export async function createClubLegendRequest(
   teamId: number,
-  legend: ClubLegendInput, 
-): Promise<ClubLegend> { 
-  const response = await clubHistoryWriteRequest( 
+  legend: ClubLegendInput,
+): Promise<ClubLegend> {
+  const response = await clubHistoryWriteRequest(
     `${teamId}/legends`,
-    "POST", 
-    legend, 
-  );
-
-  return response.json();
-}
-
-// Clublegende aanpassen 
-export async function updateClubLegendRequest( 
-  teamId: number, 
-  id: number, 
-  legend: ClubLegendInput, 
-): Promise<ClubLegend> { 
-  const response = await clubHistoryWriteRequest( 
-    `${teamId}/legends/${id}`, 
-    "PUT", 
+    "POST",
     legend,
-  ); 
+  );
 
   return response.json();
 }
 
-// Clublegende verwijderen 
-export async function deleteClubLegendRequest ( 
-  teamId:number, 
-  id: number, 
-): Promise<void> { 
-  await clubHistoryWriteRequest( 
-    `${teamId}/legends/${id}`, 
-    "DELETE", 
+// Clublegende aanpassen
+export async function updateClubLegendRequest(
+  teamId: number,
+  id: number,
+  legend: ClubLegendInput,
+): Promise<ClubLegend> {
+  const response = await clubHistoryWriteRequest(
+    `${teamId}/legends/${id}`,
+    "PUT",
+    legend,
   );
+
+  return response.json();
+}
+
+// Clublegende verwijderen
+export async function deleteClubLegendRequest(
+  teamId: number,
+  id: number,
+): Promise<void> {
+  await clubHistoryWriteRequest(`${teamId}/legends/${id}`, "DELETE");
 }

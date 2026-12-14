@@ -35,7 +35,7 @@ import StandingsPage from "./StandingsPage";
 import HomePage from "./HomePage";
 import HelpPage from "./HelpPage";
 import AdminPage from "./AdminPage";
-import { loginRequest, getCurrentUserRequest } from "./api";
+import { loginRequest, registerRequest, getCurrentUserRequest } from "./api";
 import { translations, type Language } from "./translations.ts";
 import type { Player, Match, Team } from "./types.ts";
 import { getTeams, getPlayers, getMatches } from "./api";
@@ -92,9 +92,15 @@ function AppContent() {
   > | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [showLoginForm, setShowLoginForm] = useState(false);
-  const [loginEmail, setLoginEmail] = useState(" ");
-  const [loginPassword, setLoginPassword] = useState(" ");
-  const [loginError, setLoginError] = useState(" ");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [registrationError, setRegistrationError] = useState("");
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [isRegisterSubmitting, setIsRegisterSubmitting] = useState(false);
 
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const competitieMenuRef = useRef<HTMLDivElement>(null);
@@ -231,7 +237,7 @@ function AppContent() {
       !showCompetitieMenu &&
       !showSpelersMenu
     )
-    return;
+      return;
 
     function handleOutsideClick(event: MouseEvent) {
       const target = event.target as Node;
@@ -303,12 +309,51 @@ function AppContent() {
       setShowProfileMenu(false);
 
       setLoginPassword("");
+    } catch {
+  setLoginError(t.loginFailed);
+}
+  };
+
+  const handleRegister = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (isRegisterSubmitting) return;
+
+    setRegistrationError("");
+    setRegistrationSuccess(false);
+
+    if (loginPassword !== confirmPassword) {
+      setRegistrationError(t.passwordMismatch);
+      return;
+    }
+
+    setIsRegisterSubmitting(true);
+
+    try {
+      await registerRequest(loginEmail.trim(), loginPassword);
+
+      setIsRegistering(false);
+      setRegistrationSuccess(true);
+      setLoginError("");
+      setLoginPassword("");
+      setConfirmPassword("");
     } catch (error) {
-      setLoginError(
-        error instanceof Error
-          ? error.message
-          : "Er is iets misgegaan tijdens het inloggen.",
-      );
+      const errorKey = error instanceof Error ? error.message : "";
+
+      switch (errorKey) {
+        case "registrationInvalid":
+          setRegistrationError(t.registrationInvalid);
+          break;
+
+        case "registrationRateLimited":
+          setRegistrationError(t.registrationRateLimited);
+          break;
+
+        default:
+          setRegistrationError(t.registrationFailed);
+      }
+    } finally {
+      setIsRegisterSubmitting(false);
     }
   };
 
@@ -597,36 +642,97 @@ function AppContent() {
                     <span>{t.notLoggedIn}</span>
 
                     {showLoginForm ? (
-                      <form onSubmit={handleLogin}>
+                      <form
+                        onSubmit={isRegistering ? handleRegister : handleLogin}
+                      >
+                        {isRegistering && <strong>{t.createAccount}</strong>}
+
                         <input
                           type="email"
-                          placeholder="E-mailadres"
+                          placeholder="E-mail"
+                          aria-label="E-mail"
+                          autoComplete="email"
                           value={loginEmail}
                           onChange={(event) =>
                             setLoginEmail(event.target.value)
                           }
+                          disabled={isRegisterSubmitting}
                           required
                         />
 
                         <input
                           type="password"
-                          placeholder="Wachtwoord"
+                          placeholder={t.password}
+                          aria-label={t.password}
+                          autoComplete={
+                            isRegistering ? "new-password" : "current-password"
+                          }
                           value={loginPassword}
                           onChange={(event) =>
                             setLoginPassword(event.target.value)
                           }
+                          disabled={isRegisterSubmitting}
                           required
                         />
 
-                        {loginError && <p>{loginError}</p>}
+                        {isRegistering && (
+                          <input
+                            type="password"
+                            placeholder={t.confirmPassword}
+                            aria-label={t.confirmPassword}
+                            autoComplete="new-password"
+                            value={confirmPassword}
+                            onChange={(event) =>
+                              setConfirmPassword(event.target.value)
+                            }
+                            disabled={isRegisterSubmitting}
+                            required
+                          />
+                        )}
 
-                        <button type="submit">Inloggen</button>
+                        {isRegistering
+                          ? registrationError && (
+                              <p role="alert">{registrationError}</p>
+                            )
+                          : loginError && <p role="alert">{loginError}</p>}
+
+                        {!isRegistering && registrationSuccess && (
+                          <p role="status">{t.registrationSuccess}</p>
+                        )}
+
+                        <button type="submit" disabled={isRegisterSubmitting}>
+                          {isRegistering ? t.register : t.signIn}
+                        </button>
 
                         <button
                           type="button"
-                          onClick={() => setShowLoginForm(false)}
+                          disabled={isRegisterSubmitting}
+                          onClick={() => {
+                            setIsRegistering(!isRegistering);
+                            setLoginError("");
+                            setRegistrationError("");
+                            setRegistrationSuccess(false);
+                            setLoginPassword("");
+                            setConfirmPassword("");
+                          }}
                         >
-                          Annuleren
+                          {isRegistering ? t.alreadyHaveAccount : t.noAccount}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isRegisterSubmitting}
+                          onClick={() => {
+                            setShowLoginForm(false);
+                            setIsRegistering(false);
+                            setLoginPassword("");
+                            setConfirmPassword("");
+                            setLoginError("");
+                            setRegistrationError("");
+                            setRegistrationSuccess(false);
+                          }}
+                        >
+                          {t.cancel}
                         </button>
                       </form>
                     ) : (
@@ -634,7 +740,7 @@ function AppContent() {
                         type="button"
                         onClick={() => setShowLoginForm(true)}
                       >
-                        Inloggen
+                        {t.signIn}
                       </button>
                     )}
                   </>

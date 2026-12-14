@@ -3,6 +3,7 @@ using TodoApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.DataProtection;
 using FootballTracker.API.Services;
+using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,7 +42,21 @@ builder.Services
     .AddEntityFrameworkStores<FootballTrackerContext>();
 
 builder.Services.AddScoped<AuditLogService>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
+    options.AddPolicy("RegistrationLimit", context =>
+        System.Threading.RateLimiting.RateLimitPartition
+            .GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+});
 var app = builder.Build();
 
 Console.WriteLine($"Environment: {app.Environment.EnvironmentName}");
@@ -55,33 +70,62 @@ app.UseHttpsRedirection();
 app.UseCors("FrontendPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 
 
 app.MapGroup("/api/auth")
-    .MapIdentityApi<IdentityUser>();
-
-app.MapGet("/api/auth/me", async (
-    HttpContext context,
-    UserManager<IdentityUser> userManager) =>
-{
-    var user = await userManager.GetUserAsync(context.User);
-
-    if (user == null)
+    .MapIdentityApi<IdentityUser>()
+    .Add(endpoint =>
     {
-        return Results.Unauthorized();
+        if (endpoint is RouteEndpointBuilder route &&
+            route.RoutePattern.RawText == "/api/auth/register")
+        {
+            endpoint.Metadata.Add(
+                new Microsoft.AspNetCore.Routing.SuppressMatchingMetadata());
+        }
+    });
+
+app.MapPost("/api/auth/register", async (
+    Microsoft.AspNetCore.Identity.Data.RegisterRequest request,
+    UserManager<IdentityUser> userManager,
+    FootballTrackerContext dbContext) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Email) ||
+    !new System.ComponentModel.DataAnnotations.EmailAddressAttribute()
+        .IsValid(request.Email))
+    {
+        return Results.BadRequest("Invalid email address.");
+    }
+    await using var transaction =
+        await dbContext.Database.BeginTransactionAsync();
+
+    var user = new IdentityUser
+    {
+        UserName = request.Email,
+        Email = request.Email
+    };
+
+    var result = await userManager.CreateAsync(user, request.Password);
+
+    if (!result.Succeeded)
+    {
+        return Results.BadRequest(result.Errors);
     }
 
-    var roles = await userManager.GetRolesAsync(user);
+    var roleResult = await userManager.AddToRoleAsync(user, "Player");
 
-    return Results.Ok(new
+    if (!roleResult.Succeeded)
     {
-        user.Id,
-        user.Email,
-        Roles = roles
-    });
-}).RequireAuthorization();
+        return Results.Problem("Role assignment failed.");
+    }
+
+    await transaction.CommitAsync();
+
+    return Results.Ok();
+}).AllowAnonymous()
+  .RequireRateLimiting("RegistrationLimit");
 
 app.MapGet("/api/auth/users/{email}", async (
     string email,
