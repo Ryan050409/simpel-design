@@ -126,7 +126,26 @@ app.MapPost("/api/auth/register", async (
     return Results.Ok();
 }).AllowAnonymous()
   .RequireRateLimiting("RegistrationLimit");
+app.MapGet("/api/auth/me", async (
+    HttpContext context,
+    UserManager<IdentityUser> userManager) =>
+{
+    var user = await userManager.GetUserAsync(context.User);
 
+    if (user == null)
+    {
+        return Results.Unauthorized();
+    }
+
+    var roles = await userManager.GetRolesAsync(user);
+
+    return Results.Ok(new
+    {
+        user.Id,
+        user.Email,
+        Roles = roles
+    });
+}).RequireAuthorization();
 app.MapGet("/api/auth/users/{email}", async (
     string email,
     UserManager<IdentityUser> userManager) =>
