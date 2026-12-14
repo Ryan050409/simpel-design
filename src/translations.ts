@@ -272,8 +272,6 @@ const translationCatalog = {
 
     // ==================== HELPPAGINA ====================
     helpTitle: "Hulp & veelgestelde vragen",
-    faqFavoriteClubQuestion: "Hoe wijzig ik mijn favoriete club?",
-faqFavoriteClubAnswer: "Open het menu via het stericoon en selecteer jouw favoriete club.",
 faqClubHistoryQuestion: "Waar vind ik de geschiedenis van een club?",
 faqClubHistoryAnswer: "Ga naar Mijn club om de geschiedenis, cultuur en belangrijke mijlpalen van jouw favoriete club te bekijken.",
 faqHallOfFameQuestion: "Wat kan ik vinden in de Hall of Fame?",
@@ -305,6 +303,28 @@ faqStadiumAnswer: "Op de pagina Mijn club vind je informatie over het stadion, w
     noQuestionsDescription: "Probeer een andere zoekterm.",
     showAnswer: "Toon antwoord",
     hideAnswer: "Verberg antwoord",
+    faqMatchCenterQuestion: "Wat is het Match Center?",
+    faqMatchCenterAnswer: "Klik op een wedstrijd om de details, uitslag en beschikbare wedstrijdinformatie te bekijken.",
+    faqViewLineupsQuestion: "Hoe bekijk ik de opstellingen?",
+    faqViewLineupsAnswer: "Open het Match Center en kies Opstellingen wanneer deze beschikbaar zijn.",
+    faqMissingLineupsQuestion: "Waarom ontbreken sommige opstellingen?",
+    faqMissingLineupsAnswer: "Niet voor iedere wedstrijd zijn opstellingsgegevens beschikbaar.",
+    faqUpcomingMatchesQuestion: "Hoe bekijk ik komende wedstrijden?",
+    faqUpcomingMatchesAnswer: "Open de wedstrijdpagina en selecteer het filter voor komende wedstrijden.",
+    faqPlayedMatchesQuestion: "Hoe bekijk ik eerdere uitslagen?",
+    faqPlayedMatchesAnswer: "Gebruik het filter voor gespeelde wedstrijden op de wedstrijdpagina.",
+    faqMatchFiltersQuestion: "Hoe vind ik wedstrijden van een specifieke club?",
+    faqMatchFiltersAnswer: "Gebruik het clubfilter op de wedstrijdpagina.",
+    faqPlayerRankingQuestion: "Hoe werkt de spelersranglijst?",
+    faqPlayerRankingAnswer: "Spelers worden gerangschikt op basis van de geselecteerde statistiek.",
+    faqRankingFiltersQuestion: "Hoe filter ik de spelersranglijst?",
+    faqRankingFiltersAnswer: "Gebruik de categorie?n, statistieken, clubfilters en zoekfunctie op de spelersranglijst.",
+    faqLeaguePointsQuestion: "Hoe worden competitiepunten berekend?",
+    faqLeaguePointsAnswer: "Een overwinning levert drie punten op, een gelijkspel ??n punt en een nederlaag geen punten.",
+    faqClubStatisticsQuestion: "Waar vind ik uitgebreide clubstatistieken?",
+    faqClubStatisticsAnswer: "Open het cluboverzicht en selecteer een club om de detailpagina te bekijken.",
+    faqGoalkeeperRankingQuestion: "Kan ik keepers afzonderlijk rangschikken?",
+    faqGoalkeeperRankingAnswer: "Ja, selecteer de keeperscategorie op de spelersranglijst.",
     faqTeamsTitle: "Teams en spelers",
     faqTeamSelectionQuestion: "Hoe kies ik een team?",
     faqTeamSelectionAnswer:
@@ -331,7 +351,7 @@ faqStadiumAnswer: "Op de pagina Mijn club vind je informatie over het stadion, w
     faqResultsQuestion: "Waar kan ik uitslagen bekijken?",
     faqResultsAnswer:
       "Je kunt beschikbare uitslagen bekijken op de homepage, dashboard en wedstrijdpagina.",
-    faqStatsTitle: "Statistieken en dashboard",
+    faqStatsTitle: "Statistieken en ranglijsten",
     faqStatsQuestion: "Welke statistieken kan ik bekijken?",
     faqStatsAnswer:
       "Afhankelijk van de beschikbare gegevens kun je onder andere wedstrijden, overwinningen, nederlagen, doelpunten en spelersstatistieken bekijken.",
@@ -353,14 +373,12 @@ faqStadiumAnswer: "Op de pagina Mijn club vind je informatie over het stadion, w
       "De adminpagina is alleen toegankelijk voor een ingelogde gebruiker met de juiste beheerdersrechten.",
     faqDataTitle: "Gegevens en back-ups",
     faqStorageQuestion: "Waar worden mijn gegevens opgeslagen?",
-    faqStorageAnswer:
-      "De tracker gebruikt browseropslag voor gegevens die lokaal worden bewaard. Deze gegevens zijn daardoor niet automatisch op andere apparaten beschikbaar.",
+    faqStorageAnswer: "Voetbalgegevens worden opgeslagen in een SQL Server-database. Persoonlijke instellingen worden lokaal in de browser bewaard.",
     faqBackupQuestion: "Hoe maak ik een back-up?",
     faqBackupAnswer:
       "Als de exportfunctie beschikbaar is, kun je via het beheercentrum een back-up downloaden.",
     faqLanguageQuestion: "Hoe verander ik de taal?",
-    faqLanguageAnswer:
-      "Open het profielmenu en kies Nederlands of Engels bij de taalinstelling.",
+    faqLanguageAnswer: "Open het profielmenu en kies een van de zes beschikbare talen.",
     faqTroubleshootingTitle: "Problemen oplossen",
     faqRefreshQuestion: "Wat kan ik doen als gegevens niet verschijnen?",
     faqRefreshAnswer:
@@ -390,16 +408,13 @@ faqStadiumAnswer: "Op de pagina Mijn club vind je informatie over het stadion, w
       "Welke opties zichtbaar zijn, hangt af van de rechten die aan de gebruiker zijn toegekend.",
     faqLogoutQuestion: "Hoe log ik uit?",
     faqLogoutAnswer: "Open het profielmenu en gebruik de uitlogoptie.",
-    faqDemoSecurityQuestion: "Is de demo-login een beveiligd accountsysteem?",
-    faqDemoSecurityAnswer:
-      "De demo-login is bedoeld om gebruikers en rechten tijdens de demonstratie te simuleren. Het is geen vervanging voor een beveiligd accountsysteem.",
+    faqDemoSecurityQuestion: "Hoe wordt mijn account beveiligd?",
+    faqDemoSecurityAnswer: "Football Tracker gebruikt ASP.NET Core Identity. Beheerfuncties vereisen de juiste gebruikersrechten.",
     faqDataMissingQuestion: "Waarom zijn mijn gegevens verdwenen?",
-    faqDataMissingAnswer:
-      "Controleer of je dezelfde browser en hetzelfde browserprofiel gebruikt. Gewiste browsergegevens kunnen lokaal opgeslagen gegevens verwijderen.",
+    faqDataMissingAnswer: "Controleer je filters en de verbinding met de backend. Neem bij ontbrekende gegevens contact op met een beheerder.",
     faqDataOnlineQuestion:
       "Worden mijn gegevens automatisch online opgeslagen?",
-    faqDataOnlineAnswer:
-      "Ga er niet van uit dat gegevens automatisch online worden opgeslagen. De applicatie gebruikt lokale opslag voor lokaal bewaarde gegevens.",
+    faqDataOnlineAnswer: "Voetbalgegevens zijn beschikbaar wanneer de backend en database bereikbaar zijn. Persoonlijke browserinstellingen worden niet automatisch gesynchroniseerd.",
     faqSearchNoResultsQuestion: "Waarom vindt de zoekfunctie geen resultaat?",
     faqSearchNoResultsAnswer:
       "Controleer de spelling en probeer een kortere zoekterm. Als niets overeenkomt, verschijnt er een melding.",
@@ -1136,8 +1151,6 @@ faqStadiumAnswer: "Op de pagina Mijn club vind je informatie over het stadion, w
 
     // ==================== HELP PAGE====================
     helpTitle: "Help & frequently asked questions",
-    faqFavoriteClubQuestion: "How do I change my favourite club?",
-faqFavoriteClubAnswer: "Open the menu using the star icon and select your favourite club.",
 faqClubHistoryQuestion: "Where can I find a club's history?",
 faqClubHistoryAnswer: "Go to My club to explore the history, culture and important milestones of your favourite club.",
 faqHallOfFameQuestion: "What can I find in the Hall of Fame?",
@@ -1168,6 +1181,28 @@ faqStadiumAnswer: "The My club page contains stadium information, including its 
     noQuestionsDescription: "Try another search term.",
     showAnswer: "Show answer",
     hideAnswer: "Hide answer",
+    faqMatchCenterQuestion: "What is the Match Center?",
+    faqMatchCenterAnswer: "Select a match to view its details, result and available match information.",
+    faqViewLineupsQuestion: "How do I view line-ups?",
+    faqViewLineupsAnswer: "Open the Match Center and select Line-ups when available.",
+    faqMissingLineupsQuestion: "Why are some line-ups missing?",
+    faqMissingLineupsAnswer: "Line-up data is not available for every match.",
+    faqUpcomingMatchesQuestion: "How do I view upcoming matches?",
+    faqUpcomingMatchesAnswer: "Open the matches page and select the upcoming matches filter.",
+    faqPlayedMatchesQuestion: "How do I view previous results?",
+    faqPlayedMatchesAnswer: "Use the played matches filter on the matches page.",
+    faqMatchFiltersQuestion: "How do I find matches involving a specific club?",
+    faqMatchFiltersAnswer: "Use the club filter on the matches page.",
+    faqPlayerRankingQuestion: "How do player rankings work?",
+    faqPlayerRankingAnswer: "Players are ranked according to the selected statistic.",
+    faqRankingFiltersQuestion: "How do I filter player rankings?",
+    faqRankingFiltersAnswer: "Use the categories, statistics, club filters and search on the rankings page.",
+    faqLeaguePointsQuestion: "How are league points calculated?",
+    faqLeaguePointsAnswer: "A win earns three points, a draw one point and a defeat no points.",
+    faqClubStatisticsQuestion: "Where can I find detailed club statistics?",
+    faqClubStatisticsAnswer: "Open the club overview and select a club to view its details.",
+    faqGoalkeeperRankingQuestion: "Can I rank goalkeepers separately?",
+    faqGoalkeeperRankingAnswer: "Yes, select the goalkeepers category on the player rankings page.",
     faqTeamsTitle: "Teams and players",
     faqTeamSelectionQuestion: "How do I select a team?",
     faqTeamSelectionAnswer:
@@ -1194,7 +1229,7 @@ faqStadiumAnswer: "The My club page contains stadium information, including its 
     faqResultsQuestion: "Where can I view results?",
     faqResultsAnswer:
       "You can view available results on the homepage, dashboard and matches page.",
-    faqStatsTitle: "Statistics and dashboard",
+    faqStatsTitle: "Statistics and rankings",
     faqStatsQuestion: "Which statistics can I view?",
     faqStatsAnswer:
       "Depending on the available data, you can view matches, wins, losses, goals and player statistics.",
@@ -1216,14 +1251,12 @@ faqStadiumAnswer: "The My club page contains stadium information, including its 
       "The admin page is only accessible to a logged-in user with the appropriate administrator permissions.",
     faqDataTitle: "Data and backups",
     faqStorageQuestion: "Where is my data stored?",
-    faqStorageAnswer:
-      "The tracker uses browser storage for locally saved data. This data is not automatically available on other devices.",
+    faqStorageAnswer: "Football data is stored in a SQL Server database. Personal preferences are stored locally in the browser.",
     faqBackupQuestion: "How do I create a backup?",
     faqBackupAnswer:
       "If the export function is available, you can download a backup through the admin center.",
     faqLanguageQuestion: "How do I change the language?",
-    faqLanguageAnswer:
-      "Open the profile menu and choose Dutch or English in the language setting.",
+    faqLanguageAnswer: "Open the profile menu and select one of the six available languages.",
     faqTroubleshootingTitle: "Troubleshooting",
     faqRefreshQuestion: "What should I do if data doesn't appear?",
     faqRefreshAnswer:
@@ -1253,15 +1286,12 @@ faqStadiumAnswer: "The My club page contains stadium information, including its 
       "The available options depend on the permissions assigned to the user.",
     faqLogoutQuestion: "How do I log out?",
     faqLogoutAnswer: "Open the profile menu and select the logout option.",
-    faqDemoSecurityQuestion: "Is the demo login a secure account system?",
-    faqDemoSecurityAnswer:
-      "The demo login simulates users and permissions for demonstration purposes. It is not a replacement for a secure account system.",
+    faqDemoSecurityQuestion: "How is my account protected?",
+    faqDemoSecurityAnswer: "Football Tracker uses ASP.NET Core Identity. Administrative features require appropriate permissions.",
     faqDataMissingQuestion: "Why has my data disappeared?",
-    faqDataMissingAnswer:
-      "Check that you are using the same browser and browser profile. Cleared browser data can remove locally stored data.",
+    faqDataMissingAnswer: "Check your filters and backend connection. Contact an administrator if data is missing.",
     faqDataOnlineQuestion: "Is my data automatically saved online?",
-    faqDataOnlineAnswer:
-      "Do not assume that data is automatically saved online. The application uses local storage for data kept locally.",
+    faqDataOnlineAnswer: "Football data is available when the backend and database are accessible. Browser preferences are not automatically synchronised.",
     faqSearchNoResultsQuestion: "Why does search return no results?",
     faqSearchNoResultsAnswer:
       "Check the spelling and try a shorter search term. A message appears if nothing matches.",
@@ -1736,8 +1766,6 @@ faqStadiumAnswer: "The My club page contains stadium information, including its 
 
     // ==================== HILFESEITE: ÜBERSCHRIFTEN UND SUCHE ====================
     helpTitle: "Hilfe und häufig gestellte Fragen",
-    faqFavoriteClubQuestion: "Wie ändere ich meinen Lieblingsverein?",
-faqFavoriteClubAnswer: "Öffne das Menü über das Sternsymbol und wähle deinen Lieblingsverein aus.",
 faqClubHistoryQuestion: "Wo finde ich die Geschichte eines Vereins?",
 faqClubHistoryAnswer: "Unter Mein Verein findest du die Geschichte, Kultur und wichtige Meilensteine deines Lieblingsvereins.",
 faqHallOfFameQuestion: "Was finde ich in der Hall of Fame?",
@@ -1771,6 +1799,28 @@ faqStadiumAnswer: "Unter Mein Verein findest du den Stadionnamen, die Kapazität
     hideAnswer: "Antwort ausblenden",
 
     // ==================== HILFESEITE: TEAMS UND SPIELER ====================
+    faqMatchCenterQuestion: "Was ist das Match Center?",
+    faqMatchCenterAnswer: "W?hle ein Spiel aus, um Details, Ergebnis und verf?gbare Spielinformationen zu sehen.",
+    faqViewLineupsQuestion: "Wie sehe ich die Aufstellungen?",
+    faqViewLineupsAnswer: "?ffne das Match Center und w?hle die Aufstellungen, sofern verf?gbar.",
+    faqMissingLineupsQuestion: "Warum fehlen manche Aufstellungen?",
+    faqMissingLineupsAnswer: "Aufstellungsdaten sind nicht f?r jedes Spiel verf?gbar.",
+    faqUpcomingMatchesQuestion: "Wie sehe ich kommende Spiele?",
+    faqUpcomingMatchesAnswer: "?ffne die Spielseite und w?hle den Filter f?r kommende Spiele.",
+    faqPlayedMatchesQuestion: "Wie sehe ich fr?here Ergebnisse?",
+    faqPlayedMatchesAnswer: "Verwende den Filter f?r absolvierte Spiele auf der Spielseite.",
+    faqMatchFiltersQuestion: "Wie finde ich Spiele eines bestimmten Vereins?",
+    faqMatchFiltersAnswer: "Verwende den Vereinsfilter auf der Spielseite.",
+    faqPlayerRankingQuestion: "Wie funktioniert die Spielerrangliste?",
+    faqPlayerRankingAnswer: "Spieler werden anhand der ausgew?hlten Statistik eingestuft.",
+    faqRankingFiltersQuestion: "Wie filtere ich die Spielerrangliste?",
+    faqRankingFiltersAnswer: "Verwende Kategorien, Statistiken, Vereinsfilter und Suche auf der Ranglistenseite.",
+    faqLeaguePointsQuestion: "Wie werden Ligapunkte berechnet?",
+    faqLeaguePointsAnswer: "Ein Sieg bringt drei Punkte, ein Unentschieden einen Punkt und eine Niederlage keinen Punkt.",
+    faqClubStatisticsQuestion: "Wo finde ich ausf?hrliche Vereinsstatistiken?",
+    faqClubStatisticsAnswer: "?ffne die Vereins?bersicht und w?hle einen Verein aus.",
+    faqGoalkeeperRankingQuestion: "Kann ich Torh?ter separat einstufen?",
+    faqGoalkeeperRankingAnswer: "Ja, w?hle die Torh?terkategorie in der Spielerrangliste.",
     faqTeamsTitle: "Teams und Spieler",
     faqTeamSelectionQuestion: "Wie wähle ich ein Team aus?",
     faqTeamSelectionAnswer:
@@ -1807,7 +1857,7 @@ faqStadiumAnswer: "Unter Mein Verein findest du den Stadionnamen, die Kapazität
       "Das Ergebnis zeigt die erzielten Tore der Heim- und Auswärtsmannschaft. Die Mannschaft mit mehr Toren gewinnt. Bei Gleichstand endet das Spiel unentschieden.",
 
     // ==================== HILFESEITE: STATISTIKEN UND DASHBOARD ====================
-    faqStatsTitle: "Statistiken und Dashboard",
+    faqStatsTitle: "Statistiken und Ranglisten",
     faqStatsQuestion: "Welche Statistiken kann ich ansehen?",
     faqStatsAnswer:
       "Je nach verfügbaren Daten kannst du Spiele, Siege, Niederlagen, Tore und Spielerstatistiken ansehen.",
@@ -1855,24 +1905,20 @@ faqStadiumAnswer: "Unter Mein Verein findest du den Stadionnamen, die Kapazität
       "Ein Administrator kann die Bereiche verwalten, für die er berechtigt ist. Ein Spieler hat keine Administratorrechte.",
     faqLogoutQuestion: "Wie melde ich mich ab?",
     faqLogoutAnswer: "Öffne das Profilmenü und wähle die Abmeldeoption.",
-    faqDemoSecurityQuestion: "Ist die Demo-Anmeldung ein sicheres Kontosystem?",
-    faqDemoSecurityAnswer:
-      "Die Demo-Anmeldung simuliert Benutzer und Berechtigungen zu Demonstrationszwecken. Sie ersetzt kein sicheres Kontosystem.",
+    faqDemoSecurityQuestion: "Wie wird mein Konto gesch?tzt?",
+    faqDemoSecurityAnswer: "Football Tracker verwendet ASP.NET Core Identity. Verwaltungsfunktionen erfordern entsprechende Berechtigungen.",
 
     // ==================== HILFESEITE: DATEN UND SICHERUNGEN ====================
     faqDataTitle: "Daten und Sicherungen",
     faqStorageQuestion: "Wo werden meine Daten gespeichert?",
-    faqStorageAnswer:
-      "Der Tracker verwendet den Browserspeicher für lokal gespeicherte Daten. Diese Daten sind nicht automatisch auf anderen Geräten verfügbar.",
+    faqStorageAnswer: "Fu?balldaten werden in einer SQL-Server-Datenbank gespeichert. Pers?nliche Einstellungen werden lokal im Browser gespeichert.",
     faqBackupQuestion: "Wie erstelle ich eine Sicherung?",
     faqBackupAnswer:
       "Wenn die Exportfunktion verfügbar ist, kannst du im Verwaltungszentrum eine Sicherung herunterladen.",
     faqDataMissingQuestion: "Warum sind meine Daten verschwunden?",
-    faqDataMissingAnswer:
-      "Prüfe, ob du denselben Browser und dasselbe Browserprofil verwendest. Gelöschte Browserdaten können lokal gespeicherte Daten entfernen.",
+    faqDataMissingAnswer: "?berpr?fe deine Filter und die Backend-Verbindung. Wende dich bei fehlenden Daten an einen Administrator.",
     faqDataOnlineQuestion: "Werden meine Daten automatisch online gespeichert?",
-    faqDataOnlineAnswer:
-      "Gehe nicht davon aus, dass deine Daten automatisch online gespeichert werden. Lokal gespeicherte Daten verbleiben im Browserspeicher.",
+    faqDataOnlineAnswer: "Fu?balldaten sind verf?gbar, wenn Backend und Datenbank erreichbar sind. Browsereinstellungen werden nicht automatisch synchronisiert.",
     faqLocalDataQuestion:
       "Kann ich meine Daten auf einem anderen Gerät ansehen?",
     faqLocalDataAnswer:
@@ -1883,8 +1929,7 @@ faqStadiumAnswer: "Unter Mein Verein findest du den Stadionnamen, die Kapazität
 
     // ==================== HILFESEITE: SPRACHE UND DARSTELLUNG ====================
     faqLanguageQuestion: "Wie ändere ich die Sprache?",
-    faqLanguageAnswer:
-      "Öffne das Profilmenü und wähle in den Spracheinstellungen Niederländisch, Englisch oder Deutsch aus.",
+    faqLanguageAnswer: "?ffne das Profilmen? und w?hle eine der sechs verf?gbaren Sprachen.",
     faqLanguageIssueQuestion:
       "Warum wird nicht alles in die gewählte Sprache übersetzt?",
     faqLanguageIssueAnswer:
@@ -2891,9 +2936,7 @@ faqStadiumAnswer: "Unter Mein Verein findest du den Stadionnamen, die Kapazität
 
     // ==================== HELP PAGE====================
     helpTitle: "Aide et questions fréquentes",
-    faqFavoriteClubQuestion: "Comment changer mon club préféré ?",
-faqFavoriteClubAnswer: "Ouvre le menu avec l'icône en forme d'étoile et sélectionne ton club préféré.",
-faqClubHistoryQuestion: "Où trouver l'histoire d'un club ?",
+    faqClubHistoryQuestion: "Où trouver l'histoire d'un club ?",
 faqClubHistoryAnswer: "Accède à Mon club pour découvrir son histoire, sa culture et ses événements marquants.",
 faqHallOfFameQuestion: "Que trouve-t-on dans le Hall of Fame ?",
 faqHallOfFameAnswer: "Tu y trouveras les légendes du club, leurs années d'activité et leur importance pour le club.",
@@ -2924,6 +2967,28 @@ faqStadiumAnswer: "La page Mon club indique le nom du stade, sa capacité et son
     noQuestionsDescription: "Essayez un autre terme de recherche.",
     showAnswer: "Afficher la réponse",
     hideAnswer: "Masquer la réponse",
+    faqMatchCenterQuestion: "Qu'est-ce que le Match Center ?",
+    faqMatchCenterAnswer: "S?lectionne un match pour consulter ses d?tails, son r?sultat et les informations disponibles.",
+    faqViewLineupsQuestion: "Comment consulter les compositions ?",
+    faqViewLineupsAnswer: "Ouvre le Match Center et s?lectionne les compositions lorsqu'elles sont disponibles.",
+    faqMissingLineupsQuestion: "Pourquoi certaines compositions sont-elles absentes ?",
+    faqMissingLineupsAnswer: "Les compositions ne sont pas disponibles pour tous les matchs.",
+    faqUpcomingMatchesQuestion: "Comment consulter les prochains matchs ?",
+    faqUpcomingMatchesAnswer: "Ouvre la page des matchs et s?lectionne le filtre des prochains matchs.",
+    faqPlayedMatchesQuestion: "Comment consulter les r?sultats pr?c?dents ?",
+    faqPlayedMatchesAnswer: "Utilise le filtre des matchs jou?s sur la page des matchs.",
+    faqMatchFiltersQuestion: "Comment trouver les matchs d'un club pr?cis ?",
+    faqMatchFiltersAnswer: "Utilise le filtre par club sur la page des matchs.",
+    faqPlayerRankingQuestion: "Comment fonctionne le classement des joueurs ?",
+    faqPlayerRankingAnswer: "Les joueurs sont class?s selon la statistique s?lectionn?e.",
+    faqRankingFiltersQuestion: "Comment filtrer le classement des joueurs ?",
+    faqRankingFiltersAnswer: "Utilise les cat?gories, statistiques, filtres par club et la recherche.",
+    faqLeaguePointsQuestion: "Comment les points du championnat sont-ils calcul?s ?",
+    faqLeaguePointsAnswer: "Une victoire rapporte trois points, un match nul un point et une d?faite aucun point.",
+    faqClubStatisticsQuestion: "O? trouver les statistiques d?taill?es d'un club ?",
+    faqClubStatisticsAnswer: "Ouvre la liste des clubs et s?lectionne un club pour consulter ses d?tails.",
+    faqGoalkeeperRankingQuestion: "Puis-je classer les gardiens s?par?ment ?",
+    faqGoalkeeperRankingAnswer: "Oui, s?lectionne la cat?gorie des gardiens dans le classement des joueurs.",
     faqTeamsTitle: "Équipes et joueurs",
     faqTeamSelectionQuestion: "Comment sélectionner une équipe ?",
     faqTeamSelectionAnswer:
@@ -2950,7 +3015,7 @@ faqStadiumAnswer: "La page Mon club indique le nom du stade, sa capacité et son
     faqResultsQuestion: "Où puis-je consulter les résultats ?",
     faqResultsAnswer:
       "Consultez la page Matchs ou le tableau de bord pour voir les résultats disponibles.",
-    faqStatsTitle: "Statistiques et tableau de bord",
+    faqStatsTitle: "Statistiques et classements",
     faqStatsQuestion: "Quelles statistiques puis-je consulter ?",
     faqStatsAnswer:
       "Vous pouvez consulter les résultats des matchs, les buts, les passes décisives et les statistiques des joueurs disponibles.",
@@ -2973,14 +3038,12 @@ faqStadiumAnswer: "La page Mon club indique le nom du stade, sa capacité et son
       "La page d’administration est réservée aux utilisateurs disposant des autorisations nécessaires.",
     faqDataTitle: "Données et sauvegardes",
     faqStorageQuestion: "Où mes données sont-elles enregistrées ?",
-    faqStorageAnswer:
-      "Les données sont conservées dans le stockage local du navigateur utilisé.",
+    faqStorageAnswer: "Les donn?es de football sont stock?es dans une base de donn?es SQL Server. Les pr?f?rences personnelles sont enregistr?es dans le navigateur.",
     faqBackupQuestion: "Comment créer une sauvegarde ?",
     faqBackupAnswer:
       "Ouvrez le centre d’administration et utilisez l’option de téléchargement de sauvegarde si elle est disponible.",
     faqLanguageQuestion: "Comment changer la langue ?",
-    faqLanguageAnswer:
-      "Ouvrez le menu de profil et choisissez la langue souhaitée dans les paramètres de langue.",
+    faqLanguageAnswer: "Ouvre le menu du profil et s?lectionne l'une des six langues disponibles.",
     faqTroubleshootingTitle: "Dépannage",
     faqRefreshQuestion: "Que faire si aucune donnée ne s’affiche ?",
     faqRefreshAnswer:
@@ -3015,17 +3078,13 @@ faqStadiumAnswer: "La page Mon club indique le nom du stade, sa capacité et son
     faqLogoutQuestion: "Comment me déconnecter ?",
     faqLogoutAnswer:
       "Ouvrez le menu de profil et sélectionnez l’option de déconnexion.",
-    faqDemoSecurityQuestion:
-      "La connexion de démonstration est-elle un système de compte sécurisé ?",
-    faqDemoSecurityAnswer:
-      "La connexion de démonstration sert à présenter l’application et ne remplace pas un véritable système d’authentification sécurisé.",
+    faqDemoSecurityQuestion: "Comment mon compte est-il prot?g? ?",
+    faqDemoSecurityAnswer: "Football Tracker utilise ASP.NET Core Identity. Les fonctions d'administration n?cessitent les autorisations appropri?es.",
     faqDataMissingQuestion: "Pourquoi mes données ont-elles disparu ?",
-    faqDataMissingAnswer:
-      "Vérifiez que vous utilisez le même navigateur et le même profil. La suppression des données du navigateur peut effacer les données locales.",
+    faqDataMissingAnswer: "V?rifie tes filtres et la connexion au backend. Contacte un administrateur si des donn?es sont manquantes.",
     faqDataOnlineQuestion:
       "Mes données sont-elles automatiquement enregistrées en ligne ?",
-    faqDataOnlineAnswer:
-      "Ne supposez pas que les données sont enregistrées en ligne automatiquement. Les données locales restent dans le stockage du navigateur.",
+    faqDataOnlineAnswer: "Les donn?es de football sont disponibles lorsque le backend et la base de donn?es sont accessibles. Les pr?f?rences du navigateur ne sont pas synchronis?es automatiquement.",
     faqSearchNoResultsQuestion:
       "Pourquoi la recherche ne renvoie-t-elle aucun résultat ?",
     faqSearchNoResultsAnswer:
@@ -3762,8 +3821,6 @@ faqStadiumAnswer: "La page Mon club indique le nom du stade, sa capacité et son
     manageUsersPermission: "Gestionar usuarios y permisos",
     // ==================== HELP PAGE====================
     helpTitle: "Ayuda y preguntas frecuentes",
-    faqFavoriteClubQuestion: "¿Cómo cambio mi club favorito?",
-faqFavoriteClubAnswer: "Abre el menú mediante el icono de estrella y selecciona tu club favorito.",
 faqClubHistoryQuestion: "¿Dónde encuentro la historia de un club?",
 faqClubHistoryAnswer: "Accede a Mi club para descubrir su historia, cultura y acontecimientos importantes.",
 faqHallOfFameQuestion: "¿Qué puedo encontrar en el Hall of Fame?",
@@ -3794,6 +3851,28 @@ faqStadiumAnswer: "En Mi club encontrarás el nombre del estadio, su capacidad y
     noQuestionsDescription: "Prueba con otro término de búsqueda.",
     showAnswer: "Mostrar respuesta",
     hideAnswer: "Ocultar respuesta",
+    faqMatchCenterQuestion: "?Qu? es el Match Center?",
+    faqMatchCenterAnswer: "Selecciona un partido para consultar sus detalles, resultado e informaci?n disponible.",
+    faqViewLineupsQuestion: "?C?mo consulto las alineaciones?",
+    faqViewLineupsAnswer: "Abre el Match Center y selecciona las alineaciones cuando est?n disponibles.",
+    faqMissingLineupsQuestion: "?Por qu? faltan algunas alineaciones?",
+    faqMissingLineupsAnswer: "No hay datos de alineaciones disponibles para todos los partidos.",
+    faqUpcomingMatchesQuestion: "?C?mo consulto los pr?ximos partidos?",
+    faqUpcomingMatchesAnswer: "Abre la p?gina de partidos y selecciona el filtro de pr?ximos partidos.",
+    faqPlayedMatchesQuestion: "?C?mo consulto resultados anteriores?",
+    faqPlayedMatchesAnswer: "Utiliza el filtro de partidos disputados en la p?gina de partidos.",
+    faqMatchFiltersQuestion: "?C?mo encuentro partidos de un club concreto?",
+    faqMatchFiltersAnswer: "Utiliza el filtro por club en la p?gina de partidos.",
+    faqPlayerRankingQuestion: "?C?mo funciona la clasificaci?n de jugadores?",
+    faqPlayerRankingAnswer: "Los jugadores se clasifican seg?n la estad?stica seleccionada.",
+    faqRankingFiltersQuestion: "?C?mo filtro la clasificaci?n de jugadores?",
+    faqRankingFiltersAnswer: "Utiliza las categor?as, estad?sticas, filtros por club y la b?squeda.",
+    faqLeaguePointsQuestion: "?C?mo se calculan los puntos de la liga?",
+    faqLeaguePointsAnswer: "Una victoria suma tres puntos, un empate uno y una derrota ninguno.",
+    faqClubStatisticsQuestion: "?D?nde encuentro estad?sticas detalladas de un club?",
+    faqClubStatisticsAnswer: "Abre la lista de clubes y selecciona un club para consultar sus detalles.",
+    faqGoalkeeperRankingQuestion: "?Puedo clasificar a los porteros por separado?",
+    faqGoalkeeperRankingAnswer: "S?, selecciona la categor?a de porteros en la clasificaci?n de jugadores.",
     faqTeamsTitle: "Equipos y jugadores",
     faqTeamSelectionQuestion: "¿Cómo selecciono un equipo?",
     faqTeamSelectionAnswer:
@@ -3820,7 +3899,7 @@ faqStadiumAnswer: "En Mi club encontrarás el nombre del estadio, su capacidad y
     faqResultsQuestion: "¿Dónde puedo consultar los resultados?",
     faqResultsAnswer:
       "Consulta la página Partidos o el panel de control para ver los resultados disponibles.",
-    faqStatsTitle: "Estadísticas y panel de control",
+    faqStatsTitle: "Estad?sticas y clasificaciones",
     faqStatsQuestion: "¿Qué estadísticas puedo consultar?",
     faqStatsAnswer:
       "Puedes consultar los resultados de los partidos, los goles, las asistencias y las estadísticas disponibles de los jugadores.",
@@ -3843,14 +3922,12 @@ faqStadiumAnswer: "En Mi club encontrarás el nombre del estadio, su capacidad y
       "La página de administración está reservada a los usuarios que disponen de los permisos necesarios.",
     faqDataTitle: "Datos y copias de seguridad",
     faqStorageQuestion: "¿Dónde se guardan mis datos?",
-    faqStorageAnswer:
-      "Los datos se conservan en el almacenamiento local del navegador utilizado.",
+    faqStorageAnswer: "Los datos futbol?sticos se almacenan en una base de datos SQL Server. Las preferencias personales se guardan en el navegador.",
     faqBackupQuestion: "¿Cómo creo una copia de seguridad?",
     faqBackupAnswer:
       "Abre el centro de administración y utiliza la opción de descarga de la copia de seguridad si está disponible.",
     faqLanguageQuestion: "¿Cómo cambio el idioma?",
-    faqLanguageAnswer:
-      "Abre el menú de perfil y elige el idioma deseado en la configuración de idioma.",
+    faqLanguageAnswer: "Abre el men? de perfil y selecciona uno de los seis idiomas disponibles.",
     faqTroubleshootingTitle: "Solución de problemas",
     faqRefreshQuestion: "¿Qué hago si no se muestran datos?",
     faqRefreshAnswer:
@@ -3882,16 +3959,12 @@ faqStadiumAnswer: "En Mi club encontrarás el nombre del estadio, su capacidad y
     faqLogoutQuestion: "¿Cómo cierro sesión?",
     faqLogoutAnswer:
       "Abre el menú de perfil y selecciona la opción para cerrar sesión.",
-    faqDemoSecurityQuestion:
-      "¿El inicio de sesión de demostración es un sistema de cuentas seguro?",
-    faqDemoSecurityAnswer:
-      "El inicio de sesión de demostración sirve para presentar la aplicación y no sustituye a un sistema de autenticación seguro real.",
+    faqDemoSecurityQuestion: "?C?mo se protege mi cuenta?",
+    faqDemoSecurityAnswer: "Football Tracker utiliza ASP.NET Core Identity. Las funciones de administraci?n requieren los permisos correspondientes.",
     faqDataMissingQuestion: "¿Por qué han desaparecido mis datos?",
-    faqDataMissingAnswer:
-      "Comprueba que estás utilizando el mismo navegador y el mismo perfil. Eliminar los datos del navegador puede borrar los datos locales.",
+    faqDataMissingAnswer: "Comprueba los filtros y la conexi?n con el backend. Contacta con un administrador si faltan datos.",
     faqDataOnlineQuestion: "¿Mis datos se guardan automáticamente en línea?",
-    faqDataOnlineAnswer:
-      "No des por hecho que los datos se guardan automáticamente en línea. Los datos locales permanecen en el almacenamiento del navegador.",
+    faqDataOnlineAnswer: "Los datos futbol?sticos est?n disponibles cuando el backend y la base de datos son accesibles. Las preferencias del navegador no se sincronizan autom?ticamente.",
     faqSearchNoResultsQuestion: "¿Por qué la búsqueda no devuelve resultados?",
     faqSearchNoResultsAnswer:
       "Comprueba la ortografía e intenta utilizar un término de búsqueda más corto.",
@@ -4627,8 +4700,6 @@ faqStadiumAnswer: "En Mi club encontrarás el nombre del estadio, su capacidad y
     manageUsersPermission: "Gerir utilizadores e permissões",
     // ==================== HELP PAGE====================
     helpTitle: "Ajuda e perguntas frequentes",
-    faqFavoriteClubQuestion: "Como altero o meu clube favorito?",
-faqFavoriteClubAnswer: "Abre o menu através do ícone de estrela e seleciona o teu clube favorito.",
 faqClubHistoryQuestion: "Onde encontro a história de um clube?",
 faqClubHistoryAnswer: "Acede a O meu clube para descobrir a sua história, cultura e momentos importantes.",
 faqHallOfFameQuestion: "O que posso encontrar no Hall of Fame?",
@@ -4660,6 +4731,28 @@ faqStadiumAnswer: "Na página O meu clube encontrarás o nome do estádio, a cap
     noQuestionsDescription: "Experimente outro termo de pesquisa.",
     showAnswer: "Mostrar resposta",
     hideAnswer: "Ocultar resposta",
+    faqMatchCenterQuestion: "O que ? o Match Center?",
+    faqMatchCenterAnswer: "Seleciona um jogo para consultar os detalhes, o resultado e as informa??es dispon?veis.",
+    faqViewLineupsQuestion: "Como consulto as equipas titulares?",
+    faqViewLineupsAnswer: "Abre o Match Center e seleciona as equipas titulares quando estiverem dispon?veis.",
+    faqMissingLineupsQuestion: "Porque faltam algumas equipas titulares?",
+    faqMissingLineupsAnswer: "Os dados das equipas titulares n?o est?o dispon?veis para todos os jogos.",
+    faqUpcomingMatchesQuestion: "Como consulto os pr?ximos jogos?",
+    faqUpcomingMatchesAnswer: "Abre a p?gina de jogos e seleciona o filtro dos pr?ximos jogos.",
+    faqPlayedMatchesQuestion: "Como consulto resultados anteriores?",
+    faqPlayedMatchesAnswer: "Utiliza o filtro de jogos realizados na p?gina de jogos.",
+    faqMatchFiltersQuestion: "Como encontro jogos de um clube espec?fico?",
+    faqMatchFiltersAnswer: "Utiliza o filtro por clube na p?gina de jogos.",
+    faqPlayerRankingQuestion: "Como funciona a classifica??o de jogadores?",
+    faqPlayerRankingAnswer: "Os jogadores s?o classificados de acordo com a estat?stica selecionada.",
+    faqRankingFiltersQuestion: "Como filtro a classifica??o de jogadores?",
+    faqRankingFiltersAnswer: "Utiliza as categorias, estat?sticas, filtros por clube e a pesquisa.",
+    faqLeaguePointsQuestion: "Como s?o calculados os pontos do campeonato?",
+    faqLeaguePointsAnswer: "Uma vit?ria vale tr?s pontos, um empate um ponto e uma derrota nenhum ponto.",
+    faqClubStatisticsQuestion: "Onde encontro estat?sticas detalhadas de um clube?",
+    faqClubStatisticsAnswer: "Abre a lista de clubes e seleciona um clube para consultar os detalhes.",
+    faqGoalkeeperRankingQuestion: "Posso classificar os guarda-redes separadamente?",
+    faqGoalkeeperRankingAnswer: "Sim, seleciona a categoria de guarda-redes na classifica??o de jogadores.",
     faqTeamsTitle: "Equipas e jogadores",
     faqTeamSelectionQuestion: "Como selecionar uma equipa?",
     faqTeamSelectionAnswer:
@@ -4686,7 +4779,7 @@ faqStadiumAnswer: "Na página O meu clube encontrarás o nome do estádio, a cap
     faqResultsQuestion: "Onde posso consultar os resultados?",
     faqResultsAnswer:
       "Consulte a página Jogos ou o painel de controlo para ver os resultados disponíveis.",
-    faqStatsTitle: "Estatísticas e painel de controlo",
+    faqStatsTitle: "Estat?sticas e classifica??es",
     faqStatsQuestion: "Que estatísticas posso consultar?",
     faqStatsAnswer:
       "Pode consultar os resultados dos jogos, os golos, as assistências e as estatísticas disponíveis dos jogadores.",
@@ -4709,14 +4802,12 @@ faqStadiumAnswer: "Na página O meu clube encontrarás o nome do estádio, a cap
       "A página de administração está reservada aos utilizadores com as permissões necessárias.",
     faqDataTitle: "Dados e cópias de segurança",
     faqStorageQuestion: "Onde são guardados os meus dados?",
-    faqStorageAnswer:
-      "Os dados são guardados no armazenamento local do navegador utilizado.",
+    faqStorageAnswer: "Os dados de futebol s?o armazenados numa base de dados SQL Server. As prefer?ncias pessoais s?o guardadas no navegador.",
     faqBackupQuestion: "Como criar uma cópia de segurança?",
     faqBackupAnswer:
       "Abra o centro de administração e utilize a opção de transferência de cópia de segurança, caso esteja disponível.",
     faqLanguageQuestion: "Como alterar o idioma?",
-    faqLanguageAnswer:
-      "Abra o menu de perfil e escolha o idioma pretendido nas definições de idioma.",
+    faqLanguageAnswer: "Abre o menu de perfil e seleciona um dos seis idiomas dispon?veis.",
     faqTroubleshootingTitle: "Resolução de problemas",
     faqRefreshQuestion: "O que fazer se não forem apresentados dados?",
     faqRefreshAnswer:
@@ -4747,17 +4838,13 @@ faqStadiumAnswer: "Na página O meu clube encontrarás o nome do estádio, a cap
     faqLogoutQuestion: "Como terminar sessão?",
     faqLogoutAnswer:
       "Abra o menu de perfil e selecione a opção para terminar sessão.",
-    faqDemoSecurityQuestion:
-      "O início de sessão de demonstração é um sistema de contas seguro?",
-    faqDemoSecurityAnswer:
-      "O início de sessão de demonstração serve para apresentar a aplicação e não substitui um sistema de autenticação verdadeiramente seguro.",
+    faqDemoSecurityQuestion: "Como ? protegida a minha conta?",
+    faqDemoSecurityAnswer: "O Football Tracker utiliza ASP.NET Core Identity. As fun??es de administra??o exigem as permiss?es adequadas.",
     faqDataMissingQuestion: "Porque desapareceram os meus dados?",
-    faqDataMissingAnswer:
-      "Verifique se está a utilizar o mesmo navegador e o mesmo perfil. A eliminação dos dados do navegador pode apagar os dados locais.",
+    faqDataMissingAnswer: "Verifica os filtros e a liga??o ao backend. Contacta um administrador se faltarem dados.",
     faqDataOnlineQuestion:
       "Os meus dados são guardados automaticamente online?",
-    faqDataOnlineAnswer:
-      "Não presuma que os dados são guardados automaticamente online. Os dados locais permanecem no armazenamento do navegador.",
+    faqDataOnlineAnswer: "Os dados de futebol est?o dispon?veis quando o backend e a base de dados est?o acess?veis. As prefer?ncias do navegador n?o s?o sincronizadas automaticamente.",
     faqSearchNoResultsQuestion:
       "Porque é que a pesquisa não apresenta resultados?",
     faqSearchNoResultsAnswer:

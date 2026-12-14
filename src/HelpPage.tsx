@@ -102,6 +102,12 @@ function getFaqCategories(language: Language): FAQCategory[] {
       title: t.faqMatchesTitle,
       icon: CalendarDays,
       questions: [
+        { question: t.faqMatchFiltersQuestion, answer: t.faqMatchFiltersAnswer },
+        { question: t.faqPlayedMatchesQuestion, answer: t.faqPlayedMatchesAnswer },
+        { question: t.faqUpcomingMatchesQuestion, answer: t.faqUpcomingMatchesAnswer },
+        { question: t.faqMissingLineupsQuestion, answer: t.faqMissingLineupsAnswer },
+        { question: t.faqViewLineupsQuestion, answer: t.faqViewLineupsAnswer },
+        { question: t.faqMatchCenterQuestion, answer: t.faqMatchCenterAnswer },
         {
           question: t.faqAddMatchQuestion,
           answer: t.faqAddMatchAnswer,
@@ -125,6 +131,11 @@ function getFaqCategories(language: Language): FAQCategory[] {
       title: t.faqStatsTitle,
       icon: ChartNoAxesColumn,
       questions: [
+        { question: t.faqGoalkeeperRankingQuestion, answer: t.faqGoalkeeperRankingAnswer },
+        { question: t.faqClubStatisticsQuestion, answer: t.faqClubStatisticsAnswer },
+        { question: t.faqLeaguePointsQuestion, answer: t.faqLeaguePointsAnswer },
+        { question: t.faqRankingFiltersQuestion, answer: t.faqRankingFiltersAnswer },
+        { question: t.faqPlayerRankingQuestion, answer: t.faqPlayerRankingAnswer },
         { question: t.faqStatsQuestion, answer: t.faqStatsAnswer },
         { question: t.faqPlayerStatsQuestion, answer: t.faqPlayerStatsAnswer },
         {
