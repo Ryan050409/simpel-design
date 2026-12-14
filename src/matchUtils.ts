@@ -106,10 +106,11 @@ export function createStandings(
       goalDifference: club.goalsFor - club.goalsAgainst,
     }))
     .sort(
-      (a, b) =>
-        b.points - a.points ||
-        b.goalDifference - a.goalDifference ||
-        b.goalsFor - a.goalsFor ||
-        a.name.localeCompare(b.name),
-    );
+  (a, b) =>
+    b.points - a.points ||
+    a.played - b.played ||
+    b.goalDifference - a.goalDifference ||
+    b.goalsFor - a.goalsFor ||
+    a.name.localeCompare(b.name),
+);
 }

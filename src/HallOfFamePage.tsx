@@ -4,7 +4,7 @@ import { translations, type Language } from "./translations.ts";
 import { getClubHistory } from "./api.ts";
 import { trophyTypes, type TrophyType } from "./clubHistory.ts";
 import teamLogos from "./teamLogos.ts";
-
+import { Link } from "react-router-dom";
 import leagueTitleImage from "./assets/leagueTitle.png";
 import knvbCupImage from "./assets/knvbCup.png";
 import dutchSuperCupImage from "./assets/dutchSuperCup.svg";
@@ -151,6 +151,10 @@ function HallOfFamePage({
     <main className="dashboard hall-of-fame-page">
       <section className="dashboard-panel hall-of-fame-panel">
         <header className="hall-of-fame-heading">
+          <Link to="/mijn-club" className="hall-of-fame-back"> 
+          <span aria-hidden="true">←</span>
+          {t.myClub} 
+          </Link>
           <h1>Hall of Fame</h1>
           <p>{t.clubTrophies}</p>
         </header>
