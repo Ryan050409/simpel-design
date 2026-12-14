@@ -120,6 +120,7 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
   const [selectedTeams, setSelectedTeams] = useState<string[]>([team]);
   const [selectedMatchDays, setSelectedMatchDays] = useState<number[]>([]);
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
 
   const availableTeams = Array.from(
     new Set(matches.flatMap((match) => [match.home, match.away])),
@@ -215,6 +216,16 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
       <section className="matches-filter-panel">
         <div className="matches-filter-heading">
           <h2>{t.matchesFilterTitle}</h2>
+          <button
+            type="button"
+            className="matches-filter-toggle"
+            aria-expanded={showFilters}
+            aria-controls="matches-extra-filters"
+            onClick={() => setShowFilters((current) => !current)}
+          >
+            {t.matchesFilterTitle}
+            <span aria-hidden="true">{showFilters ? "⌃" : "⌄"}</span>
+          </button>
           <span>
             {sortedMatches.length}{" "}
             {sortedMatches.length === 1
@@ -223,7 +234,10 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
           </span>
         </div>
 
-        <div className="matches-page-actions">
+        <div
+          id="matches-extra-filters"
+          className={`matches-page-actions ${showFilters ? "filters-open" : ""}`}
+        >
           <div className="match-filter">
             <label>{t.showMatches}</label>
 

@@ -60,7 +60,7 @@ function AppContent() {
   const isSpelersActive = [
     "/spelers",
     "/spelersranglijst",
-    "spelers-vergelijken/",
+    "/spelers-vergelijken",
   ].some(
     (path) =>
       location.pathname === path || location.pathname.startsWith(`${path}/`),
@@ -226,6 +226,7 @@ function AppContent() {
   // Sluit de navigatiedropdowns bij een klik buiten het menu.
   useEffect(() => {
     if (
+      !showClubMenu &&
       !showProfileMenu &&
       !showClubMenu &&
       !showCompetitieMenu &&
@@ -235,7 +236,13 @@ function AppContent() {
 
     function handleOutsideClick(event: MouseEvent) {
       const target = event.target as Node;
-
+      if ( 
+        showMobileMenu && 
+        target instanceof Element && 
+        !target.closest(".mobile-header, #primary-navigation")
+      ) { 
+        setShowMobileMenu(false)
+      }
       if (!profileMenuRef.current?.contains(target)) {
         setShowProfileMenu(false);
       }
@@ -258,7 +265,7 @@ function AppContent() {
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
     };
-  }, [showProfileMenu, showClubMenu, showCompetitieMenu, showSpelersMenu]);
+  }, [showMobileMenu, showProfileMenu, showClubMenu, showCompetitieMenu, showSpelersMenu]);
   /*
     Als de gebruiker uitlogt terwijl de adminpagina openstaat,
     sturen we hem terug naar Home.

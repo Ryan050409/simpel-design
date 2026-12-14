@@ -128,8 +128,8 @@ export default function PlayersRankingPage({
 }: PlayersRankingPageProps) {
   const t = translations[language];
   const locale = locales[language];
-  const [category, setCategory] = useState<RankingCategory>("general");
-  const [statistic, setStatistic] = useState<RankingStatistic>("matches");
+  const [category, setCategory] = useState<RankingCategory>("attack");
+  const [statistic, setStatistic] = useState<RankingStatistic>("goals");
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [teamSearch, setTeamSearch] = useState("");
   const clubFilterRef = useRef<HTMLDetailsElement>(null);

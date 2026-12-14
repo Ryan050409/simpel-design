@@ -89,12 +89,14 @@ export default function PlayersCompare({
             onChange={(event) => setPlayerOneId(event.target.value)}
           >
             <option value="">{t.compareSelectPlayer}</option>
-            {filteredPlayers.map((player) => (
-              <option key={player.id} value={String(player.id)}>
-                {player.firstname} {player.lastname} - {player.position} -{" "}
-                {player.team}
-              </option>
-            ))}
+            {filteredPlayers
+              .filter((player) => String(player.id) !== playerTwoId)
+              .map((player) => (
+                <option key={player.id} value={String(player.id)}>
+                  {player.firstname} {player.lastname} - {player.position} -{" "}
+                  {player.team}
+                </option>
+              ))}
           </select>
         </div>
 
@@ -105,12 +107,14 @@ export default function PlayersCompare({
             onChange={(event) => setPlayerTwoId(event.target.value)}
           >
             <option value="">{t.compareSelectPlayer}</option>
-            {filteredPlayers.map((player) => (
-              <option key={player.id} value={String(player.id)}>
-                {player.firstname} {player.lastname} - {player.position} -{" "}
-                {player.team}
-              </option>
-            ))}
+            {filteredPlayers
+              .filter((player) => String(player.id) !== playerOneId)
+              .map((player) => (
+                <option key={player.id} value={String(player.id)}>
+                  {player.firstname} {player.lastname} - {player.position} -{" "}
+                  {player.team}
+                </option>
+              ))}
           </select>
         </div>
       </div>

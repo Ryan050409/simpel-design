@@ -23,7 +23,12 @@ namespace TodoApi.Controllers
             _context = context;
             _auditLogService = auditLogService;
         }
-
+        private bool HasLinkedData(string teamName)
+        {
+            return _context.Players.Any(p => p.Team == teamName)
+                || _context.Matches.Any(m =>
+                    m.Home == teamName || m.Away == teamName);
+        }
         [HttpGet]
         public ActionResult<List<Team>> GetTeams()
         {
@@ -47,6 +52,18 @@ namespace TodoApi.Controllers
         [HttpPost]
         public ActionResult<Team> CreateTeam(Team team)
         {
+            team.Name = team.Name.Trim();
+
+            if (team.Name.Length < 2)
+            {
+                return BadRequest("Ongeldige clubnaam.");
+            }
+
+            if (_context.Teams.Any(t =>
+                t.Name.Trim().ToUpper() == team.Name.ToUpper()))
+            {
+                return Conflict("Deze club bestaat al.");
+            }
             using var transaction =
                 _context.Database.BeginTransaction();
 
@@ -86,7 +103,25 @@ namespace TodoApi.Controllers
             {
                 return NotFound();
             }
+            updatedTeam.Name = updatedTeam.Name.Trim();
 
+            if (updatedTeam.Name.Length < 2)
+            {
+                return BadRequest("Ongeldige clubnaam.");
+            }
+
+            if (_context.Teams.Any(t =>
+                t.Id != id &&
+                t.Name.Trim().ToUpper() == updatedTeam.Name.ToUpper()))
+            {
+                return Conflict("Deze club bestaat al.");
+            }
+            if (team.Name != updatedTeam.Name &&
+    HasLinkedData(team.Name))
+            {
+                return Conflict(
+                    "Deze club heeft gekoppelde spelers of wedstrijden.");
+            }
             var oldValues = JsonSerializer.Serialize(team);
 
             team.Name = updatedTeam.Name;
@@ -127,7 +162,13 @@ namespace TodoApi.Controllers
             {
                 return NotFound();
             }
-
+            if (HasLinkedData(team.Name) ||
+    _context.ClubProfiles.Any(p => p.TeamId == id) ||
+    _context.ClubTrophies.Any(t => t.TeamId == id))
+            {
+                return Conflict(
+                    "Deze club heeft nog gekoppelde gegevens.");
+            }
             _auditLogService.AddLog(
                 userId: User.FindFirstValue(ClaimTypes.NameIdentifier)
                     ?? string.Empty,

@@ -1230,14 +1230,13 @@ a:focus-visible {
     min-height: 42px;
   }
   body {
-    padding: 12px 10px calc(88px + env(safe-area-inset-bottom));
     padding: 0;
   }
   .app {
-    min-height: 100vh;
-    padding-top: 70px;
-    padding-bottom: 0;
-  }
+  min-height: 100dvh;
+  padding-top: 84px;
+  padding-bottom: 0;
+}
 }
 .clubs-page-header p,
 .club-detail-title > p:last-child {
@@ -1806,21 +1805,22 @@ a:focus-visible {
     font-weight: 750;
   }
   .app .mobile-header button.mobile-header-toggle {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    flex-shrink: 0;
-    background: transparent;
-    color: var(--text-color);
-    border: 0;
-    border-radius: 10px;
-    cursor: pointer;
-    transition:
-      background 0.18s ease,
-      color 0.18s ease;
-  }
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+  background: var(--secondary-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
 
   .mobile-header-toggle svg {
     display: block;
@@ -1897,11 +1897,11 @@ a:focus-visible {
   }
 
   .nav.mobile-menu-open > a.active,
-  .nav.mobile-menu-open .nav-dropdown-trigger.active {
-    background: #2563eb;
-    color: #ffffff;
-    box-shadow: none;
-  }
+.nav.mobile-menu-open .nav-dropdown-trigger.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: none;
+}
 
   .nav.mobile-menu-open .mobile-nav-icon {
     display: inline-flex;
@@ -2491,15 +2491,12 @@ a:focus-visible {
     font-size: 23px;
   }
   .home-page {
-    padding-right: 0;
-    padding-left: 0;
-    gap: 10px;
-    width: calc(100% - 36px);
-    max-width: 350px;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 0;
-  }
+  width: calc(100% - 32px);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0;
+  gap: 12px;
+}
   .home-page-header,
   .home-page-panel,
   .home-page-player-summary {
@@ -4310,7 +4307,7 @@ a:focus-visible {
 }
 @media (max-width: 600px) {
   .dashboard {
-    gap: 20px;
+    gap: 12px;
   }
   .dashboard-hero {
     align-items: stretch;
@@ -5261,7 +5258,34 @@ a:focus-visible {
     animation: none;
   }
 }
+.matches-filter-heading .matches-filter-toggle {
+  display: none;
+}
 
+@media (max-width: 600px) {
+  .matches-filter-heading h2 {
+    display: none;
+  }
+
+  .matches-filter-heading .matches-filter-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--secondary-background);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .matches-page .matches-page-actions:not(.filters-open) {
+    display: none;
+  }
+}
 /* 06. Match Center, wedstrijdstatistieken en opstellingen */
 
 .match-modal-overlay {

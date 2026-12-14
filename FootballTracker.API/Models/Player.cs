@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TodoApi.Models;
 
-public class Player
+public class Player : IValidatableObject
 {
     public int Id { get; set; }
 
@@ -37,4 +37,31 @@ public class Player
     public int? OneVSOneSaves { get; set; }
     public int? PenaltySaves { get; set; }
     public int? GoalsConceded { get; set; }
+    public IEnumerable<ValidationResult> Validate(
+        ValidationContext validationContext)
+    {
+        int?[] statistics =
+        {
+            Number, Goals, Assists, Matches, MinutesPlayed,
+            Tackles, Interceptions, Blocks, Clearances,
+            DuelsWon, Fouls, CleanSheets, Saves,
+            OneVSOneSaves, PenaltySaves, GoalsConceded
+        };
+
+        if (statistics.Any(s => s < 0))
+        {
+            yield return new ValidationResult(
+                "Statistieken mogen niet negatief zijn.");
+        }
+
+        if (Position is not (
+            "Gk" or "CB" or "LB" or "RB" or
+            "LWB" or "RWB" or "CDM" or "CM" or
+            "CAM" or "LM" or "RM" or "LW" or
+            "RW" or "CF" or "ST"))
+        {
+            yield return new ValidationResult(
+                "Ongeldige  spelerspositie.");
+        }
+    }
 }
