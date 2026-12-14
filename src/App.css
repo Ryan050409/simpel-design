@@ -5510,7 +5510,27 @@ a:focus-visible {
   font-size: 11px;
   font-weight: 600;
 }
+.lineup-pitch-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  aspect-ratio: auto;
+  gap: 12px;
+  padding: 16px;
+}
 
+.lineup-pitch-list > [class^="pitch-"] {
+  display: none;
+}
+
+.lineup-pitch-list .lineup-player {
+  position: static;
+  transform: none;
+  width: 100%;
+}
+
+.lineup-pitch .lineup-player-name {
+  max-width: 100%;
+}
 @keyframes matchOverlayIn {
   from {
     opacity: 0;
@@ -6343,7 +6363,7 @@ a:focus-visible {
   }
   .standings-table-wrapper {
     border-radius: 12px;
-    overflow: hidden;
+    overflow: auto;
   }
   .standings-table {
     width: 100%;
@@ -7397,6 +7417,7 @@ a:focus-visible {
 
   .players-filter-panel {
     padding: 14px;
+    margin-bottom: 16px;
   }
 
   .players-filter-heading h2 {
@@ -8302,9 +8323,9 @@ a:focus-visible {
     padding: 17px;
   }
   .compare-player-names {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
+  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+  gap: 12px;
+}
   .compare-player-names > span {
     width: 42px;
     height: 42px;
@@ -8502,6 +8523,10 @@ a:focus-visible {
     align-items: flex-start;
     gap: 12px;
     margin-bottom: 22px;
+  }
+  .clubs-search { 
+    margin-bottom: 16px; 
+    max-width: 100%;
   }
   .clubs-count {
     padding: 7px 10px;
@@ -9480,7 +9505,7 @@ a:focus-visible {
     margin: 0;
   }
   .club-detail-section {
-    margin-top: 26px;
+    margin-top: 18px;
   }
   .club-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -10483,7 +10508,6 @@ a:focus-visible {
   .admin-page-header {
     align-items: flex-start;
     display: flex;
-    align-items: center;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 16px;
@@ -10492,7 +10516,6 @@ a:focus-visible {
   .admin-team-grid {
     grid-template-columns: 1fr;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .admin-page .admin-permissions-list li {
@@ -11438,10 +11461,8 @@ a:focus-visible {
     padding: 12px 6px;
   }
   .help-page {
-    padding: 18px 12px 28px;
-    padding-right: 2px;
-    padding-left: 2px;
-  }
+  padding: 18px 2px 28px;
+}
   .faq-section .faq-question {
     min-height: 58px;
     padding: 14px;

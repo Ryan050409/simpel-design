@@ -59,6 +59,88 @@ function parseLineup(json: string | null): TeamLineup | null {
     return null;
   }
 }
+function getFormationRows(formation: string) {
+  const rows = formation.split("-").map(Number);
+
+  if (
+    rows.some((row) => !Number.isInteger(row) || row < 1) ||
+    rows.reduce((total, row) => total + row, 0) !== 10
+  ) {
+    return null;
+  }
+  return [1, ...rows];
+}
+
+function getFormationPositions(lineup: TeamLineup) {
+  const rows = getFormationRows(lineup.formation ?? "");
+  const players = lineup.starting_xi ?? [];
+
+  if (!rows || players.length !== 11) return null;
+
+  const position = (player: (typeof players)[number]) =>
+    player.position?.toLowerCase() ?? "";
+
+  const keepers = players.filter((p) => /goalkeeper/.test(position(p)));
+
+  const defenders = players.filter((p) => /defenders|back/.test(position(p)));
+  const midfielders = players.filter((p) => /midfielder/.test(position(p)));
+
+  const forwards = players.filter((p) =>
+    /forward|striker|winger/.test(position(p)),
+  );
+
+  const midfieldLines = [midfielders];
+
+  if (rows.length === 5) {
+    const deeper = midfielders.filter((p) =>
+      /defensive|holding|center (left |right )?midfielder|central midfielder/.test(
+        position(p),
+      ),
+    );
+
+    const attacking = midfielders.filter((p) => !deeper.includes(p));
+
+    midfieldLines.splice(0, 1, deeper, attacking);
+  }
+
+  const lines = [keepers, defenders, ...midfieldLines, forwards];
+
+  if (
+    lines.length !== rows.length ||
+    lines.some((line, i) => line.length !== rows[i]) ||
+    new Set(lines.flat()).size !== 11
+  ) {
+    return null;
+  }
+
+  const side = (player: (typeof players)[number]) => {
+    const name = position(player);
+    if (name.includes("left")) return name.includes("center") ? -1 : -2;
+
+    if (name.includes("right")) return name.includes("center") ? 1 : 2;
+
+    return 0;
+  };
+
+  const positions = new Map<
+    string,
+    { top: string; left: string; width: string }
+  >();
+
+  lines.forEach((line, rowIndex) => {
+    line.sort((a, b) => side(a) - side(b));
+
+    line.forEach((player, index) => {
+      positions.set(player.player_id, {
+        top: `${88 - (rowIndex / (lines.length - 1)) * 76}%`,
+        left: `${((index + 0.5) / line.length) * 100}%`,
+        width: `${Math.min(22, 90 / line.length)}%`,
+      });
+    });
+  });
+
+  return positions;
+}
 function getClubForm(matches: Match[], club: string, beforeDate: string) {
   const cutoff = new Date(beforeDate).getTime();
 
@@ -541,9 +623,9 @@ export function MatchCenter({
   const hasResult = hasValidScore(selectedMatch);
 
   const isUpcoming = isUpcomingMatch(selectedMatch, new Date());
-  const [activeMatchTab, setActiveMatchTab] = useState<
-    "overview" | "lineups" | "stats"
-  >("overview");
+  const [activeMatchTab, setActiveMatchTab] = useState<"overview" | "lineups">(
+    "overview",
+  );
 
   const [selectedLineupTeam, setSelectedLineupTeam] = useState<"home" | "away">(
     "home",
@@ -650,14 +732,6 @@ export function MatchCenter({
           >
             {t.matchLineups}
           </button>
-
-          <button
-            type="button"
-            className={activeMatchTab === "stats" ? "active" : ""}
-            onClick={() => setActiveMatchTab("stats")}
-          >
-            {t.stats}
-          </button>
         </nav>
 
         <div className="match-modal-tab-content">
@@ -733,14 +807,23 @@ export function MatchCenter({
             (() => {
               const homeLineup = parseLineup(selectedMatch.homeLineup);
               const awayLineup = parseLineup(selectedMatch.awayLineup);
+
+              const lineupTeam = !homeLineup
+                ? "away"
+                : !awayLineup
+                  ? "home"
+                  : selectedLineupTeam;
+
               const selectedLineup =
-                selectedLineupTeam === "home" ? homeLineup : awayLineup;
+                lineupTeam === "home" ? homeLineup : awayLineup;
+              const formationPositions = selectedLineup
+                ? getFormationPositions(selectedLineup)
+                : null;
 
               const selectedClub =
-                selectedLineupTeam === "home"
-                  ? selectedMatch.home
-                  : selectedMatch.away;
-              if (!homeLineup || !awayLineup) {
+                lineupTeam === "home" ? selectedMatch.home : selectedMatch.away;
+
+              if (!homeLineup && !awayLineup) {
                 return (
                   <div className="match-modal-section">
                     <h3>Opstellingen</h3>
@@ -755,7 +838,8 @@ export function MatchCenter({
                   <div className="lineup-team-selector">
                     <button
                       type="button"
-                      className={selectedLineupTeam === "home" ? "active" : ""}
+                      className={lineupTeam === "home" ? "active" : ""}
+                      disabled={!homeLineup}
                       onClick={() => setSelectedLineupTeam("home")}
                     >
                       <img
@@ -767,7 +851,8 @@ export function MatchCenter({
 
                     <button
                       type="button"
-                      className={selectedLineupTeam === "away" ? "active" : ""}
+                      className={lineupTeam === "away" ? "active" : ""}
+                      disabled={!awayLineup}
                       onClick={() => setSelectedLineupTeam("away")}
                     >
                       <img
@@ -785,7 +870,9 @@ export function MatchCenter({
 
                         <h5>Basiself</h5>
 
-                        <div className="lineup-pitch">
+                        <div
+                          className={`lineup-pitch ${!formationPositions ? "lineup-pitch-list" : ""}`}
+                        >
                           <div className="pitch-line pitch-center-line" />
                           <div className="pitch-center-circle" />
                           <div className="pitch-center-dot" />
@@ -796,7 +883,8 @@ export function MatchCenter({
                           {(selectedLineup.starting_xi ?? []).map((player) => (
                             <div
                               key={player.player_id}
-                              className={`lineup-player lineup-player-${player.formation_place}`}
+                              className="lineup-player"
+                              style={formationPositions?.get(player.player_id)}
                             >
                               <span className="lineup-player-number">
                                 {player.jersey ?? "-"}
@@ -884,13 +972,6 @@ export function MatchCenter({
                 </div>
               );
             })()}
-
-          {activeMatchTab === "stats" && (
-            <div className="match-modal-section">
-              <h3>Wedstrijdstatistieken</h3>
-              <p>{t.matchStatsUnavailable}</p>
-            </div>
-          )}
         </div>
       </section>
     </div>
