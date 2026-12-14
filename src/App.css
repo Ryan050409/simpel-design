@@ -1233,10 +1233,10 @@ a:focus-visible {
     padding: 0;
   }
   .app {
-  min-height: 100dvh;
-  padding-top: 84px;
-  padding-bottom: 0;
-}
+    min-height: 100dvh;
+    padding-top: 84px;
+    padding-bottom: 0;
+  }
 }
 .clubs-page-header p,
 .club-detail-title > p:last-child {
@@ -1805,22 +1805,22 @@ a:focus-visible {
     font-weight: 750;
   }
   .app .mobile-header button.mobile-header-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  flex-shrink: 0;
-  background: var(--secondary-background);
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  cursor: pointer;
-  transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    color 0.18s ease;
-}
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+    background: var(--secondary-background);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    cursor: pointer;
+    transition:
+      background 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
 
   .mobile-header-toggle svg {
     display: block;
@@ -1897,11 +1897,11 @@ a:focus-visible {
   }
 
   .nav.mobile-menu-open > a.active,
-.nav.mobile-menu-open .nav-dropdown-trigger.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: none;
-}
+  .nav.mobile-menu-open .nav-dropdown-trigger.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: none;
+  }
 
   .nav.mobile-menu-open .mobile-nav-icon {
     display: inline-flex;
@@ -2491,12 +2491,12 @@ a:focus-visible {
     font-size: 23px;
   }
   .home-page {
-  width: calc(100% - 32px);
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 0;
-  gap: 12px;
-}
+    width: calc(100% - 32px);
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0;
+    gap: 12px;
+  }
   .home-page-header,
   .home-page-panel,
   .home-page-player-summary {
@@ -8323,9 +8323,9 @@ a:focus-visible {
     padding: 17px;
   }
   .compare-player-names {
-  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
-  gap: 12px;
-}
+    grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+    gap: 12px;
+  }
   .compare-player-names > span {
     width: 42px;
     height: 42px;
@@ -8524,8 +8524,8 @@ a:focus-visible {
     gap: 12px;
     margin-bottom: 22px;
   }
-  .clubs-search { 
-    margin-bottom: 16px; 
+  .clubs-search {
+    margin-bottom: 16px;
     max-width: 100%;
   }
   .clubs-count {
@@ -10506,16 +10506,16 @@ a:focus-visible {
 }
 @media (max-width: 600px) {
   .admin-page-header {
-    align-items: flex-start;
     display: flex;
+    align-items: center;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 16px;
     text-align: center;
   }
   .admin-team-grid {
-    grid-template-columns: 1fr;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
   .admin-page .admin-permissions-list li {
@@ -11461,8 +11461,8 @@ a:focus-visible {
     padding: 12px 6px;
   }
   .help-page {
-  padding: 18px 2px 28px;
-}
+    padding: 18px 2px 28px;
+  }
   .faq-section .faq-question {
     min-height: 58px;
     padding: 14px;
