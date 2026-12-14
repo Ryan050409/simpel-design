@@ -832,7 +832,7 @@ export function MatchCenter({
 
               return (
                 <div className="match-modal-section">
-                  <h3>Opstellingen</h3>
+                  <h3>{t.matchLineups}</h3>
                   <div className="lineup-team-selector">
                     <button
                       type="button"
