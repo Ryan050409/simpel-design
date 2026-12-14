@@ -146,6 +146,81 @@ app.MapGet("/api/auth/me", async (
         Roles = roles
     });
 }).RequireAuthorization();
+app.MapGet("/api/auth/preferences", async (
+    HttpContext context,
+    UserManager<IdentityUser> userManager,
+    FootballTrackerContext dbContext) =>
+{
+    var userId = userManager.GetUserId(context.User);
+
+    if (userId == null)
+    {
+        return Results.Unauthorized();
+    }
+
+    var preferences = await dbContext.UserPreferences
+        .AsNoTracking()
+        .Where(p => p.UserId == userId)
+        .Select(p => new
+        {
+            p.FavoriteTeamId,
+            p.Language,
+            p.Theme
+        })
+        .SingleOrDefaultAsync();
+
+    return Results.Ok(preferences);
+}).RequireAuthorization();
+app.MapPut("/api/auth/preferences", async (
+    UserPreferencesRequest request,
+    HttpContext context,
+    UserManager<IdentityUser> userManager,
+    FootballTrackerContext dbContext) =>
+{
+    var userId = userManager.GetUserId(context.User);
+
+    if (userId == null)
+    {
+        return Results.Unauthorized();
+    }
+
+    string[] allowedLanguages = { "nl", "en", "de", "fr", "sp", "pt" };
+    string[] allowedThemes = { "light", "dark" };
+
+    if (!allowedLanguages.Contains(request.Language) ||
+        !allowedThemes.Contains(request.Theme))
+    {
+        return Results.BadRequest("Invalid preferences.");
+    }
+
+    if (request.FavoriteTeamId.HasValue &&
+        !await dbContext.Teams.AnyAsync(
+            team => team.Id == request.FavoriteTeamId.Value))
+    {
+        return Results.BadRequest("Invalid team.");
+    }
+
+    var preferences = await dbContext.UserPreferences
+        .FindAsync(userId);
+
+    if (preferences == null)
+    {
+        preferences = new UserPreferences
+        {
+            UserId = userId
+        };
+
+        dbContext.UserPreferences.Add(preferences);
+    }
+
+    preferences.FavoriteTeamId = request.FavoriteTeamId;
+    preferences.Language = request.Language;
+    preferences.Theme = request.Theme;
+
+    await dbContext.SaveChangesAsync();
+
+    return Results.NoContent();
+}).RequireAuthorization();
 app.MapGet("/api/auth/users/{email}", async (
     string email,
     UserManager<IdentityUser> userManager) =>
@@ -184,3 +259,8 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+public record UserPreferencesRequest(
+    int? FavoriteTeamId,
+    string Language,
+    string Theme
+);

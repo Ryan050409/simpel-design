@@ -637,6 +637,31 @@ namespace TodoApi.Migrations
                     b.ToTable("TodoItems");
                 });
 
+            modelBuilder.Entity("TodoApi.Models.UserPreferences", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("FavoriteTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("FavoriteTeamId");
+
+                    b.ToTable("UserPreferences");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -763,6 +788,24 @@ namespace TodoApi.Migrations
                         .IsRequired();
 
                     b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("TodoApi.Models.UserPreferences", b =>
+                {
+                    b.HasOne("TodoApi.Models.Team", "FavoriteTeam")
+                        .WithMany()
+                        .HasForeignKey("FavoriteTeamId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithOne()
+                        .HasForeignKey("TodoApi.Models.UserPreferences", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FavoriteTeam");
+
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }

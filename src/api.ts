@@ -13,6 +13,7 @@ import type {
   ClubLegend,
   ClubLegendInput,
 } from "./types";
+import type { Language } from "./translations";
 
 const API_URL = "http://localhost:5001/api";
 //Teams ophalen uit database //
@@ -269,6 +270,48 @@ export async function getCurrentUserRequest(): Promise<CurrentUser> {
     throw new Error("Gebruikersgegevens ophalen mislukt.");
   }
   return response.json();
+}
+
+export type UserPreferences = {
+  favoriteTeamId: number | null;
+  language: Language;
+  theme: "light" | "dark";
+};
+export async function getUserPreferences(): Promise<UserPreferences | null> {
+  const token = localStorage.getItem("accessToken");
+
+  const response = await fetch(`${API_URL}/auth/preferences`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("preferencesLoadFailed");
+  }
+
+  const body = await response.text();
+
+  return body.trim() ? JSON.parse(body) : null;
+}
+
+export async function updateUserPreferences(
+  preferences: UserPreferences,
+): Promise<void> {
+  const token = localStorage.getItem("accessToken");
+
+  const response = await fetch(`${API_URL}/auth/preferences`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(preferences),
+  });
+
+  if (!response.ok) {
+    throw new Error("preferencesSaveFailed");
+  }
 }
 
 export async function getAuditLogs(): Promise<AuditLog[]> {

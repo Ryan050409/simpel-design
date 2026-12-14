@@ -35,7 +35,13 @@ import StandingsPage from "./StandingsPage";
 import HomePage from "./HomePage";
 import HelpPage from "./HelpPage";
 import AdminPage from "./AdminPage";
-import { loginRequest, registerRequest, getCurrentUserRequest } from "./api";
+import {
+  loginRequest,
+  registerRequest,
+  getCurrentUserRequest,
+  getUserPreferences,
+  updateUserPreferences,
+} from "./api";
 import { translations, type Language } from "./translations.ts";
 import type { Player, Match, Team } from "./types.ts";
 import { getTeams, getPlayers, getMatches } from "./api";
@@ -91,6 +97,7 @@ function AppContent() {
     ReturnType<typeof getCurrentUserRequest>
   > | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -219,6 +226,84 @@ function AppContent() {
         setIsAuthLoading(false);
       });
   }, [isLoggedIn]);
+  useEffect(() => {
+  setPreferencesLoaded(false);
+
+  if (!isLoggedIn || !currentUser || teamsStatus !== "ready") {
+    return;
+  }
+
+  let cancelled = false;
+
+  async function loadPreferences() {
+    try {
+      const preferences = await getUserPreferences();
+
+      if (cancelled) return;
+
+      if (preferences) {
+        setLanguage(preferences.language);
+        setTheme(preferences.theme);
+
+        const favoriteTeam = teams.find(
+          (club) => club.id === preferences.favoriteTeamId,
+        );
+
+        if (favoriteTeam) {
+          setTeam(favoriteTeam.name);
+        }
+      }
+
+      setPreferencesLoaded(true);
+    } catch (error) {
+      if (!cancelled) {
+        console.error("Gebruikersinstellingen ophalen mislukt:", error);
+      }
+    }
+  }
+
+  loadPreferences();
+
+  return () => {
+    cancelled = true;
+  };
+}, [isLoggedIn, currentUser, teamsStatus, teams]);
+useEffect(() => {
+  if (
+    !isLoggedIn ||
+    !currentUser ||
+    !preferencesLoaded ||
+    teamsStatus !== "ready"
+  ) {
+    return;
+  }
+
+  const favoriteTeamId =
+    teams.find((club) => club.name === team)?.id ?? null;
+
+  const timeout = window.setTimeout(() => {
+    updateUserPreferences({
+      favoriteTeamId,
+      language,
+      theme,
+    }).catch((error) => {
+      console.error("Gebruikersinstellingen opslaan mislukt:", error);
+    });
+  }, 500);
+
+  return () => {
+    window.clearTimeout(timeout);
+  };
+}, [
+  isLoggedIn,
+  currentUser,
+  preferencesLoaded,
+  teamsStatus,
+  teams,
+  team,
+  language,
+  theme,
+]);
   const closeNavigationMenus = () => {
     setShowMobileMenu(false);
     setShowProfileMenu(false);
@@ -310,8 +395,8 @@ function AppContent() {
 
       setLoginPassword("");
     } catch {
-  setLoginError(t.loginFailed);
-}
+      setLoginError(t.loginFailed);
+    }
   };
 
   const handleRegister = async (event: React.FormEvent<HTMLFormElement>) => {

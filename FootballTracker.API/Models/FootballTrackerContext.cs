@@ -16,6 +16,17 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Entity<UserPreferences>()
+    .HasOne(preferences => preferences.User)
+    .WithOne()
+    .HasForeignKey<UserPreferences>(preferences => preferences.UserId)
+    .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<UserPreferences>()
+            .HasOne(preferences => preferences.FavoriteTeam)
+            .WithMany()
+            .HasForeignKey(preferences => preferences.FavoriteTeamId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.Entity<ClubProfile>()
             .HasOne(trophy => trophy.Team)
@@ -100,5 +111,6 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
     public DbSet<ClubMilestoneTranslation> ClubMilestoneTranslations { get; set; } = null!;
     public DbSet<ClubLegend> ClubLegends { get; set; } = null!;
     public DbSet<ClubLegendTranslation> ClubLegendTranslations { get; set; } = null!;
+    public DbSet<UserPreferences> UserPreferences { get; set; } = null!;
 
 }
