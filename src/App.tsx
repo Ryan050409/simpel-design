@@ -231,7 +231,6 @@ function AppContent() {
       !showCompetitieMenu &&
       !showSpelersMenu
     )
-      return;
     return;
 
     function handleOutsideClick(event: MouseEvent) {

@@ -55,7 +55,7 @@ public class Player : IValidatableObject
         }
 
         if (Position is not (
-            "Gk" or "CB" or "LB" or "RB" or
+            "GK" or "CB" or "LB" or "RB" or
             "LWB" or "RWB" or "CDM" or "CM" or
             "CAM" or "LM" or "RM" or "LW" or
             "RW" or "CF" or "ST"))

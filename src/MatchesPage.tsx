@@ -82,7 +82,7 @@ function getFormationPositions(lineup: TeamLineup) {
 
   const keepers = players.filter((p) => /goalkeeper/.test(position(p)));
 
-  const defenders = players.filter((p) => /defenders|back/.test(position(p)));
+  const defenders = players.filter((p) => /defender|back/.test(position(p)));
   const midfielders = players.filter((p) => /midfielder/.test(position(p)));
 
   const forwards = players.filter((p) =>
