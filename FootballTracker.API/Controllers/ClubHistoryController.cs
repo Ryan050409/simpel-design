@@ -111,9 +111,6 @@ public class ClubHistoryController : ControllerBase
         if (!await TeamExists(teamId))
             return NotFound();
 
-        string[] supportedLanguages =
-            ["nl", "en", "de", "fr", "sp", "pt"];
-
         if (input.Translations != null)
         {
             if (input.Translations.Any(t =>
@@ -577,8 +574,6 @@ public class ClubHistoryController : ControllerBase
     int? id,
     LegendInput input)
     {
-        string[] supportedLanguages =
-            ["nl", "en", "de", "fr", "sp", "pt"];
 
         if (string.IsNullOrWhiteSpace(input.Name) ||
             (input.FirstYear.HasValue &&
@@ -743,8 +738,6 @@ public class ClubHistoryController : ControllerBase
     int? id,
     MilestoneInput input)
     {
-        string[] supportedLanguages =
-            ["nl", "en", "de", "fr", "sp", "pt"];
 
         if (input.Translations == null ||
             input.Translations.Count == 0 ||
