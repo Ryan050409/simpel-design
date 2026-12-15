@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Reflection.Metadata.Ecma335;
 using System.Security.Claims;
 using System.Text.Json;
 using TodoApi.Models;
@@ -60,6 +61,58 @@ public class MatchesController : ControllerBase
             _ => normalized
         };
     }
+
+    private async Task<ActionResult?> ValidateMatchesAsync(
+    IEnumerable<Match> matches,
+    int? excludedId = null)
+    {
+        var teamNames = (await _context.Teams
+            .Select(team => team.Name)
+            .ToListAsync())
+            .ToHashSet(StringComparer.Ordinal);
+
+        if (matches.Any(match =>
+            match == null ||
+            !teamNames.Contains(match.Home) ||
+            !teamNames.Contains(match.Away)))
+        {
+            return BadRequest("Een of meerdere clubs bestaan niet.");
+        }
+
+        var query = _context.Matches.AsNoTracking();
+
+        if (excludedId.HasValue)
+        {
+            query = query.Where(match => match.Id != excludedId.Value);
+        }
+
+        var existingMatches = await query
+            .Select(match => new { match.Home, match.Away })
+            .ToListAsync();
+
+        var existingPairs = existingMatches
+            .Select(match => (
+                NormalizeTeamName(match.Home),
+                NormalizeTeamName(match.Away)
+            ))
+            .ToHashSet();
+
+        foreach (var match in matches)
+        {
+            var pair = (
+                NormalizeTeamName(match.Home),
+                NormalizeTeamName(match.Away)
+            );
+
+            if (!existingPairs.Add(pair))
+            {
+                return Conflict("Deze wedstrijd bestaat al.");
+            }
+        }
+
+        return null;
+    }
+
     // GET: api/Matches
 
     [HttpGet]
@@ -207,6 +260,12 @@ public class MatchesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<Match>> PostMatch(Match match)
     {
+        var validationError = await ValidateMatchesAsync(new[] { match });
+
+        if (validationError != null)
+        {
+            return validationError;
+        }
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
 
@@ -234,7 +293,12 @@ public class MatchesController : ControllerBase
         {
             return BadRequest("Geen wedstrijden ontvangen.");
         }
+        var validationError = await ValidateMatchesAsync(matches); 
 
+        if (validationError != null)
+        {
+            return validationError;
+        }
         await using var transaction =
             await _context.Database.BeginTransactionAsync();
 
@@ -400,7 +464,13 @@ public class MatchesController : ControllerBase
         {
             return NotFound();
         }
+        var validationError = await ValidateMatchesAsync(
+            new[] { match }, id);
 
+        if (validationError != null)
+        {
+            return validationError;
+        }
         var oldValues = JsonSerializer.Serialize(existingMatch);
 
         existingMatch.Home = match.Home;
@@ -448,7 +518,7 @@ public class MatchesController : ControllerBase
         }
 
         var oldValues = JsonSerializer.Serialize(match);
-        LogMatch("Delete", match.Id, null, JsonSerializer.Serialize(match));
+        LogMatch("Delete", match.Id, oldValues, null);
 
         _context.Matches.Remove(match);
 

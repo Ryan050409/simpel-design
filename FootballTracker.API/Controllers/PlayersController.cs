@@ -45,7 +45,15 @@ namespace TodoApi.Controllers
                 newValues: newValues
             );
         }
+        private bool AllPlayerTeamsExist(IEnumerable<Player> players)
+        {
+            var teamNames = _context.Teams
+                .Select(team => team.Name)
+                .ToHashSet(StringComparer.Ordinal);
 
+            return players.All(player =>
+            player != null && teamNames.Contains(player.Team));
+        }
         // Centrale methode voor het aanpassen van spelergegevens
         private static void ApplyPlayerUpdates(
             Player player,
@@ -103,6 +111,10 @@ namespace TodoApi.Controllers
         [HttpPost]
         public ActionResult<Player> CreatePlayer(Player player)
         {
+            if (!AllPlayerTeamsExist(new[] { player}))
+            {
+                return BadRequest("De opgegeven club bestaat niet");
+                    }
             using var transaction =
                 _context.Database.BeginTransaction();
 
@@ -136,7 +148,10 @@ namespace TodoApi.Controllers
             {
                 return BadRequest("Geen spelers ontvangen.");
             }
-
+            if (!AllPlayerTeamsExist(players))
+            {
+                return BadRequest("Een of meerdere clubs bestaan niet.");
+            }
             using var transaction =
                 _context.Database.BeginTransaction();
 
@@ -172,7 +187,10 @@ namespace TodoApi.Controllers
             {
                 return NotFound();
             }
-
+            if (AllPlayerTeamsExist(new[] { updatedPlayer }))
+            {
+                return BadRequest("De opgegeven club bestaat niet");
+            }
             var oldValues = JsonSerializer.Serialize(player);
 
             ApplyPlayerUpdates(player, updatedPlayer);
@@ -206,7 +224,10 @@ namespace TodoApi.Controllers
             {
                 return BadRequest("Geen spelers ontvangen.");
             }
-
+            if (!AllPlayerTeamsExist(updatedPlayers))
+            {
+                return BadRequest("Een of meerdere clubs bestaan niet.");
+            }
             var ids = updatedPlayers.Select(p => p.Id).ToList();
 
             if (ids.Distinct().Count() != ids.Count)
