@@ -47,7 +47,7 @@ function PlayerSelector({
   const t = translations[language];
 
   const [isOpen, setIsOpen] = useState(false);
-  const [club, setClub] = useState("all");
+  const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [position, setPosition] =
     useState<PositionFilter>("all");
   const [search, setSearch] = useState("");
@@ -66,7 +66,7 @@ function PlayerSelector({
 
       return (
         String(player.id) !== excludedId &&
-        (club === "all" || player.team === club) &&
+        (selectedTeams.length === 0 || selectedTeams.includes(player.team)) &&
         (position === "all" ||
           positionGroups[position].includes(player.position)) &&
         fullName.includes(normalizeSearch(search))
@@ -119,33 +119,62 @@ function PlayerSelector({
       {isOpen && (
         <div className="compare-picker-panel">
           <div className="compare-picker-filters">
-            <label>
-              {t.compareSelectTeam}
+            <div> 
+              <span>{t.compareSelectTeam}</span>
 
-              <select
-                value={club}
-                onChange={(event) =>
-                  setClub(event.target.value)
+              <details 
+              className="team-multiselect" 
+              aria-label={t.compareSelectTeam}
+              onKeyDown={(event) => { 
+                if (event.key === "Escape" && event.currentTarget.open) { 
+                  event.preventDefault(); 
+                  event.stopPropagation(); 
+                  event.currentTarget.open = false; 
+                  event.currentTarget.querySelector("summary")?.focus(); 
                 }
-              >
-                <option value="all">
-                  {t.compareAllTeams}
-                </option>
-
-                {[...teams]
-                  .sort((a, b) =>
-                    a.name.localeCompare(
-                      b.name,
-                      getLocale(language),
-                    ),
+              }}
+              > 
+              <summary> 
+                {selectedTeams.length === 0 
+                ? t.compareAllTeams 
+                : selectedTeams.length === 1 
+                ? selectedTeams [0] 
+                : t.selectedTeamsCount.replace( 
+                  "{count}", 
+                  String(selectedTeams.length), 
+                )}
+                </summary>
+                <div className="team-multiselect-options">
+                  {[...teams] 
+                  .sort ((a, b) =>  
+                    a.name.localeCompare(b.name, getLocale(language)), 
+                  ) 
+                  .map((team) => ( 
+                    <label key={team.id}> 
+                    <input 
+                    type="checkbox"
+                    checked={selectedTeams.includes(team.name)} 
+                    onChange={() => 
+                      setSelectedTeams((current) => 
+                        current.includes(team.name) 
+                    ? current.filter((name) => name !== team.name) 
+                    : [...current, team.name],
                   )
-                  .map((team) => (
-                    <option key={team.id} value={team.name}>
-                      {team.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
+                }
+                />
+                {team.name} 
+                </label>
+                  ))} 
+
+                  <button 
+                  type="button"
+                  onClick={() => setSelectedTeams([])}
+                  > 
+                  {t.showAllTeams}
+                  </button>
+                </div>
+                </details>
+            </div>
 
             <label>
               {t.positionLabel}

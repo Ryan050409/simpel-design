@@ -8210,6 +8210,11 @@ a:focus-visible {
   min-width: 0;
 }
 
+.compare-player-select:has(.team-multiselect[open]) {
+  position: relative;
+  z-index: 1;
+}
+
 .app .compare-picker-trigger {
   display: flex;
   align-items: center;
@@ -8242,7 +8247,8 @@ a:focus-visible {
   gap: 12px;
 }
 
-.compare-picker-filters label,
+.compare-picker-filters > label,
+.compare-picker-filters > div,
 .compare-picker-search {
   display: grid;
   gap: 7px;
