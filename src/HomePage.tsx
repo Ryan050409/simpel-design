@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { Match, Player } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos";
-import { hasValidScore, isUpcomingMatch } from "./matchUtils";
+import { hasValidScore, isUpcomingMatch, formatMatchDate } from "./matchUtils";
 
 type HomePageProps = {
   matches: Match[];
@@ -23,11 +23,11 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
   const playedTeamMatches = teamMatches.filter(hasValidScore);
 
   // Alleen wedstrijden zonder uitslag
- const now = new Date();
+  const now = new Date();
 
-const upcomingTeamMatches = teamMatches.filter(
-  (match) => isUpcomingMatch(match, now),
-);
+  const upcomingTeamMatches = teamMatches.filter((match) =>
+    isUpcomingMatch(match, now),
+  );
   // Laatst gespeelde wedstrijden: nieuwste eerst
   const recentMatches = [...playedTeamMatches]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -179,7 +179,7 @@ const upcomingTeamMatches = teamMatches.filter(
           </div>
 
           <p className="home-page-featured-match-date">
-            {t.playedOn} {latestMatch.date}
+            {t.playedOn} {formatMatchDate(latestMatch.date, language, true)}
           </p>
         </section>
       )}
@@ -282,7 +282,11 @@ const upcomingTeamMatches = teamMatches.filter(
                       : "V";
 
                 const resultLabel =
-                  result === "W" ? t.won : result === "G" ? t.draw : t.lost;
+                  result === "W"
+                    ? t.resultWon
+                    : result === "G"
+                      ? t.resultDraw
+                      : t.resultLost;
 
                 return (
                   <div className="home-page-match" key={match.id}>
@@ -315,7 +319,9 @@ const upcomingTeamMatches = teamMatches.filter(
                       </div>
                     </div>
 
-                    <span className="home-page-match-date">{match.date}</span>
+                    <span className="home-page-match-date">
+  {formatMatchDate(match.date, language, true)}
+</span>
                   </div>
                 );
               })}
@@ -333,7 +339,9 @@ const upcomingTeamMatches = teamMatches.filter(
           <div className="home-page-panel">
             <div className="home-page-panel-heading">
               <div>
-                <span className="home-page-panel-label">📅 Aankomend</span>
+                <span className="home-page-panel-label">
+                  📅 {t.upcomingMatches}
+                </span>
                 <h2>{t.matches}</h2>
               </div>
               <Link to="/wedstrijden">{t.allMatches} →</Link>
@@ -361,7 +369,9 @@ const upcomingTeamMatches = teamMatches.filter(
                       </div>
                     </div>
 
-                    <span className="home-page-match-date">{match.date}</span>
+                    <span className="home-page-match-date">
+  {formatMatchDate(match.date, language, true)}
+</span>
                   </div>
                 ))}
               </div>

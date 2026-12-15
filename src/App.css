@@ -1286,7 +1286,35 @@ a:focus-visible {
     gap: 7px;
   }
 }
+@media (max-width: 600px) {
+  .home-page-match {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 0;
+  }
 
+  .home-page-match-teams {
+    flex: 1 1 100%;
+    gap: 6px;
+  }
+
+  .home-page-match-team {
+    gap: 5px;
+  }
+
+  .home-page-match-team strong {
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+  }
+
+  .home-page-match-date {
+    width: 100%;
+    text-align: center;
+    white-space: normal;
+  }
+}
 /* 02. Header, navigatie, profiel en authenticatie */
 
 .profile-team-option {
@@ -8246,7 +8274,27 @@ a:focus-visible {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
+.compare-stat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 
+.compare-stat-group + .compare-stat-group {
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.compare-stat-group-title {
+  margin: 0;
+  padding: 10px 14px;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--compare-player-one);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
 .compare-stat-row {
   display: flex;
   flex-direction: column;

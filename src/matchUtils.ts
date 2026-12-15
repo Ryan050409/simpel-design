@@ -1,4 +1,5 @@
 import type { Match, Team } from "./types"; 
+import type { Language } from "./translations";
 
 export function hasValidScore ( 
     match: Match, 
@@ -113,4 +114,43 @@ export function createStandings(
     b.goalsFor - a.goalsFor ||
     a.name.localeCompare(b.name),
 );
+}
+export function getLocale(language: Language) {
+  const locales: Record<Language, string> = {
+    nl: "nl-NL",
+    en: "en-GB",
+    de: "de-DE",
+    fr: "fr-FR",
+    sp: "es-ES",
+    pt: "pt-PT",
+  };
+
+  return locales[language];
+}
+
+export function formatMatchDate(
+  date: string,
+  language: Language,
+  compact = false,
+) {
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "—";
+  }
+
+  const hasKickoffTime =
+    parsedDate.getHours() !== 0 ||
+    parsedDate.getMinutes() !== 0;
+
+  return new Intl.DateTimeFormat(getLocale(language), {
+    ...(compact ? {} : { weekday: "short" }),
+    day: "numeric",
+    month: compact ? "short" : "long",
+    year: "numeric",
+    ...(hasKickoffTime && {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+  }).format(parsedDate);
 }

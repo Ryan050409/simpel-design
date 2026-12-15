@@ -2,25 +2,17 @@ import { useState } from "react";
 import type { Match, TeamLineup } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos";
-import { hasValidScore, isUpcomingMatch } from "./matchUtils";
+import {
+  hasValidScore,
+  isUpcomingMatch,
+  getLocale,
+  formatMatchDate,
+} from "./matchUtils";
 type MatchesPageProps = {
   matches: Match[];
   team: string;
   language: Language;
 };
-
-function getLocale(language: Language) {
-  const locales: Record<Language, string> = {
-    nl: "nl-NL",
-    en: "en-GB",
-    de: "de-DE",
-    fr: "fr-FR",
-    sp: "es-ES",
-    pt: "pt-PT",
-  };
-
-  return locales[language];
-}
 
 function formatCount(template: string, count: number, language: Language) {
   return template.replace(
@@ -29,27 +21,6 @@ function formatCount(template: string, count: number, language: Language) {
   );
 }
 
-function formatMatchDate(date: string, language: Language) {
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) {
-    return date;
-  }
-
-  const hasKickoffTime =
-    parsedDate.getHours() !== 0 || parsedDate.getMinutes() !== 0;
-
-  return new Intl.DateTimeFormat(getLocale(language), {
-    weekday: "short",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    ...(hasKickoffTime && {
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
-  }).format(parsedDate);
-}
 function parseLineup(json: string | null): TeamLineup | null {
   if (!json) return null;
 
