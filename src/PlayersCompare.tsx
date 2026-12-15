@@ -1,15 +1,232 @@
-
-import { useState } from "react";
-import type { Player, Team } from "./types";
+import { useRef, useState } from "react";
+import type { Player, Team, PlayerPosition } from "./types";
 import { translations, type Language } from "./translations";
 import teamLogos from "./teamLogos";
-
+import { getLocale } from "./matchUtils";
 interface PlayersCompareProps {
   playerList: Player[];
   teams: Team[];
   language: Language;
 }
+type PositionFilter = "all" | "GK" | "DEF" | "MID" | "ATT";
 
+const positionGroups: Record<
+  Exclude<PositionFilter, "all">,
+  PlayerPosition[]
+> = {
+  GK: ["GK"],
+  DEF: ["CB", "LB", "RB", "LWB", "RWB"],
+  MID: ["CDM", "CM", "CAM", "LM", "RM"],
+  ATT: ["LW", "RW", "CF", "ST"],
+};
+
+interface PlayerSelectorProps extends PlayersCompareProps {
+  title: string;
+  selectedId: string;
+  excludedId: string;
+  onSelect: (id: string) => void;
+}
+
+function normalizeSearch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .trim();
+}
+
+function PlayerSelector({
+  title,
+  playerList,
+  teams,
+  language,
+  selectedId,
+  excludedId,
+  onSelect,
+}: PlayerSelectorProps) {
+  const t = translations[language];
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [club, setClub] = useState("all");
+  const [position, setPosition] =
+    useState<PositionFilter>("all");
+  const [search, setSearch] = useState("");
+
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const selectedPlayer = playerList.find(
+    (player) => String(player.id) === selectedId,
+  );
+
+  const filteredPlayers = playerList
+    .filter((player) => {
+      const fullName = normalizeSearch(
+        `${player.firstname} ${player.lastname}`,
+      );
+
+      return (
+        String(player.id) !== excludedId &&
+        (club === "all" || player.team === club) &&
+        (position === "all" ||
+          positionGroups[position].includes(player.position)) &&
+        fullName.includes(normalizeSearch(search))
+      );
+    })
+    .sort((a, b) =>
+      `${a.firstname} ${a.lastname}`.localeCompare(
+        `${b.firstname} ${b.lastname}`,
+        getLocale(language),
+        { sensitivity: "base" },
+      ),
+    );
+
+  function closeSelector() {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  return (
+    <div
+      className="compare-player-select"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && isOpen) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeSelector();
+        }
+      }}
+    >
+      <h2>{title}</h2>
+
+      <button
+        ref={triggerRef}
+        type="button"
+        className="compare-picker-trigger"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <span>
+          {selectedPlayer
+            ? `${selectedPlayer.firstname} ${selectedPlayer.lastname}`
+            : t.compareSelectPlayer}
+        </span>
+
+        <span aria-hidden="true">
+          {isOpen ? "▴" : "▾"}
+        </span>
+      </button>
+
+      {isOpen && (
+        <div className="compare-picker-panel">
+          <div className="compare-picker-filters">
+            <label>
+              {t.compareSelectTeam}
+
+              <select
+                value={club}
+                onChange={(event) =>
+                  setClub(event.target.value)
+                }
+              >
+                <option value="all">
+                  {t.compareAllTeams}
+                </option>
+
+                {[...teams]
+                  .sort((a, b) =>
+                    a.name.localeCompare(
+                      b.name,
+                      getLocale(language),
+                    ),
+                  )
+                  .map((team) => (
+                    <option key={team.id} value={team.name}>
+                      {team.name}
+                    </option>
+                  ))}
+              </select>
+            </label>
+
+            <label>
+              {t.positionLabel}
+
+              <select
+                value={position}
+                onChange={(event) =>
+                  setPosition(
+                    event.target.value as PositionFilter,
+                  )
+                }
+              >
+                <option value="all">{t.allPositions}</option>
+                <option value="GK">{t.goalkeeperPosition}</option>
+                <option value="DEF">{t.defenderPosition}</option>
+                <option value="MID">{t.midfielderPosition}</option>
+                <option value="ATT">{t.forwardPosition}</option>
+              </select>
+            </label>
+          </div>
+
+          <label className="compare-picker-search">
+            {t.searchPlayerLabel}
+
+            <input
+              type="search"
+              value={search}
+              placeholder={t.searchPlayerByName}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
+            />
+          </label>
+
+          <p className="compare-picker-count" role="status">
+            {filteredPlayers.length}{" "}
+            {filteredPlayers.length === 1 ? t.player : t.players}
+          </p>
+
+          <div className="compare-picker-list">
+            {filteredPlayers.map((player) => (
+              <button
+                type="button"
+                key={player.id}
+                className="compare-picker-option"
+                aria-pressed={String(player.id) === selectedId}
+                onClick={() => {
+                  onSelect(String(player.id));
+                  setSearch("");
+                  closeSelector();
+                }}
+              >
+                {teamLogos[player.team] && (
+                  <img
+                    src={teamLogos[player.team]}
+                    alt=""
+                  />
+                )}
+
+                <span className="compare-picker-identity">
+                  <strong>
+                    {player.firstname} {player.lastname}
+                  </strong>
+                  <small>{player.team}</small>
+                </span>
+
+                <span className="compare-picker-position">
+                  {player.position}
+                </span>
+              </button>
+            ))}
+
+            {filteredPlayers.length === 0 && (
+              <p>{t.noPlayersMatchSearch}</p>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 export default function PlayersCompare({
   playerList,
   teams,
@@ -17,20 +234,8 @@ export default function PlayersCompare({
 }: PlayersCompareProps) {
   const t = translations[language];
 
-  const [selectedTeam, setSelectedTeam] = useState("all");
   const [playerOneId, setPlayerOneId] = useState("");
   const [playerTwoId, setPlayerTwoId] = useState("");
-
-  const filteredPlayers = playerList
-    .filter(
-      (player) =>
-        selectedTeam === "all" || player.team === selectedTeam,
-    )
-    .sort((a, b) =>
-      `${a.firstname} ${a.lastname}`.localeCompare(
-        `${b.firstname} ${b.lastname}`,
-      ),
-    );
 
   const playerOne = playerList.find(
     (player) => String(player.id) === playerOneId,
@@ -83,8 +288,7 @@ export default function PlayersCompare({
   ] as const;
 
   const showGoalkeeperStats =
-    playerOne?.position === "GK" ||
-    playerTwo?.position === "GK";
+    playerOne?.position === "GK" || playerTwo?.position === "GK";
 
   const visibleGroups = statisticGroups.filter(
     (group) => group.id !== "keepers" || showGoalkeeperStats,
@@ -97,91 +301,26 @@ export default function PlayersCompare({
         <p>{t.playersCompareDescription}</p>
       </header>
 
-      <section className="compare-filters">
-        <label>
-          {t.compareSelectTeam}
-          <select
-            value={selectedTeam}
-            onChange={(event) => {
-              setSelectedTeam(event.target.value);
-              setPlayerOneId("");
-              setPlayerTwoId("");
-            }}
-          >
-            <option value="all">{t.compareAllTeams}</option>
-
-            {teams
-              .slice()
-              .sort((a, b) => a.name.localeCompare(b.name))
-              .map((team) => (
-                <option key={team.id} value={team.name}>
-                  {team.name}
-                </option>
-              ))}
-          </select>
-        </label>
-      </section>
-
       <div className="compare-selectors">
-        <div className="compare-player-select">
-          <h2>{t.comparePlayerOne}</h2>
+        <PlayerSelector
+          title={t.comparePlayerOne}
+          playerList={playerList}
+          teams={teams}
+          language={language}
+          selectedId={playerOneId}
+          excludedId={playerTwoId}
+          onSelect={setPlayerOneId}
+        />
 
-          <select
-            aria-label={t.comparePlayerOne}
-            value={playerOneId}
-            onChange={(event) =>
-              setPlayerOneId(event.target.value)
-            }
-          >
-            <option value="">
-              {t.compareSelectPlayer}
-            </option>
-
-            {filteredPlayers
-              .filter(
-                (player) => String(player.id) !== playerTwoId,
-              )
-              .map((player) => (
-                <option
-                  key={player.id}
-                  value={String(player.id)}
-                >
-                  {player.firstname} {player.lastname} -{" "}
-                  {player.position} - {player.team}
-                </option>
-              ))}
-          </select>
-        </div>
-
-        <div className="compare-player-select">
-          <h2>{t.comparePlayerTwo}</h2>
-
-          <select
-            aria-label={t.comparePlayerTwo}
-            value={playerTwoId}
-            onChange={(event) =>
-              setPlayerTwoId(event.target.value)
-            }
-          >
-            <option value="">
-              {t.compareSelectPlayer}
-            </option>
-
-            {filteredPlayers
-              .filter(
-                (player) => String(player.id) !== playerOneId,
-              )
-              .map((player) => (
-                <option
-                  key={player.id}
-                  value={String(player.id)}
-                >
-                  {player.firstname} {player.lastname} -{" "}
-                  {player.position} - {player.team}
-                </option>
-              ))}
-          </select>
-        </div>
+        <PlayerSelector
+          title={t.comparePlayerTwo}
+          playerList={playerList}
+          teams={teams}
+          language={language}
+          selectedId={playerTwoId}
+          excludedId={playerOneId}
+          onSelect={setPlayerTwoId}
+        />
       </div>
 
       {playerOne && playerTwo ? (
@@ -228,35 +367,23 @@ export default function PlayersCompare({
 
           <div className="compare-statistics">
             {visibleGroups.map((group) => (
-              <section
-                className="compare-stat-group"
-                key={group.id}
-              >
-                <h3 className="compare-stat-group-title">
-                  {group.label}
-                </h3>
+              <section className="compare-stat-group" key={group.id}>
+                <h3 className="compare-stat-group-title">{group.label}</h3>
 
                 {group.statistics.map((stat) => {
                   const valueOne =
-                    group.id === "keepers" &&
-                    playerOne.position !== "GK"
+                    group.id === "keepers" && playerOne.position !== "GK"
                       ? null
-                      : playerOne[stat.key] ?? null;
+                      : (playerOne[stat.key] ?? null);
 
                   const valueTwo =
-                    group.id === "keepers" &&
-                    playerTwo.position !== "GK"
+                    group.id === "keepers" && playerTwo.position !== "GK"
                       ? null
-                      : playerTwo[stat.key] ?? null;
+                      : (playerTwo[stat.key] ?? null);
 
-                  const maxValue = Math.max(
-                    valueOne ?? 0,
-                    valueTwo ?? 0,
-                    1,
-                  );
+                  const maxValue = Math.max(valueOne ?? 0, valueTwo ?? 0, 1);
 
-                  const canCompare =
-                    valueOne !== null && valueTwo !== null;
+                  const canCompare = valueOne !== null && valueTwo !== null;
 
                   const percentageOne = canCompare
                     ? (valueOne / maxValue) * 100
@@ -267,28 +394,20 @@ export default function PlayersCompare({
                     : 0;
 
                   return (
-                    <div
-                      className="compare-stat-row"
-                      key={stat.key}
-                    >
+                    <div className="compare-stat-row" key={stat.key}>
                       <div className="compare-stat-header">
                         <span className="compare-value-one">
                           {valueOne ?? "—"}
                         </span>
 
-                        <span className="compare-stat-label">
-                          {stat.label}
-                        </span>
+                        <span className="compare-stat-label">{stat.label}</span>
 
                         <span className="compare-value-two">
                           {valueTwo ?? "—"}
                         </span>
                       </div>
 
-                      <div
-                        className="compare-stat-bars"
-                        aria-hidden="true"
-                      >
+                      <div className="compare-stat-bars" aria-hidden="true">
                         <div className="compare-bar-track compare-bar-left">
                           <div
                             className="compare-bar-fill compare-fill-one"

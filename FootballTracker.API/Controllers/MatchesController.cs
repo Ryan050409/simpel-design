@@ -448,7 +448,7 @@ public class MatchesController : ControllerBase
         }
 
         var oldValues = JsonSerializer.Serialize(match);
-        LogMatch("Create", match.Id, null, JsonSerializer.Serialize(match));
+        LogMatch("Delete", match.Id, null, JsonSerializer.Serialize(match));
 
         _context.Matches.Remove(match);
 
