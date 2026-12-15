@@ -26,7 +26,12 @@ function getPositionGroup(position: PlayerPosition) {
 
 function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
   const t = translations[language];
-
+  const positionGroups = [
+    { id: "goalkeeper", label: t.clubSquadGoalkeepers },
+    { id: "defender", label: t.clubSquadDefenders },
+    { id: "midfielder", label: t.clubSquadMidfielders },
+    { id: "attacker", label: t.clubSquadAttackers },
+  ] as const;
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -378,49 +383,81 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                   </span>
                 </div>
                 {viewMode === "list" ? (
-                  <ul className="players-squad-list">
-                    {teamPlayers.map((player) => (
-                      <li
-                        key={player.id}
-                        className={`player-squad-row position-${getPositionGroup(player.position)}`}
-                      >
-                        <span className="player-squad-identity">
-                          <strong>
-                            {player.firstname} {player.lastname}
-                          </strong>
+                  <div className="players-soud-groups">
+                    {positionGroups.map((group) => {
+                      const groupPlayers = teamPlayers.filter(
+                        (player) =>
+                          getPositionGroup(player.position) === group.id,
+                      );
 
-                          <span className="player-squad-meta">
-                            #{player.number}
-                            <span className="player-list-position">
-                              {player.position}
-                            </span>
-                          </span>
-                        </span>
+                      if (groupPlayers.length === 0) return null;
 
-                        <span className="player-squad-stats">
-                          <span>
-                            <small>{t.matchesStat}</small>
-                            <strong>{player.matches ?? "—"}</strong>
-                          </span>
-
-                          <span>
-                            <small>{t.minutesStat}</small>
-                            <strong>{player.minutesPlayed ?? "—"}</strong>
-                          </span>
-                        </span>
-
-                        <button
-                          type="button"
-                          className="player-squad-action"
-                          onClick={() => setSelectedPlayer(player)}
-                          aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
+                      return (
+                        <section
+                          key={group.id}
+                          className={`players-squad-group position-${group.id}`}
                         >
-                          {t.playerDetails}
-                          <span aria-hidden="true">→</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                          <div className="players-squad-group-heading">
+                            <h3>{group.label}</h3>
+
+                            <div
+                              className="players-squad-column-labels"
+                              aria-hidden="true"
+                            >
+                              <span>{t.matchesStat}</span>
+                              <span>{t.minutesStat}</span>
+                            </div>
+                          </div>
+
+                          <ul className="players-squad-list">
+                            {groupPlayers.map((player) => (
+                              <li key={player.id} className="player-squad-row">
+                                <span className="player-squad-identity">
+                                  <span className="player-squad-number">
+                                    {player.number}
+                                  </span>
+
+                                  <span className="player-squad-name">
+                                    <strong>
+                                      {player.firstname} {player.lastname}
+                                    </strong>
+
+                                    <span className="player-list-position">
+                                      {player.position}
+                                    </span>
+                                  </span>
+                                </span>
+
+                                <span className="okayer-squad-stats">
+                                  <span>
+                                    <small> {t.matchesStat}</small>
+                                    <strong>{player.matches ?? "-"}</strong>
+                                  </span>
+
+                                  <span>
+                                    <small>{t.minutesStat}</small>
+                                    <strong>
+                                      {player.minutesPlayed ?? "-"}
+                                    </strong>
+                                  </span>
+                                </span>
+
+                                <button
+                                  type="button"
+                                  className="player-squad-action"
+                                  onClick={() => setSelectedPlayer(player)}
+                                  aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
+                                >
+                                  {t.playerDetails}
+                                  <span aria-hidden="true">→</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        </section>
+                      );
+                    })}
+                  </div>
                 ) : (
                   <div className="players players-cards">
                     {teamPlayers.map((player) => (

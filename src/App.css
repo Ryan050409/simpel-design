@@ -7001,7 +7001,49 @@ a:focus-visible {
   height: 28px;
 }
 /* Spelerspagina - lijstweergave */
+.players-squad-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
 
+.players-squad-group {
+  min-width: 0;
+}
+
+.players-squad-group-heading {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--secondary-background);
+  color: var(--position-color, var(--accent));
+  border: 1px solid var(--border-color);
+  box-shadow: inset 3px 0 var(--position-color);
+  border-radius: 12px 12px 0 0;
+}
+
+.players-squad-group-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.players-squad-column-labels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  color: var(--muted-text-color);
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .players-squad-list {
   width: 100%;
   min-width: 0;
@@ -7010,7 +7052,8 @@ a:focus-visible {
   list-style: none;
   background: var(--card-background);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
 }
 
 .players-squad-list li + li {
@@ -7036,18 +7079,33 @@ a:focus-visible {
 
 
 .player-squad-identity {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.player-squad-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--secondary-background);
+  color: var(--muted-text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-squad-name {
   display: flex;
   flex-direction: column;
   gap: 5px;
   min-width: 0;
-}
-
-.player-squad-meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted-text-color);
-  font-size: 12px;
 }
 
 .player-list-position {
@@ -7094,7 +7152,27 @@ a:focus-visible {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
+@media (min-width: 641px) {
+  .player-squad-stats small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
+@media (max-width: 640px) {
+  .players-squad-group-heading {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .players-squad-column-labels {
+    display: none;
+  }
+}
 @media (max-width: 640px) {
   .players-page .player-squad-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
