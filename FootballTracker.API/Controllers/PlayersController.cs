@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using FootballTracker.API.Services;
 using System.Security.Claims;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace TodoApi.Controllers
 {
@@ -79,14 +80,16 @@ namespace TodoApi.Controllers
         [HttpGet]
         public ActionResult<List<Player>> GetPlayers()
         {
-            return _context.Players.ToList();
+            return _context.Players.AsNoTracking().ToList();
         }
 
         // Eén speler ophalen op basis van ID
         [HttpGet("{id}")]
         public ActionResult<Player> GetPlayer(int id)
         {
-            var player = _context.Players.Find(id);
+            var player = _context.Players
+                .AsNoTracking()
+                .FirstOrDefault(p => p.Id == id);
 
             if (player == null)
             {
@@ -95,7 +98,6 @@ namespace TodoApi.Controllers
 
             return Ok(player);
         }
-
         // Nieuwe speler toevoegen
         [Authorize(Roles = "Admin")]
         [HttpPost]

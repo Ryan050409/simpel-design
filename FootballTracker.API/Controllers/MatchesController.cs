@@ -22,6 +22,25 @@ public class MatchesController : ControllerBase
         _context = context;
         _auditLogService = auditLogService;
     }
+    private void LogMatch(
+    string action,
+    int matchId,
+    string? oldValues,
+    string? newValues)
+    {
+        _auditLogService.AddLog(
+            userId: User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? string.Empty,
+            userEmail: User.FindFirstValue(ClaimTypes.Email)
+                ?? User.Identity?.Name
+                ?? string.Empty,
+            action: action,
+            entityType: "Match",
+            entityId: matchId,
+            oldValues: oldValues,
+            newValues: newValues
+        );
+    }
     private static string NormalizeTeamName(string name)
     {
         var normalized = string.Concat(
@@ -46,14 +65,18 @@ public class MatchesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Match>>> GetMatches()
     {
-        return await _context.Matches.ToListAsync();
+        return await _context.Matches
+            .AsNoTracking()
+            .ToListAsync();
     }
 
     // GET: api/Matches/5
     [HttpGet("{id}")]
     public async Task<ActionResult<Match>> GetMatch(int id)
     {
-        var match = await _context.Matches.FindAsync(id);
+        var match = await _context.Matches
+            .AsNoTracking()
+            .FirstOrDefaultAsync(m => m.Id == id);
 
         if (match == null)
         {
@@ -190,22 +213,7 @@ public class MatchesController : ControllerBase
         _context.Matches.Add(match);
         await _context.SaveChangesAsync();
 
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? string.Empty;
-
-        var userEmail = User.FindFirstValue(ClaimTypes.Email)
-            ?? User.Identity?.Name
-            ?? string.Empty;
-
-        _auditLogService.AddLog(
-            userId: userId,
-            userEmail: userEmail,
-            action: "Create",
-            entityType: "Match",
-            entityId: match.Id,
-            oldValues: null,
-            newValues: JsonSerializer.Serialize(match)
-        );
+        LogMatch("Create", match.Id, null, JsonSerializer.Serialize(match));
 
         await _context.SaveChangesAsync();
 
@@ -233,24 +241,9 @@ public class MatchesController : ControllerBase
         _context.Matches.AddRange(matches);
         await _context.SaveChangesAsync();
 
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? string.Empty;
-
-        var userEmail = User.FindFirstValue(ClaimTypes.Email)
-            ?? User.Identity?.Name
-            ?? string.Empty;
-
         foreach (var match in matches)
         {
-            _auditLogService.AddLog(
-                userId: userId,
-                userEmail: userEmail,
-                action: "BulkCreate",
-                entityType: "Match",
-                entityId: match.Id,
-                oldValues: null,
-                newValues: JsonSerializer.Serialize(match)
-            );
+            LogMatch("BulkCreate", match.Id, null, JsonSerializer.Serialize(match));
         }
 
         await _context.SaveChangesAsync();
@@ -424,22 +417,7 @@ public class MatchesController : ControllerBase
             return NoContent();
         }
 
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? string.Empty;
-
-        var userEmail = User.FindFirstValue(ClaimTypes.Email)
-            ?? User.Identity?.Name
-            ?? string.Empty;
-
-        _auditLogService.AddLog(
-            userId: userId,
-            userEmail: userEmail,
-            action: "Update",
-            entityType: "Match",
-            entityId: id,
-            oldValues: oldValues,
-            newValues: newValues
-        );
+        LogMatch("Update", id, oldValues, newValues);
 
         try
         {
@@ -470,23 +448,7 @@ public class MatchesController : ControllerBase
         }
 
         var oldValues = JsonSerializer.Serialize(match);
-
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? string.Empty;
-
-        var userEmail = User.FindFirstValue(ClaimTypes.Email)
-            ?? User.Identity?.Name
-            ?? string.Empty;
-
-        _auditLogService.AddLog(
-            userId: userId,
-            userEmail: userEmail,
-            action: "Delete",
-            entityType: "Match",
-            entityId: id,
-            oldValues: oldValues,
-            newValues: null
-        );
+        LogMatch("Create", match.Id, null, JsonSerializer.Serialize(match));
 
         _context.Matches.Remove(match);
 

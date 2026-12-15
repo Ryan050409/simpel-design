@@ -17,7 +17,8 @@ public class ClubHistoryController : ControllerBase
 {
     private readonly FootballTrackerContext _context;
     private readonly AuditLogService _auditLogService;
-
+    private static readonly string[] SupportedLanguages =
+    ["nl", "en", "de", "fr", "sp", "pt"];
     public ClubHistoryController(
         FootballTrackerContext context,
         AuditLogService auditLogService)
@@ -117,7 +118,7 @@ public class ClubHistoryController : ControllerBase
         {
             if (input.Translations.Any(t =>
                     t == null ||
-                    !supportedLanguages.Contains(t.Language)) ||
+                   !SupportedLanguages.Contains(t.Language)) ||
                 input.Translations
                     .Select(t => t.Language)
                     .Distinct()
@@ -587,7 +588,7 @@ public class ClubHistoryController : ControllerBase
             input.Translations.Count == 0 ||
             input.Translations.Any(t =>
                 t == null ||
-                !supportedLanguages.Contains(t.Language) ||
+                !SupportedLanguages.Contains(t.Language) ||
                 string.IsNullOrWhiteSpace(t.Description)) ||
             input.Translations.Select(t => t.Language)
                 .Distinct().Count() != input.Translations.Count)
@@ -749,7 +750,7 @@ public class ClubHistoryController : ControllerBase
             input.Translations.Count == 0 ||
             input.Translations.Any(t =>
                 t == null ||
-                !supportedLanguages.Contains(t.Language) ||
+              !SupportedLanguages.Contains(t.Language) ||
                 string.IsNullOrWhiteSpace(t.Title)) ||
             input.Translations.Select(t => t.Language)
                 .Distinct().Count() != input.Translations.Count)

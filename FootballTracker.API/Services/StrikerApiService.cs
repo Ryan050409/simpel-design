@@ -47,9 +47,9 @@ public class StrikerApiService
                 offset
             };
 
-            var response = await _httpClient.PostAsJsonAsync(
-                "v1/list_games",
-                request);
+            using var response = await _httpClient.PostAsJsonAsync(
+    "v1/list_games",
+    request);
 
             response.EnsureSuccessStatusCode();
 

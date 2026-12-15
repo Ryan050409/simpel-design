@@ -29,7 +29,7 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
             .OnDelete(DeleteBehavior.SetNull);
 
         builder.Entity<ClubProfile>()
-            .HasOne(trophy => trophy.Team)
+            .HasOne(profile => profile.Team)
             .WithOne()
             .HasForeignKey<ClubProfile>(profile => profile.TeamId)
             .OnDelete(DeleteBehavior.Cascade);
@@ -102,7 +102,7 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
     public DbSet<Match> Matches { get; set; } = null!;
     public DbSet<AuditLog> AuditLogs { get; set; } = null!;
     public DbSet<ClubProfile> ClubProfiles { get; set; } = null!;
-    public DbSet<ClubTrophy> ClubTrophies{ get; set; } = null!;
+    public DbSet<ClubTrophy> ClubTrophies { get; set; } = null!;
     public DbSet<ClubProfileTranslation> ClubProfileTranslations
     { get; set; } = null!;
     public DbSet<ClubMilestone> ClubMilestones { get; set; } = null!;

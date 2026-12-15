@@ -27,6 +27,7 @@ const translationCatalog = {
     password: "Wachtwoord",
     loginFailed: "Inloggen mislukt. Controleer je e-mailadres en wachtwoord.",
     passwordMismatch: "De wachtwoorden komen niet overeen.",
+    passwordTooShort: "Het wachtwoord moet minimaal 8 tekens bevatten.",
     registrationInvalid:
       "Ongeldige registratiegegevens of het account bestaat al.",
     registrationFailed: "Registreren is mislukt.",
@@ -946,6 +947,7 @@ const translationCatalog = {
     password: "Password",
     loginFailed: "Sign-in failed. Check your email address and password.",
     passwordMismatch: "The passwords do not match.",
+    passwordTooShort: "The password must contain at least 8 characters.",
     registrationInvalid:
       "Invalid registration details or the account already exists.",
     registrationFailed: "Registration failed.",
@@ -2075,6 +2077,7 @@ const translationCatalog = {
     password: "Passwort",
     loginFailed: "Anmeldung fehlgeschlagen. Überprüfe deine E-Mail-Adresse und dein Passwort.",
     passwordMismatch: "Die Passwörter stimmen nicht überein.",
+    passwordTooShort: "Das Passwort muss mindestens 8 Zeichen lang sein.",
     registrationInvalid:
       "Ungültige Registrierungsdaten oder das Konto existiert bereits.",
     registrationFailed: "Die Registrierung ist fehlgeschlagen.",
@@ -2793,6 +2796,7 @@ const translationCatalog = {
     password: "Mot de passe",
     loginFailed: "La connexion a échoué. Vérifiez votre adresse e-mail et votre mot de passe.",
     passwordMismatch: "Les mots de passe ne correspondent pas.",
+    passwordTooShort: "Le mot de passe doit contenir au moins 8 caractères.",
     registrationInvalid:
       "Informations d'inscription invalides ou compte déjà existant.",
     registrationFailed: "L'inscription a échoué.",
@@ -3720,6 +3724,7 @@ const translationCatalog = {
     password: "Contraseña",
     loginFailed: "No se pudo iniciar sesión. Comprueba tu correo electrónico y contraseña.",
     passwordMismatch: "Las contraseñas no coinciden.",
+    passwordTooShort: "La contraseña debe tener al menos 8 caracteres.",
     registrationInvalid: "Datos de registro no válidos o la cuenta ya existe.",
     registrationFailed: "El registro ha fallado.",
     registrationRateLimited: "Demasiados intentos de registro. Inténtalo de nuevo en un minuto.",
@@ -4632,6 +4637,7 @@ const translationCatalog = {
     password: "Palavra-passe",
     loginFailed: "Não foi possível iniciar sessão. Verifique o seu e-mail e a palavra-passe.",
     passwordMismatch: "As palavras-passe não coincidem.",
+    passwordTooShort: "A palavra-passe deve ter pelo menos 8 caracteres.",
     registrationInvalid: "Dados de registo inválidos ou a conta já existe.",
     registrationFailed: "O registo falhou.",
     registrationRateLimited: "Demasiadas tentativas de registo. Tente novamente dentro de um minuto.",

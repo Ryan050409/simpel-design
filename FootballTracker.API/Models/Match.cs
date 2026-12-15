@@ -24,7 +24,7 @@ public class Match : IValidatableObject
     public string? Venue { get; set; }
 
     public string? City { get; set; }
-
+    [Range(0, int.MaxValue)] 
     public int? Attendance { get; set; }
     public string? HomeLineup { get; set; }
     public string? AwayLineup { get; set; }

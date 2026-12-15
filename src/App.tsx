@@ -422,7 +422,10 @@ function AppContent() {
 
     setRegistrationError("");
     setRegistrationSuccess(false);
-
+    if(loginPassword.length < 8) { 
+      setRegistrationError(t.passwordTooShort);
+      return;
+    }
     if (loginPassword !== confirmPassword) {
       setRegistrationError(t.passwordMismatch);
       return;

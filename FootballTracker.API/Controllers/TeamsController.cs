@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using FootballTracker.API.Services;
 using System.Security.Claims;
 using System.Text.Json;
-
+using Microsoft.EntityFrameworkCore;
 namespace TodoApi.Controllers
 {
     [ApiController]
@@ -32,7 +32,7 @@ namespace TodoApi.Controllers
         [HttpGet]
         public ActionResult<List<Team>> GetTeams()
         {
-            return _context.Teams.ToList();
+            return _context.Teams.AsNoTracking().ToList();
         }
 
         [HttpGet("{id}")]
