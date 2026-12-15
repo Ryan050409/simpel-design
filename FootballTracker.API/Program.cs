@@ -6,8 +6,6 @@ using FootballTracker.API.Services;
 using Microsoft.AspNetCore.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddHttpClient();
 builder.Services.AddHttpClient<StrikerApiService>();
 
 var connectionString =
@@ -58,8 +56,6 @@ builder.Services.AddRateLimiter(options =>
                 }));
 });
 var app = builder.Build();
-
-Console.WriteLine($"Environment: {app.Environment.EnvironmentName}");
 
 if (app.Environment.IsDevelopment())
 {
@@ -221,26 +217,6 @@ app.MapPut("/api/auth/preferences", async (
 
     return Results.NoContent();
 }).RequireAuthorization();
-app.MapGet("/api/auth/users/{email}", async (
-    string email,
-    UserManager<IdentityUser> userManager) =>
-{
-    var user = await userManager.FindByEmailAsync(email);
-
-    if (user == null)
-    {
-        return Results.NotFound("Gebruiker niet gevonden.");
-    }
-
-    var roles = await userManager.GetRolesAsync(user);
-
-    return Results.Ok(new
-    {
-        user.Id,
-        user.Email,
-        Roles = roles
-    });
-}).RequireAuthorization(policy => policy.RequireRole("Admin"));
 
 using (var scope = app.Services.CreateScope())
 {
@@ -253,7 +229,16 @@ using (var scope = app.Services.CreateScope())
     {
         if (!await roleManager.RoleExistsAsync(role))
         {
-            await roleManager.CreateAsync(new IdentityRole(role));
+            var result = await roleManager.CreateAsync(new IdentityRole(role));
+
+            if (!result.Succeeded)
+            {
+                var errors = string.Join("; ",
+                    result.Errors.Select(error => error.Description));
+
+                throw new InvalidOperationException(
+                    $"Failed to create role '{role}': {errors}");
+            }
         }
     }
 }

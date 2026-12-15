@@ -97,8 +97,6 @@ public class FootballTrackerContext : IdentityDbContext<IdentityUser>
             .HasForeignKey(translation => translation.LegendId)
             .OnDelete(DeleteBehavior.Cascade);
     }
-
-    public DbSet<TodoItem> TodoItems { get; set; } = null!;
     public DbSet<Team> Teams { get; set; } = null!;
     public DbSet<Player> Players { get; set; } = null!;
     public DbSet<Match> Matches { get; set; } = null!;

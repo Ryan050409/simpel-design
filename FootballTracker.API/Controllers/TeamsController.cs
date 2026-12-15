@@ -93,65 +93,7 @@ namespace TodoApi.Controllers
             );
         }
 
-        [Authorize(Roles = "Admin")]
-        [HttpPut("{id}")]
-        public IActionResult UpdateTeam(int id, Team updatedTeam)
-        {
-            var team = _context.Teams.Find(id);
-
-            if (team == null)
-            {
-                return NotFound();
-            }
-            updatedTeam.Name = updatedTeam.Name.Trim();
-
-            if (updatedTeam.Name.Length < 2)
-            {
-                return BadRequest("Ongeldige clubnaam.");
-            }
-
-            if (_context.Teams.Any(t =>
-                t.Id != id &&
-                t.Name.Trim().ToUpper() == updatedTeam.Name.ToUpper()))
-            {
-                return Conflict("Deze club bestaat al.");
-            }
-            if (team.Name != updatedTeam.Name &&
-    HasLinkedData(team.Name))
-            {
-                return Conflict(
-                    "Deze club heeft gekoppelde spelers of wedstrijden.");
-            }
-            var oldValues = JsonSerializer.Serialize(team);
-
-            team.Name = updatedTeam.Name;
-            team.LogoPath = updatedTeam.LogoPath;
-
-            var newValues = JsonSerializer.Serialize(team);
-
-            if (oldValues == newValues)
-            {
-                return Ok(team);
-            }
-
-            _auditLogService.AddLog(
-                userId: User.FindFirstValue(ClaimTypes.NameIdentifier)
-                    ?? string.Empty,
-                userEmail: User.FindFirstValue(ClaimTypes.Email)
-                    ?? User.Identity?.Name
-                    ?? string.Empty,
-                action: "Update",
-                entityType: "Team",
-                entityId: team.Id,
-                oldValues: oldValues,
-                newValues: newValues
-            );
-
-            _context.SaveChanges();
-
-            return Ok(team);
-        }
-
+      
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public IActionResult DeleteTeam(int id)
