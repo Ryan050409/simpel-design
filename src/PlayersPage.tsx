@@ -383,7 +383,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                   </span>
                 </div>
                 {viewMode === "list" ? (
-                  <div className="players-soud-groups">
+                  <div className="players-squad-groups">
                     {positionGroups.map((group) => {
                       const groupPlayers = teamPlayers.filter(
                         (player) =>
@@ -428,7 +428,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                                   </span>
                                 </span>
 
-                                <span className="okayer-squad-stats">
+                                <span className="player-squad-stats">
                                   <span>
                                     <small> {t.matchesStat}</small>
                                     <strong>{player.matches ?? "-"}</strong>
@@ -611,7 +611,14 @@ export function PlayerDetails({
   onClose,
 }: PlayerDetailsProps) {
   const t = translations[language];
+  const positionGroup = getPositionGroup(selectedPlayer.position);
 
+  const positionLabels = {
+    goalkeeper: t.goalkeeperPosition,
+    defender: t.defenderPosition,
+    midfielder: t.midfielderPosition,
+    attacker: t.forwardPosition,
+  };
   const sections = [
     {
       id: "general",
@@ -720,15 +727,31 @@ export function PlayerDetails({
         </button>
 
         <div className="player-details-header">
+          <div className="player-details-shirt">
+            <svg viewBox="0 0 90 90" aria-hidden="true">
+              <path
+                d="M29 12 L13 19 L3 39 L19 48 L27 36 L27 78 L63 78 L63 36 L71 48 L87 39 L77 19 L61 12 Q45 27 29 12Z"
+                className="player-shirt-shape"
+              />
+
+              <text
+                x="45"
+                y="58"
+                textAnchor="middle"
+                className="player-shirt-number"
+              >
+                {selectedPlayer.number}
+              </text>
+            </svg>
+
+            <span className="player-details-shirt-label">{t.playerNumber}</span>
+          </div>
+
           <div className="player-details-info">
             <div className="player-details-name-row">
               <h2 id="player-details-title">
                 {selectedPlayer.firstname} {selectedPlayer.lastname}
               </h2>
-
-              <span className="player-details-number">
-                #{selectedPlayer.number}
-              </span>
             </div>
 
             <div className="player-card-club player-details-team">
@@ -740,7 +763,7 @@ export function PlayerDetails({
             </div>
 
             <span className="player-details-position">
-              {selectedPlayer.position}
+              {selectedPlayer.position} · {positionLabels[positionGroup]}
             </span>
           </div>
         </div>

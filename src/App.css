@@ -7383,13 +7383,23 @@ a:focus-visible {
 
 .player-details-header {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 96px minmax(0, 1fr);
   align-items: center;
-  gap: 24px;
-  padding-right: 35px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border-color);
-  margin-bottom: 20px;
+  gap: 20px;
+  padding: 18px 48px 18px 18px;
+  margin-bottom: 24px;
+  background: linear-gradient(
+    110deg,
+    color-mix(
+      in srgb,
+      var(--position-color) 8%,
+      var(--card-background)
+    ),
+    var(--card-background)
+  );
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--position-color);
+  border-radius: 12px;
 }
 
 .player-details-info {
@@ -7402,13 +7412,41 @@ a:focus-visible {
   gap: 10px;
 }
 
-.player-details-number {
-  padding: 4px 8px;
-  border-radius: 6px;
+.player-details-shirt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
   background: var(--secondary-background);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.player-details-shirt svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.player-shirt-shape {
+  fill: var(--card-background);
+  stroke: var(--position-color);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.player-shirt-number {
+  fill: var(--text-color);
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.player-details-shirt-label {
   color: var(--muted-text-color);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 11px;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .player-details-team {
@@ -7698,9 +7736,19 @@ a:focus-visible {
   }
 
   .player-details-header {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+.player-details-name-row h2 {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.player-details-shirt {
+  padding: 5px;
+}
   .players-filter-panel .player-filters {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
