@@ -379,11 +379,10 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                 </div>
                 {viewMode === "list" ? (
                   <ul className="players-squad-list">
-                    <div className="player-squad-row">
                     {teamPlayers.map((player) => (
                       <li
                         key={player.id}
-                        className={`position-${getPositionGroup(player.position)}`}
+                        className={`player-squad-row position-${getPositionGroup(player.position)}`}
                       >
                         <span className="player-squad-identity">
                           <strong>
@@ -409,19 +408,18 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                             <strong>{player.minutesPlayed ?? "—"}</strong>
                           </span>
                         </span>
+
                         <button
                           type="button"
+                          className="player-squad-action"
                           onClick={() => setSelectedPlayer(player)}
                           aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
                         >
-                          <span className="player-squad-action">
-                            {t.playerDetails}
-                            <span aria-hidden="true">→</span>
-                          </span>
+                          {t.playerDetails}
+                          <span aria-hidden="true">→</span>
                         </button>
                       </li>
                     ))}
-                    </div>
                   </ul>
                 ) : (
                   <div className="players players-cards">
