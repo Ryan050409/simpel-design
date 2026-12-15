@@ -87,13 +87,14 @@ public class MatchesController : ControllerBase
         }
 
         var existingMatches = await query
-            .Select(match => new { match.Home, match.Away })
+            .Select(match => new { match.Home, match.Away, match.Matchday })
             .ToListAsync();
 
         var existingPairs = existingMatches
             .Select(match => (
                 NormalizeTeamName(match.Home),
-                NormalizeTeamName(match.Away)
+                NormalizeTeamName(match.Away),
+                match.Matchday
             ))
             .ToHashSet();
 
@@ -101,7 +102,8 @@ public class MatchesController : ControllerBase
         {
             var pair = (
                 NormalizeTeamName(match.Home),
-                NormalizeTeamName(match.Away)
+                NormalizeTeamName(match.Away),
+                match.Matchday
             );
 
             if (!existingPairs.Add(pair))
