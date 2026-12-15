@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import type { Player, Team, PlayerPosition } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
@@ -70,9 +69,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
     .filter((player) => {
       const fullName = `${player.firstname} ${player.lastname}`.toLowerCase();
 
-      const matchesSearch = fullName.includes(
-        searchTerm.toLowerCase().trim(),
-      );
+      const matchesSearch = fullName.includes(searchTerm.toLowerCase().trim());
 
       const matchesPosition =
         positionFilter === "all" || player.position === positionFilter;
@@ -171,9 +168,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
 
         <div className="player-filters">
           <div className="player-search">
-            <label htmlFor="player-search-input">
-              {t.searchPlayerLabel}
-            </label>
+            <label htmlFor="player-search-input">{t.searchPlayerLabel}</label>
 
             <input
               id="player-search-input"
@@ -185,9 +180,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           </div>
 
           <div className="player-filter">
-            <label htmlFor="player-position-filter">
-              {t.filterByPosition}
-            </label>
+            <label htmlFor="player-position-filter">{t.filterByPosition}</label>
 
             <select
               id="player-position-filter"
@@ -228,9 +221,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           </div>
 
           <div className="player-filter">
-            <label htmlFor="player-sort-order">
-              {t.sortPlayersBy}
-            </label>
+            <label htmlFor="player-sort-order">{t.sortPlayersBy}</label>
 
             <select
               id="player-sort-order"
@@ -247,77 +238,77 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           <div className="player-filter player-team-filter">
             <span id="players-team-filter-label">{t.clubsLabel}</span>
 
-            <details 
-            className="team-multiselect"
-            onKeyDown={(event) => { 
-              if (event.key === "Escape" && event.currentTarget.open) { 
-                event.preventDefault();
-                event.currentTarget.open = false; 
-                event.currentTarget.querySelector("summary")?.focus();
-              }
-            }}
-            > 
-            <summary aria-labelledby="players-team-filter-label players-team-selection"> 
-              <span id="players-team-selection"> 
-                {selectedTeams.length === 0 
-                ? t.compareAllTeams 
-                : selectedTeams.length === 1 
-                ? selectedTeams [0]
-                : t.selectedTeamsCount.replace( 
-                  "{count}",
-                  String(selectedTeams.length)
-                  )}
-                  </span>
-                  </summary> 
+            <details
+              className="team-multiselect"
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && event.currentTarget.open) {
+                  event.preventDefault();
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector("summary")?.focus();
+                }
+              }}
+            >
+              <summary aria-labelledby="players-team-filter-label players-team-selection">
+                <span id="players-team-selection">
+                  {selectedTeams.length === 0
+                    ? t.compareAllTeams
+                    : selectedTeams.length === 1
+                      ? selectedTeams[0]
+                      : t.selectedTeamsCount.replace(
+                          "{count}",
+                          String(selectedTeams.length),
+                        )}
+                </span>
+              </summary>
 
-                  <div className="team-multiselect-options"> 
-                    <input 
-                    type="search"
-                    aria-label={t.searchTeam}
-                    placeholder={t.searchClubPlaceholder}
-                    value={ teamSearchTerm}
-                    onChange={(event) => setTeamSearchTerm(event.target.value)}
-                    /> 
+              <div className="team-multiselect-options">
+                <input
+                  type="search"
+                  aria-label={t.searchTeam}
+                  placeholder={t.searchClubPlaceholder}
+                  value={teamSearchTerm}
+                  onChange={(event) => setTeamSearchTerm(event.target.value)}
+                />
 
-                    {teams 
-                    .filter((team) => 
-                      team.name.toLowerCase().includes( 
-                        teamSearchTerm.toLowerCase().trim(),
-                      ),
-                    )
-                    .sort ((a, b) => 
-                      a.name.localeCompare(b.name, getLocale(language)), 
-                  ) 
-                  .map((team) => ( 
-                    <label key={team.id}> 
-                    <input 
-                    type="checkbox" 
-                    checked={selectedTeams.includes(team.name)}
-                    onChange={() => 
-                      setSelectedTeams ((current) => 
-                        current.includes(team.name)
-                      ? current.filter ((name) => name !== team.name)
-                      : [...current, team.name],
-                    )
-                  }
-                  />
-                  {team.name}
+                {teams
+                  .filter((team) =>
+                    team.name
+                      .toLowerCase()
+                      .includes(teamSearchTerm.toLowerCase().trim()),
+                  )
+                  .sort((a, b) =>
+                    a.name.localeCompare(b.name, getLocale(language)),
+                  )
+                  .map((team) => (
+                    <label key={team.id}>
+                      <input
+                        type="checkbox"
+                        checked={selectedTeams.includes(team.name)}
+                        onChange={() =>
+                          setSelectedTeams((current) =>
+                            current.includes(team.name)
+                              ? current.filter((name) => name !== team.name)
+                              : [...current, team.name],
+                          )
+                        }
+                      />
+                      {team.name}
                     </label>
                   ))}
 
-                  <button 
+                <button
                   type="button"
-                  onClick={() => { 
+                  onClick={() => {
                     setSelectedTeams([]);
-                    setTeamSearchTerm( "");
+                    setTeamSearchTerm("");
                   }}
-                  > 
+                >
                   {t.showAllTeams}
-                  </button>
-                  </div>
+                </button>
+              </div>
             </details>
-            </div>
-            </div>
+          </div>
+        </div>
 
         <div className="players-team-shortcuts">
           <h3>{t.clubsLabel}</h3>
@@ -353,7 +344,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           title="Terug naar boven"
           tabIndex={showScrollTop ? 0 : -1}
         >
-         <ArrowUp aria-hidden="true" />
+          <ArrowUp aria-hidden="true" />
         </button>
       )}
 
@@ -386,129 +377,176 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
                     {teamPlayers.length === 1 ? t.player : t.playerCount}
                   </span>
                 </div>
+                {viewMode === "list" ? (
+                  <ul className="players-squad-list">
+                    <div className="player-squad-row">
+                    {teamPlayers.map((player) => (
+                      <li
+                        key={player.id}
+                        className={`position-${getPositionGroup(player.position)}`}
+                      >
+                        <span className="player-squad-identity">
+                          <strong>
+                            {player.firstname} {player.lastname}
+                          </strong>
 
-                <div className={`players players-${viewMode}`}>
-                  {teamPlayers.map((player) => (
-                    <div
-                      className={`player-card player-card-v2 position-${getPositionGroup(player.position)}`}
-                      key={player.id}
-                    >
-                      <div className="player-card-header">
-                        <div className="player-card-top">
-                          <span className="player-position">
-                            {player.position}
+                          <span className="player-squad-meta">
+                            #{player.number}
+                            <span className="player-list-position">
+                              {player.position}
+                            </span>
                           </span>
-                        </div>
+                        </span>
 
-                        <div className="player-card-identity">
-                          <div className="player-fullname-row">
-                            <h2 className="player-name-v2">
-                              {player.firstname} {player.lastname}
-                            </h2>
+                        <span className="player-squad-stats">
+                          <span>
+                            <small>{t.matchesStat}</small>
+                            <strong>{player.matches ?? "—"}</strong>
+                          </span>
 
-                            <span className="player-number player-number-v2">
-                              #{player.number}
+                          <span>
+                            <small>{t.minutesStat}</small>
+                            <strong>{player.minutesPlayed ?? "—"}</strong>
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPlayer(player)}
+                          aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
+                        >
+                          <span className="player-squad-action">
+                            {t.playerDetails}
+                            <span aria-hidden="true">→</span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                    </div>
+                  </ul>
+                ) : (
+                  <div className="players players-cards">
+                    {teamPlayers.map((player) => (
+                      <div
+                        className={`player-card player-card-v2 position-${getPositionGroup(player.position)}`}
+                        key={player.id}
+                      >
+                        <div className="player-card-header">
+                          <div className="player-card-top">
+                            <span className="player-position">
+                              {player.position}
                             </span>
                           </div>
 
-                          <div className="player-card-club">
-                            {teamLogos[player.team] && (
-                              <img
-                                className="player-card-logo-inline"
-                                src={teamLogos[player.team]}
-                                alt=""
-                                loading="lazy"
-                              />
-                            )}
+                          <div className="player-card-identity">
+                            <div className="player-fullname-row">
+                              <h2 className="player-name-v2">
+                                {player.firstname} {player.lastname}
+                              </h2>
 
-                            <span>{player.team}</span>
+                              <span className="player-number player-number-v2">
+                                #{player.number}
+                              </span>
+                            </div>
+
+                            <div className="player-card-club">
+                              {teamLogos[player.team] && (
+                                <img
+                                  className="player-card-logo-inline"
+                                  src={teamLogos[player.team]}
+                                  alt=""
+                                  loading="lazy"
+                                />
+                              )}
+
+                              <span>{player.team}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="player-stats">
-                        {/* Aanvallers en middenvelders */}
-                        {(
-                          [
-                            "LW",
-                            "RW",
-                            "CF",
-                            "ST",
-                            "CDM",
-                            "CM",
-                            "CAM",
-                            "LM",
-                            "RM",
-                          ] as PlayerPosition[]
-                        ).includes(player.position) && (
-                          <>
-                            <div className="player-stat">
-                              <strong>{player.goals ?? "—"}</strong>
-                              <span>{statLabels.goals}</span>
-                            </div>
+                        <div className="player-stats">
+                          {/* Aanvallers en middenvelders */}
+                          {(
+                            [
+                              "LW",
+                              "RW",
+                              "CF",
+                              "ST",
+                              "CDM",
+                              "CM",
+                              "CAM",
+                              "LM",
+                              "RM",
+                            ] as PlayerPosition[]
+                          ).includes(player.position) && (
+                            <>
+                              <div className="player-stat">
+                                <strong>{player.goals ?? "—"}</strong>
+                                <span>{statLabels.goals}</span>
+                              </div>
 
-                            <div className="player-stat">
-                              <strong>{player.assists ?? "—"}</strong>
-                              <span>{statLabels.assists}</span>
-                            </div>
-                          </>
-                        )}
+                              <div className="player-stat">
+                                <strong>{player.assists ?? "—"}</strong>
+                                <span>{statLabels.assists}</span>
+                              </div>
+                            </>
+                          )}
 
-                        {/* Verdedigers */}
-                        {(
-                          ["CB", "LB", "RB", "LWB", "RWB"] as PlayerPosition[]
-                        ).includes(player.position) && (
-                          <>
-                            <div className="player-stat">
-                              <strong>{player.tackles ?? "—"}</strong>
-                              <span>{statLabels.tackles}</span>
-                            </div>
+                          {/* Verdedigers */}
+                          {(
+                            ["CB", "LB", "RB", "LWB", "RWB"] as PlayerPosition[]
+                          ).includes(player.position) && (
+                            <>
+                              <div className="player-stat">
+                                <strong>{player.tackles ?? "—"}</strong>
+                                <span>{statLabels.tackles}</span>
+                              </div>
 
-                            <div className="player-stat">
-                              <strong>{player.interceptions ?? "—"}</strong>
-                              <span>{statLabels.interceptions}</span>
-                            </div>
-                          </>
-                        )}
+                              <div className="player-stat">
+                                <strong>{player.interceptions ?? "—"}</strong>
+                                <span>{statLabels.interceptions}</span>
+                              </div>
+                            </>
+                          )}
 
-                        {/* Keepers */}
-                        {player.position === "GK" && (
-                          <>
-                            <div className="player-stat">
-                              <strong>{player.saves ?? "—"}</strong>
-                              <span>{statLabels.saves}</span>
-                            </div>
+                          {/* Keepers */}
+                          {player.position === "GK" && (
+                            <>
+                              <div className="player-stat">
+                                <strong>{player.saves ?? "—"}</strong>
+                                <span>{statLabels.saves}</span>
+                              </div>
 
-                            <div className="player-stat">
-                              <strong>{player.oneVSOneSaves ?? "—"}</strong>
-                              <span>{statLabels.oneVsOne}</span>
-                            </div>
-                          </>
-                        )}
+                              <div className="player-stat">
+                                <strong>{player.oneVSOneSaves ?? "—"}</strong>
+                                <span>{statLabels.oneVsOne}</span>
+                              </div>
+                            </>
+                          )}
 
-                        <div className="player-stat">
-                          <strong>{player.matches ?? "—"}</strong>
-                          <span>{statLabels.matches}</span>
+                          <div className="player-stat">
+                            <strong>{player.matches ?? "—"}</strong>
+                            <span>{statLabels.matches}</span>
+                          </div>
+
+                          <div className="player-stat">
+                            <strong>{player.minutesPlayed ?? "—"}</strong>
+                            <span>{statLabels.minutes}</span>
+                          </div>
                         </div>
 
-                        <div className="player-stat">
-                          <strong>{player.minutesPlayed ?? "—"}</strong>
-                          <span>{statLabels.minutes}</span>
-                        </div>
+                        <button
+                          type="button"
+                          className="player-profile-link"
+                          onClick={() => setSelectedPlayer(player)}
+                          aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
+                        >
+                          {t.playerDetails}
+                          <span aria-hidden="true">→</span>
+                        </button>
                       </div>
-
-                      <button
-                        type="button"
-                        className="player-profile-link"
-                        onClick={() => setSelectedPlayer(player)}
-                        aria-label={`${t.viewPlayerDetails} ${player.firstname} ${player.lastname}`}
-                      >
-                        {t.playerDetails}
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </section>
             );
           })}
@@ -627,10 +665,7 @@ export function PlayerDetails({
   ];
 
   return (
-    <div
-      className="modal-overlay"
-      onClick={onClose}
-    >
+    <div className="modal-overlay" onClick={onClose}>
       <div
         className={`modal player-details-modal position-${getPositionGroup(
           selectedPlayer.position,
@@ -653,8 +688,7 @@ export function PlayerDetails({
           <div className="player-details-info">
             <div className="player-details-name-row">
               <h2 id="player-details-title">
-                {selectedPlayer.firstname}{" "}
-                {selectedPlayer.lastname}
+                {selectedPlayer.firstname} {selectedPlayer.lastname}
               </h2>
 
               <span className="player-details-number">
@@ -664,10 +698,7 @@ export function PlayerDetails({
 
             <div className="player-card-club player-details-team">
               {teamLogos[selectedPlayer.team] && (
-                <img
-                  src={teamLogos[selectedPlayer.team]}
-                  alt=""
-                />
+                <img src={teamLogos[selectedPlayer.team]} alt="" />
               )}
 
               <span>{selectedPlayer.team}</span>
@@ -680,18 +711,12 @@ export function PlayerDetails({
         </div>
 
         {sections.map((section) => (
-          <div
-            className="player-details-section"
-            key={section.id}
-          >
+          <div className="player-details-section" key={section.id}>
             <h3>{section.title}</h3>
 
             <div className="player-details-stats">
               {section.stats.map((stat) => (
-                <div
-                  className="player-stat"
-                  key={stat.label}
-                >
+                <div className="player-stat" key={stat.label}>
                   <strong>{stat.value ?? "—"}</strong>
                   <span>{stat.label}</span>
                 </div>

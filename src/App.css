@@ -7002,36 +7002,107 @@ a:focus-visible {
 }
 /* Spelerspagina - lijstweergave */
 
-.players.players-list {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+.players-squad-list {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
 }
 
-.players-list .player-card-v2 {
+.players-squad-list li + li {
+  border-top: 1px solid var(--border-color);
+}
+
+.app .players-page button.player-squad-row {
   display: grid;
   grid-template-columns:
-    minmax(0, 1.3fr)
-    minmax(0, 1.5fr)
-    minmax(100px, 0.5fr);
-
+    minmax(0, 1.4fr)
+    minmax(0, 1fr)
+    minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
-  padding: 14px 18px;
-  border-top: 1px solid var(--border-color);
-  border-left: 3px solid var(--position-color, var(--accent));
+  gap: 16px;
+  width: 100%;
+  padding: 12px 16px;
+  background: transparent;
+  color: var(--text-color);
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
-.players-list .player-stats {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0;
+.app .players-page button.player-squad-row:hover {
+  background: var(--accent-soft);
 }
 
-.players-page .players-list .player-profile-link {
-  margin: 0;
-  padding: 8px;
-  border: 0;
+.player-squad-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.player-squad-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted-text-color);
+  font-size: 12px;
+}
+
+.player-list-position {
+  color: var(--position-color, var(--accent));
+  font-weight: 700;
+}
+
+.player-squad-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  text-align: center;
+}
+
+.player-squad-stats small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted-text-color);
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.player-squad-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.player-squad-row:hover .player-squad-action {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .app .players-page button.player-squad-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .player-squad-identity {
+    grid-column: 1 / -1;
+  }
+
+  .player-squad-stats {
+    text-align: left;
+  }
 }
 .players-team-header span {
   color: var(--muted-text-color);
