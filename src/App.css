@@ -6752,7 +6752,8 @@ a:focus-visible {
 }
 
 .players-filter-panel .player-search > label,
-.players-filter-panel .player-filter > label {
+.players-filter-panel .player-filter > label,
+.players-filter-panel .player-team-filter > span {
   margin: 0;
   color: var(--text-color);
   font-size: 13px;
@@ -6761,7 +6762,8 @@ a:focus-visible {
 
 .players-filter-panel .player-search input,
 .players-filter-panel .player-filter select,
-.app .players-filter-panel button.team-filter-button {
+.players-filter-panel .team-multiselect summary,
+.players-filter-panel .team-multiselect-options input[type="search"] {
   width: 100%;
   max-width: none;
   height: 46px;

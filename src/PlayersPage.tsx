@@ -4,7 +4,7 @@ import type { Player, Team, PlayerPosition } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos.ts";
 import { ArrowUp } from "lucide-react";
-
+import { getLocale } from "./matchUtils.ts";
 type PlayersPageProps = {
   playerList: Player[];
   teams: Team[];
@@ -36,7 +36,6 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
   );
   const [sortOrder, setSortOrder] = useState("name");
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
-  const [showTeamFilter, setShowTeamFilter] = useState(false);
   const [teamSearchTerm, setTeamSearchTerm] = useState("");
 
   const scrollToTeam = (teamId: string) => {
@@ -246,68 +245,79 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           </div>
 
           <div className="player-filter player-team-filter">
-            <label>Teams</label>
+            <span id="players-team-filter-label">{t.clubsLabel}</span>
 
-            <button
-              type="button"
-              className="team-filter-button"
-              onClick={() => setShowTeamFilter(!showTeamFilter)}
-              aria-expanded={showTeamFilter}
-              aria-haspopup="true"
-            >
-              {selectedTeams.length === 0
-                ? "Alle teams"
-                : `${selectedTeams.length} teams geselecteerd`}
+            <details 
+            className="team-multiselect"
+            onKeyDown={(event) => { 
+              if (event.key === "Escape" && event.currentTarget.open) { 
+                event.preventDefault();
+                event.currentTarget.open = false; 
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
+            > 
+            <summary aria-labelledby="players-team-filter-label players-team-selection"> 
+              <span id="players-team-selection"> 
+                {selectedTeams.length === 0 
+                ? t.compareAllTeams 
+                : selectedTeams.length === 1 
+                ? selectedTeams [0]
+                : t.selectedTeamsCount.replace( 
+                  "{count}",
+                  String(selectedTeams.length)
+                  )}
+                  </span>
+                  </summary> 
 
-              <span>{showTeamFilter ? "▲" : "▼"}</span>
-            </button>
+                  <div className="team-multiselect-options"> 
+                    <input 
+                    type="search"
+                    aria-label={t.searchTeam}
+                    placeholder={t.searchClubPlaceholder}
+                    value={ teamSearchTerm}
+                    onChange={(event) => setTeamSearchTerm(event.target.value)}
+                    /> 
 
-            {showTeamFilter && (
-              <div className="team-filter-dropdown">
-                <input
-                  type="search"
-                  className="team-filter-search"
-                  placeholder="Zoek team"
-                  value={teamSearchTerm}
-                  onChange={(event) => setTeamSearchTerm(event.target.value)}
-                />
-
-                <button
-                  type="button"
-                  className="team-filter-clear"
-                  onClick={() => setSelectedTeams([])}
-                >
-                  Alle teams tonen
-                </button>
-
-                {teams
-                  .slice()
-                  .filter((team) =>
-                    team.name
-                      .toLowerCase()
-                      .includes(teamSearchTerm.toLowerCase()),
-                  )
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((team) => (
-                    <label key={team.id} className="team-filter-option">
-                      <input
-                        type="checkbox"
-                        checked={selectedTeams.includes(team.name)}
-                        onChange={() => {
-                          setSelectedTeams((previous) =>
-                            previous.includes(team.name)
-                              ? previous.filter((name) => name !== team.name)
-                              : [...previous, team.name],
-                          );
-                        }}
-                      />
-                      {team.name}
+                    {teams 
+                    .filter((team) => 
+                      team.name.toLowerCase().includes( 
+                        teamSearchTerm.toLowerCase().trim(),
+                      ),
+                    )
+                    .sort ((a, b) => 
+                      a.name.localeCompare(b.name, getLocale(language)), 
+                  ) 
+                  .map((team) => ( 
+                    <label key={team.id}> 
+                    <input 
+                    type="checkbox" 
+                    checked={selectedTeams.includes(team.name)}
+                    onChange={() => 
+                      setSelectedTeams ((current) => 
+                        current.includes(team.name)
+                      ? current.filter ((name) => name !== team.name)
+                      : [...current, team.name],
+                    )
+                  }
+                  />
+                  {team.name}
                     </label>
                   ))}
-              </div>
-            )}
-          </div>
-        </div>
+
+                  <button 
+                  type="button"
+                  onClick={() => { 
+                    setSelectedTeams([]);
+                    setTeamSearchTerm( "");
+                  }}
+                  > 
+                  {t.showAllTeams}
+                  </button>
+                  </div>
+            </details>
+            </div>
+            </div>
 
         <div className="players-team-shortcuts">
           <h3>{t.clubsLabel}</h3>
