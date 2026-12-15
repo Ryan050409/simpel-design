@@ -186,6 +186,7 @@ textarea::placeholder {
     100% 100%;
   background-position: center center;
   background-repeat: repeat, no-repeat;
+  display: none;
 }
 
 .app.light::before {
