@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { translations, type Language } from "./translations";
 import type { Player, PlayerPosition, Team } from "./types";
 import teamLogos from "./teamLogos";
-
+import {getLocale} from "./matchUtils";
 type PlayersRankingPageProps = {
   playerList: Player[];
   teams: Team[];
@@ -23,14 +23,7 @@ type RankingOption = {
 };
 
 const PAGE_SIZE = 25;
-const locales: Record<Language, string> = {
-  nl: "nl-NL",
-  en: "en-GB",
-  de: "de-DE",
-  fr: "fr-FR",
-  sp: "es-ES",
-  pt: "pt-PT",
-};
+
 const positionGroups: Record<
   Exclude<PositionFilter, "all">,
   PlayerPosition[]
@@ -127,7 +120,7 @@ export default function PlayersRankingPage({
   language,
 }: PlayersRankingPageProps) {
   const t = translations[language];
-  const locale = locales[language];
+  const locale = getLocale(language);
   const [category, setCategory] = useState<RankingCategory>("attack");
   const [statistic, setStatistic] = useState<RankingStatistic>("goals");
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);

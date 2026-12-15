@@ -1,20 +1,18 @@
-import type { Match, Team } from "./types"; 
+import type { Match, Team } from "./types";
 import type { Language } from "./translations";
 
-export function hasValidScore ( 
-    match: Match, 
-) : match is Match & { 
-    homeGoals: number; 
-    awayGoals: number;
-} { 
-    return ( 
-        match.homeGoals !== null &&
-        match.awayGoals !== null && 
-        Number.isInteger(match.homeGoals) &&
-        Number.isInteger(match.awayGoals) &&
+export function hasValidScore(match: Match): match is Match & {
+  homeGoals: number;
+  awayGoals: number;
+} {
+  return (
+    match.homeGoals !== null &&
+    match.awayGoals !== null &&
+    Number.isInteger(match.homeGoals) &&
+    Number.isInteger(match.awayGoals) &&
     match.homeGoals >= 0 &&
     match.awayGoals >= 0
-    );
+  );
 }
 
 export function isUpcomingMatch(match: Match, now: Date): boolean {
@@ -50,10 +48,7 @@ type Standing = {
   points: number;
 };
 
-export function createStandings(
-  teams: Team[],
-  matches: Match[],
-): Standing[] {
+export function createStandings(teams: Team[], matches: Match[]): Standing[] {
   const standings = new Map<string, Standing>();
 
   teams.forEach((team) => {
@@ -107,13 +102,13 @@ export function createStandings(
       goalDifference: club.goalsFor - club.goalsAgainst,
     }))
     .sort(
-  (a, b) =>
-    b.points - a.points ||
-    a.played - b.played ||
-    b.goalDifference - a.goalDifference ||
-    b.goalsFor - a.goalsFor ||
-    a.name.localeCompare(b.name),
-);
+      (a, b) =>
+        b.points - a.points ||
+        a.played - b.played ||
+        b.goalDifference - a.goalDifference ||
+        b.goalsFor - a.goalsFor ||
+        a.name.localeCompare(b.name),
+    );
 }
 export function getLocale(language: Language) {
   const locales: Record<Language, string> = {
@@ -140,8 +135,7 @@ export function formatMatchDate(
   }
 
   const hasKickoffTime =
-    parsedDate.getHours() !== 0 ||
-    parsedDate.getMinutes() !== 0;
+    parsedDate.getHours() !== 0 || parsedDate.getMinutes() !== 0;
 
   return new Intl.DateTimeFormat(getLocale(language), {
     ...(compact ? {} : { weekday: "short" }),

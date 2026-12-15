@@ -5,6 +5,7 @@ import type { UserRole, Permission } from "./permissions";
 import { hasPermission, canAccessAdminPage } from "./permissions";
 import  { ClubHistoryPanel}  from "./ClubHistoryPanel";
 import type { Player, Match, Team } from "./types";
+import { getLocale} from "./matchUtils.ts";
 import {
   createTeamRequest,
   deleteTeamRequest,
@@ -134,14 +135,7 @@ export default function AdminPage({
     matchPlural: locale.adminMatchPlural,
   };
   const matchDateFormatter = new Intl.DateTimeFormat(
-    {
-      nl: "nl-NL",
-      en: "en-GB",
-      de: "de-DE",
-      fr: "fr-FR",
-      sp: "es-ES",
-      pt: "pt-PT",
-    }[language],
+    getLocale(language),
     {
       dateStyle: "medium",
       timeStyle: "short",

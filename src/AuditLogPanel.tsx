@@ -2,17 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { getAuditLogs } from "./api";
 import type { AuditLog, Team } from "./types";
 import { translations, type Language } from "./translations";
-
+import { getLocale } from "./matchUtils";
 const PAGE_SIZE = 15;
 
-const locales: Record<Language, string> = {
-  nl: "nl-NL",
-  en: "en-GB",
-  de: "de-DE",
-  fr: "fr-FR",
-  sp: "es-ES",
-  pt: "pt-PT",
-};
 
 function parseValues(value: string | null): Record<string, unknown> {
   if (!value) return {};
@@ -46,7 +38,7 @@ function formatDate(value: string, language: Language) {
 
   return Number.isNaN(date.getTime())
     ? value
-    : date.toLocaleString(locales[language]);
+    : date.toLocaleString(getLocale(language));
 }
 
 function capitalize(value: string) {
@@ -309,8 +301,19 @@ export default function AuditLogPanel({
   };
 
   const [logs, setLogs] = useState<AuditLog[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+const [manualRefresh, setManualRefresh] = useState(0);
+
+const [loadResult, setLoadResult] = useState<{
+  refreshKey: number;
+  manualRefresh: number;
+  error: boolean;
+} | null>(null);
+
+const loading =
+  loadResult?.refreshKey !== refreshKey ||
+  loadResult?.manualRefresh !== manualRefresh;
+
+const error = !loading && loadResult?.error === true;
 
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
   const [search, setSearch] = useState("");
@@ -319,26 +322,40 @@ export default function AuditLogPanel({
   const [page, setPage] = useState(1);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
-
+  useEffect(() => {
+    let cancelled = false;
   async function loadAuditLogs() {
-    setLoading(true);
-    setError(false);
-
-    try {
+      try {
       const data = await getAuditLogs();
+
+      if (cancelled) return;
+
       setLogs(data);
       setPage(1);
+      setLoadResult({ 
+        refreshKey,
+        manualRefresh,
+        error: false,
+      });
     } catch (err) {
+      if (cancelled) return;
+
       console.error(err);
-      setError(true);
-    } finally {
-      setLoading(false);
+
+      setLoadResult ({ 
+        refreshKey,
+        manualRefresh,
+        error: true,
+      });
     }
   }
 
-  useEffect(() => {
-    void loadAuditLogs();
-  }, [refreshKey]);
+  void loadAuditLogs();
+
+  return () => { 
+    cancelled = true;
+  };
+}, [refreshKey, manualRefresh]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -390,7 +407,7 @@ export default function AuditLogPanel({
         <button
           type="button"
           className="admin-primary-button"
-          onClick={loadAuditLogs}
+          onClick={() => setManualRefresh((previous) => previous + 1)}
           disabled={loading}
         >
           {t.auditLogRefresh}

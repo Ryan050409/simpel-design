@@ -98,6 +98,7 @@ export function ClubHistoryPanel({
 
         if (data.profile) {
           const { teamId: _teamId, ...profileData } = data.profile;
+          void _teamId;
           setProfile(profileData);
         } else {
           setProfile(emptyProfile);
@@ -173,6 +174,7 @@ export function ClubHistoryPanel({
       const result = await saveClubProfileRequest(teamId, profile);
 
       const { teamId: _teamId, ...profileData } = result;
+      void _teamId;
 
       setProfile(profileData);
 

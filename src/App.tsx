@@ -96,8 +96,12 @@ function AppContent() {
   const [currentUser, setCurrentUser] = useState<Awaited<
     ReturnType<typeof getCurrentUserRequest>
   > | null>(null);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
-  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  const isAuthLoading = isLoggedIn && currentUser === null;
+
+  const [loadedPreferences, setLoadedPreferences] = useState<{
+    user: NonNullable<typeof currentUser>;
+    teams: Team[];
+  } | null>(null);
   const [showLoginForm, setShowLoginForm] = useState(false);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -162,7 +166,12 @@ function AppContent() {
   }, []);
 
   const [teams, setTeams] = useState<Team[]>([]);
-
+  const preferencesLoaded =
+    isLoggedIn &&
+    currentUser !== null &&
+    teamsStatus === "ready" &&
+    loadedPreferences?.user === currentUser &&
+    loadedPreferences?.teams === teams;
   useEffect(() => {
     async function loadTeams() {
       try {
@@ -203,107 +212,112 @@ function AppContent() {
     localStorage.setItem("language", language);
   }, [language]);
 
-  useEffect(() => {
-    if (!isLoggedIn) {
+  useEffect(() => { 
+    if (!isLoggedIn) return; 
+
+    let cancelled = false; 
+
+    getCurrentUserRequest()
+    .then((user) => { 
+      if (!cancelled) { 
+        setCurrentUser(user);
+      }
+    })
+    .catch((error) => { 
+      if (cancelled) return; 
+
+      console.error("Gebruiker ophalen mislukt:", error);
       setCurrentUser(null);
-      setIsAuthLoading(false);
+      setIsLoggedIn(false);
+      localStorage.removeItem("accessToken");
+    });
+
+    return () => { 
+      cancelled = true;
+    };
+  }, [isLoggedIn]);
+  
+  
+  useEffect(() => { 
+    if (!isLoggedIn || !currentUser || teamsStatus !== "ready" ) { 
       return;
     }
 
-    setIsAuthLoading(true);
+    let cancelled = false;
+    const user = currentUser;
 
-    getCurrentUserRequest()
-      .then((user) => {
-        setCurrentUser(user);
-      })
-      .catch((error) => {
-        console.error("Gebruiker ophalen mislukt:", error);
-        setCurrentUser(null);
-        setIsLoggedIn(false);
-        localStorage.removeItem("accessToken");
-      })
-      .finally(() => {
-        setIsAuthLoading(false);
-      });
-  }, [isLoggedIn]);
-  useEffect(() => {
-  setPreferencesLoaded(false);
+    async function loadPreferences() { 
+      try { 
+        const preferences = await getUserPreferences();
 
-  if (!isLoggedIn || !currentUser || teamsStatus !== "ready") {
-    return;
-  }
+        if (cancelled) return;
 
-  let cancelled = false;
+        if (preferences) { 
+          setLanguage(preferences.language);
+          setTheme(preferences.theme);
 
-  async function loadPreferences() {
-    try {
-      const preferences = await getUserPreferences();
+          const favoriteTeam = teams.find( 
+            (club) => club.id === preferences.favoriteTeamId,
+          );
 
-      if (cancelled) return;
+          if (favoriteTeam) { 
+            setTeam(favoriteTeam.name);
+          }
+        }
 
-      if (preferences) {
-        setLanguage(preferences.language);
-        setTheme(preferences.theme);
-
-        const favoriteTeam = teams.find(
-          (club) => club.id === preferences.favoriteTeamId,
-        );
-
-        if (favoriteTeam) {
-          setTeam(favoriteTeam.name);
+        setLoadedPreferences({
+          user,
+          teams,
+        });
+      } catch (error) { 
+        if (!cancelled) { 
+          console.error("Gebruikersinstellingen ophalen mislukt:", error)
         }
       }
-
-      setPreferencesLoaded(true);
-    } catch (error) {
-      if (!cancelled) {
-        console.error("Gebruikersinstellingen ophalen mislukt:", error);
-      }
     }
-  }
 
-  loadPreferences();
+    void loadPreferences();
 
-  return () => {
-    cancelled = true;
-  };
-}, [isLoggedIn, currentUser, teamsStatus, teams]);
-useEffect(() => {
-  if (
-    !isLoggedIn ||
-    !currentUser ||
-    !preferencesLoaded ||
-    teamsStatus !== "ready"
-  ) {
-    return;
-  }
+    return () => { 
+      cancelled = true;
+    };
+  }, [isLoggedIn, currentUser, teamsStatus, teams]);
 
-  const favoriteTeamId =
-    teams.find((club) => club.name === team)?.id ?? null;
+  useEffect (() => {
+    if (
+      !isLoggedIn ||
+      !currentUser ||
+      !preferencesLoaded ||
+      teamsStatus !== "ready"
+    ) {
+      return;
+    }
 
-  const timeout = window.setTimeout(() => {
-    updateUserPreferences({
-      favoriteTeamId,
-      language,
-      theme,
-    }).catch((error) => {
-      console.error("Gebruikersinstellingen opslaan mislukt:", error);
-    });
-  }, 500);
+    const favoriteTeamId = teams.find((club) => club.name === team)?.id ?? null;
 
-  return () => {
-    window.clearTimeout(timeout);
-  };
-}, [
-  isLoggedIn,
-  currentUser,
-  preferencesLoaded,
-  teamsStatus,
-  teams,
-  team,
-  language,
-  theme,
-]);
+    const timeout = window.setTimeout(() => {
+      updateUserPreferences({
+        favoriteTeamId,
+        language,
+        theme,
+      }).catch((error) => {
+        console.error("Gebruikersinstellingen opslaan mislukt:", error);
+      });
+    }, 500);
+
+    return () => {
+      window.clearTimeout(timeout);
+    };
+  }, [
+    isLoggedIn,
+    currentUser,
+    preferencesLoaded,
+    teamsStatus,
+    teams,
+    team,
+    language,
+    theme,
+  ]);
   const closeNavigationMenus = () => {
     setShowMobileMenu(false);
     setShowProfileMenu(false);

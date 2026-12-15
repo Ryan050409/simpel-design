@@ -5,7 +5,13 @@ import { translations, type Language } from "./translations";
 import teamLogos from "./teamLogos";
 import { MatchCenter } from "./MatchesPage";
 import { PlayerDetails } from "./PlayersPage";
-import { hasValidScore, isUpcomingMatch, createStandings } from "./matchUtils";
+import {
+  hasValidScore,
+  isUpcomingMatch,
+  createStandings,
+  getLocale,
+  formatMatchDate,
+} from "./matchUtils";
 type ClubTab = "overview" | "matches" | "squad" | "statistics";
 type ClubDetailPageProps = {
   teams: Team[];
@@ -15,16 +21,6 @@ type ClubDetailPageProps = {
   onSetFavorite: (teamName: string) => void;
   language: Language;
 };
-
-const localeByLanguage: Record<Language, string> = {
-  nl: "nl-NL",
-  en: "en-GB",
-  de: "de-DE",
-  fr: "fr-FR",
-  sp: "es-ES",
-  pt: "pt-PT",
-};
-
 
 function getMatchTimestamp(match: Match): number {
   const timestamp = Date.parse(match.date);
@@ -157,9 +153,7 @@ function ClubResultChart({
             <span>{result.label}</span>
 
             <strong>
-              {new Intl.NumberFormat(localeByLanguage[language]).format(
-                result.value,
-              )}
+              {new Intl.NumberFormat(getLocale(language)).format(result.value)}
             </strong>
           </li>
         ))}
@@ -174,9 +168,7 @@ function getLeaguePosition(
 ): number | null {
   const standings = createStandings(teams, matches);
 
-  const index = standings.findIndex(
-    (standing) => standing.name === clubname,
-  );
+  const index = standings.findIndex((standing) => standing.name === clubname);
 
   if (index === -1 || standings[index].played === 0) {
     return null;
@@ -391,7 +383,7 @@ function ClubDetailPage({
     .sort(
       (a, b) =>
         a.number - b.number ||
-        a.lastname.localeCompare(b.lastname, localeByLanguage[language]),
+        a.lastname.localeCompare(b.lastname, getLocale(language)),
     );
   const squadGroups = [
     {
@@ -443,17 +435,14 @@ function ClubDetailPage({
     { label: t.losses, value: stats.losses },
   ];
 
-  const numberFormatter = new Intl.NumberFormat(localeByLanguage[language], {
+  const numberFormatter = new Intl.NumberFormat(getLocale(language), {
     maximumFractionDigits: 2,
   });
 
-  const percentageFormatter = new Intl.NumberFormat(
-    localeByLanguage[language],
-    {
-      style: "percent",
-      maximumFractionDigits: 1,
-    },
-  );
+  const percentageFormatter = new Intl.NumberFormat(getLocale(language), {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
 
   const formatStat = (value: number | null, percentage = false) => {
     if (value === null) {
@@ -681,7 +670,7 @@ function ClubDetailPage({
                     className="club-next-match-meta"
                     dateTime={nextMatch.date}
                   >
-                    {new Intl.DateTimeFormat(localeByLanguage[language], {
+                    {new Intl.DateTimeFormat(getLocale(language), {
                       weekday: "long",
                       day: "numeric",
                       month: "long",
@@ -879,21 +868,7 @@ function ClubDetailPage({
                         <div className="club-match-meta">
                           {hasValidDate ? (
                             <time dateTime={match.date}>
-                              {new Intl.DateTimeFormat(
-                                localeByLanguage[language],
-                                {
-                                  day: "numeric",
-                                  month: "short",
-                                  year: "numeric",
-                                  ...(new Date(match.date).getHours() !== 0 ||
-                                  new Date(match.date).getMinutes() !== 0
-                                    ? {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                      }
-                                    : {}),
-                                },
-                              ).format(new Date(match.date))}
+                              {formatMatchDate(match.date, language, true)}
                             </time>
                           ) : (
                             <span className="club-match-date">
