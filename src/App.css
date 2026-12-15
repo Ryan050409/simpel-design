@@ -1530,7 +1530,10 @@ a:focus-visible {
   color: #ffffff;
 }
 
-.compare-player-select select {
+.compare-player-select select,
+.compare-player-select .team-multiselect summary {
+  box-sizing: border-box;
+  height: 46px;
   width: 100%;
   min-height: 46px;
   padding: 10px 13px;
@@ -8279,6 +8282,8 @@ a:focus-visible {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   background: var(--input-background);
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-text-color) var(--input-background);
 }
 
 .app .compare-picker-option {
