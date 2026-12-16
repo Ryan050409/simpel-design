@@ -23,7 +23,29 @@ function getPositionGroup(position: PlayerPosition) {
 
   return "attacker";
 }
+const playerPositionCoordinates: Record<
+  PlayerPosition,
+  { x: number; y: number }
+> = {
+  GK: { x: 54, y: 130 },
 
+  CB: { x: 54, y: 113 },
+  LB: { x: 22, y: 113 },
+  RB: { x: 86, y: 113 },
+  LWB: { x: 22, y: 94 },
+  RWB: { x: 86, y: 94 },
+
+  CDM: { x: 54, y: 94 },
+  CM: { x: 54, y: 75 },
+  CAM: { x: 54, y: 56 },
+  LM: { x: 22, y: 75 },
+  RM: { x: 86, y: 75 },
+
+  LW: { x: 22, y: 35 },
+  RW: { x: 86, y: 35 },
+  CF: { x: 54, y: 45 },
+  ST: { x: 54, y: 29 },
+};
 function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
   const t = translations[language];
   const positionGroups = [
@@ -612,6 +634,7 @@ export function PlayerDetails({
 }: PlayerDetailsProps) {
   const t = translations[language];
   const positionGroup = getPositionGroup(selectedPlayer.position);
+  const pitchPosition = playerPositionCoordinates[selectedPlayer.position];
 
   const positionLabels = {
     goalkeeper: t.goalkeeperPosition,
@@ -705,7 +728,39 @@ export function PlayerDetails({
       ],
     },
   ];
+  const featuredSectionId = 
+  positionGroup === "goalkeeper"
+  ? "goalkeeping"
+  : positionGroup === "defender"
+  ? "defense"
+  : "attack";
 
+  const featuredSection = sections.find( 
+    (section) => section.id === featuredSectionId, 
+  ); 
+
+  const featuredStats = 
+  positionGroup === "goalkeeper"
+  ? (featuredSection?.stats ?? []).filter( 
+    (stat) => 
+      stat.label === t.savesStat || 
+    stat.label === t.cleanSheetsStat,
+  )
+  : (featuredSection?.stats ?? []).slice(0, 2);
+
+  const overviewStats = [ 
+    ...(sections.find((section) => section.id === "general")?.stats ?? []),
+    ...featuredStats,
+  ]; 
+
+  const remainingSections = sections 
+  .map ((section) => ({ 
+    ...section, 
+    stats: section.stats.filter( 
+      (stat) => !overviewStats.includes(stat),
+    ),
+  }))
+  .filter ((section) => section.stats.length > 0);
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
@@ -767,8 +822,52 @@ export function PlayerDetails({
             </span>
           </div>
         </div>
+        <div className="player-profile-overview">
+          {pitchPosition && (
+            <div className="player-details-section">
+              <h3>{t.positionLabel}</h3>
 
-        {sections.map((section) => (
+              <div
+                className="lineup-pitch player-profile-pitch"
+                role="img"
+                aria-label={`${t.positionLabel}: ${selectedPlayer.position}`}
+              >
+                <div className="pitch-line pitch-center-line" />
+                <div className="pitch-center-circle" />
+                <div className="pitch-center-dot" />
+
+                <div className="pitch-penalty-area pitch-penalty-top" />
+                <div className="pitch-penalty-area pitch-penalty-bottom" />
+
+                <div
+                  className="player-profile-pitch-marker"
+                  style={{
+                    left: `${(pitchPosition.x / 108) * 100}%`,
+                    top: `${(pitchPosition.y / 150) * 100}%`,
+                  }}
+                >
+                  <span className="lineup-player-number">
+                    {selectedPlayer.position}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="player-details-section">
+            <h3>{t.playerFormGeneralSection}</h3>
+
+            <div className="player-profile-summary">
+              {overviewStats.map((stat) => (
+                <div className="player-stat" key={stat.label}>
+                  <strong>{stat.value ?? "—"}</strong>
+                  <span>{stat.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        {remainingSections.map((section) => (
           <div className="player-details-section" key={section.id}>
             <h3>{section.title}</h3>
 

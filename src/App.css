@@ -7468,6 +7468,81 @@ a:focus-visible {
   margin-top: 20px;
 }
 
+.player-profile-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.player-profile-overview > .player-details-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.player-details-modal .lineup-pitch.player-profile-pitch {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+}
+
+.player-profile-pitch-marker {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  color: white;
+}
+
+.player-profile-pitch-marker .lineup-player-number {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.player-profile-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  flex: 1;
+}
+
+.player-profile-summary .player-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.player-profile-summary .player-stat strong {
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+@media (max-width: 640px) {
+  .player-profile-overview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .player-details-modal .lineup-pitch.player-profile-pitch {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+
+  .player-profile-summary .player-stat {
+    min-height: 90px;
+  }
+}
+
 .player-details-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
