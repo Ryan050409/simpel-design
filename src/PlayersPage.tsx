@@ -2,13 +2,34 @@ import { useState, useEffect } from "react";
 import type { Player, Team, PlayerPosition } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos.ts";
-import { ArrowUp } from "lucide-react";
+import {
+  ArrowUp,
+  CalendarDays,
+  Clock,
+  Goal,
+  Target,
+  Footprints,
+  Shield,
+  ShieldCheck,
+  Swords,
+  ArrowLeftRight,
+  ArrowUpRight,
+  Handshake,
+  Flag,
+  Hand,
+  CircleDot,
+} from "lucide-react";
 import { getLocale } from "./matchUtils.ts";
 type PlayersPageProps = {
   playerList: Player[];
   teams: Team[];
   language: Language;
 };
+
+type PositionFilter =
+  | PlayerPosition
+  | ReturnType<typeof getPositionGroup>
+  | "all";
 
 function getPositionGroup(position: PlayerPosition) {
   if (position === "GK") return "goalkeeper";
@@ -57,9 +78,7 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [positionFilter, setPositionFilter] = useState<PlayerPosition | "all">(
-    "all",
-  );
+  const [positionFilter, setPositionFilter] = useState<PositionFilter>("all");
   const [sortOrder, setSortOrder] = useState("name");
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [teamSearchTerm, setTeamSearchTerm] = useState("");
@@ -99,7 +118,9 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
       const matchesSearch = fullName.includes(searchTerm.toLowerCase().trim());
 
       const matchesPosition =
-        positionFilter === "all" || player.position === positionFilter;
+        positionFilter === "all" ||
+        player.position === positionFilter ||
+        getPositionGroup(player.position) === positionFilter;
 
       const matchesTeam =
         selectedTeams.length === 0 || selectedTeams.includes(player.team);
@@ -213,37 +234,32 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
               id="player-position-filter"
               value={positionFilter}
               onChange={(event) =>
-                setPositionFilter(event.target.value as PlayerPosition | "all")
+                setPositionFilter(event.target.value as PositionFilter)
               }
             >
               <option value="all">{t.allPositions}</option>
 
-              <optgroup label="Keeper">
-                <option value="GK">GK</option>
-              </optgroup>
+              <option value="GK">{t.clubSquadGoalkeepers}</option>
 
-              <optgroup label="Verdedigers">
-                <option value="CB">CB</option>
-                <option value="LB">LB</option>
-                <option value="RB">RB</option>
-                <option value="LWB">LWB</option>
-                <option value="RWB">RWB</option>
-              </optgroup>
+              <option value="defender">{t.clubSquadDefenders}</option>
+              <option value="CB">CB</option>
+              <option value="LB">LB</option>
+              <option value="RB">RB</option>
+              <option value="LWB">LWB</option>
+              <option value="RWB">RWB</option>
 
-              <optgroup label="Middenvelders">
-                <option value="CDM">CDM</option>
-                <option value="CM">CM</option>
-                <option value="CAM">CAM</option>
-                <option value="LM">LM</option>
-                <option value="RM">RM</option>
-              </optgroup>
+              <option value="midfielder">{t.clubSquadMidfielders}</option>
+              <option value="CDM">CDM</option>
+              <option value="CM">CM</option>
+              <option value="CAM">CAM</option>
+              <option value="LM">LM</option>
+              <option value="RM">RM</option>
 
-              <optgroup label="Aanvallers">
-                <option value="LW">LW</option>
-                <option value="RW">RW</option>
-                <option value="CF">CF</option>
-                <option value="ST">ST</option>
-              </optgroup>
+              <option value="attacker">{t.clubSquadAttackers}</option>
+              <option value="LW">LW</option>
+              <option value="RW">RW</option>
+              <option value="CF">CF</option>
+              <option value="ST">ST</option>
             </select>
           </div>
 
@@ -626,7 +642,6 @@ type PlayerDetailsProps = {
   language: Language;
   onClose: () => void;
 };
-
 export function PlayerDetails({
   selectedPlayer,
   language,
@@ -642,131 +657,104 @@ export function PlayerDetails({
     midfielder: t.midfielderPosition,
     attacker: t.forwardPosition,
   };
-  const sections = [
-    {
-      id: "general",
-      title: t.playerFormGeneralSection,
-      stats: [
-        {
-          label: t.matchesStat,
-          value: selectedPlayer.matches,
-        },
-        {
-          label: t.minutesStat,
-          value: selectedPlayer.minutesPlayed,
-        },
-      ],
-    },
-    {
-      id: "attack",
+
+  const sections = {
+    attack: {
       title: t.playerAttackingSection,
+      icon: Goal,
       stats: [
         {
           label: t.goalsStat,
           value: selectedPlayer.goals,
+          icon: Target,
         },
         {
           label: t.assistsStat,
           value: selectedPlayer.assists,
+          icon: Footprints,
         },
       ],
     },
-    {
-      id: "defense",
+    defense: {
       title: t.playerDefendingSection,
+      icon: Shield,
       stats: [
         {
           label: t.tacklesStat,
           value: selectedPlayer.tackles,
+          icon: Swords,
         },
         {
           label: t.interceptionsStat,
           value: selectedPlayer.interceptions,
+          icon: ArrowLeftRight,
         },
         {
           label: t.blocksStat,
           value: selectedPlayer.blocks,
+          icon: ShieldCheck,
         },
         {
           label: t.clearancesStat,
           value: selectedPlayer.clearances,
+          icon: ArrowUpRight,
         },
         {
           label: t.duelsWonStat,
           value: selectedPlayer.duelsWon,
+          icon: Handshake,
         },
         {
           label: t.foulsStat,
           value: selectedPlayer.fouls,
+          icon: Flag,
         },
       ],
     },
-    {
-      id: "goalkeeping",
+    goalkeeping: {
       title: t.playerGoalkeeperSection,
+      icon: Hand,
       stats: [
         {
           label: t.savesStat,
           value: selectedPlayer.saves,
+          icon: Hand,
         },
         {
           label: t.oneVsOneSavesStat,
           value: selectedPlayer.oneVSOneSaves,
+          icon: Shield,
         },
         {
           label: t.cleanSheetsStat,
           value: selectedPlayer.cleanSheets,
+          icon: ShieldCheck,
         },
         {
           label: t.penaltySavesStat,
           value: selectedPlayer.penaltySaves,
+          icon: Target,
         },
         {
           label: t.goalsConcededStat,
           value: selectedPlayer.goalsConceded,
+          icon: CircleDot,
         },
       ],
     },
-  ];
-  const featuredSectionId = 
-  positionGroup === "goalkeeper"
-  ? "goalkeeping"
-  : positionGroup === "defender"
-  ? "defense"
-  : "attack";
+  };
 
-  const featuredSection = sections.find( 
-    (section) => section.id === featuredSectionId, 
-  ); 
+  const sectionOrder: (keyof typeof sections)[] =
+    positionGroup === "goalkeeper"
+      ? ["goalkeeping", "defense", "attack"]
+      : positionGroup === "defender" || selectedPlayer.position === "CDM"
+        ? ["defense", "attack"]
+        : ["attack", "defense"];
 
-  const featuredStats = 
-  positionGroup === "goalkeeper"
-  ? (featuredSection?.stats ?? []).filter( 
-    (stat) => 
-      stat.label === t.savesStat || 
-    stat.label === t.cleanSheetsStat,
-  )
-  : (featuredSection?.stats ?? []).slice(0, 2);
-
-  const overviewStats = [ 
-    ...(sections.find((section) => section.id === "general")?.stats ?? []),
-    ...featuredStats,
-  ]; 
-
-  const remainingSections = sections 
-  .map ((section) => ({ 
-    ...section, 
-    stats: section.stats.filter( 
-      (stat) => !overviewStats.includes(stat),
-    ),
-  }))
-  .filter ((section) => section.stats.length > 0);
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
-        className={`modal player-details-modal position-${getPositionGroup(
-          selectedPlayer.position,
-        )}`}
+        className={`modal player-details-modal position-${positionGroup}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="player-details-title"
@@ -782,105 +770,130 @@ export function PlayerDetails({
         </button>
 
         <div className="player-details-header">
-          <div className="player-details-shirt">
-            <svg viewBox="0 0 90 90" aria-hidden="true">
-              <path
-                d="M29 12 L13 19 L3 39 L19 48 L27 36 L27 78 L63 78 L63 36 L71 48 L87 39 L77 19 L61 12 Q45 27 29 12Z"
-                className="player-shirt-shape"
-              />
+          <div className="player-profile-identity">
+            <div className="player-details-shirt">
+              <svg viewBox="0 0 90 90" aria-hidden="true">
+                <path
+                  d="M29 12 L13 19 L3 39 L19 48 L27 36 L27 78 L63 78 L63 36 L71 48 L87 39 L77 19 L61 12 Q45 27 29 12Z"
+                  className="player-shirt-shape"
+                />
 
-              <text
-                x="45"
-                y="58"
-                textAnchor="middle"
-                className="player-shirt-number"
-              >
-                {selectedPlayer.number}
-              </text>
-            </svg>
+                <text
+                  x="45"
+                  y="58"
+                  textAnchor="middle"
+                  className="player-shirt-number"
+                >
+                  {selectedPlayer.number}
+                </text>
+              </svg>
 
-            <span className="player-details-shirt-label">{t.playerNumber}</span>
-          </div>
-
-          <div className="player-details-info">
-            <div className="player-details-name-row">
-              <h2 id="player-details-title">
-                {selectedPlayer.firstname} {selectedPlayer.lastname}
-              </h2>
+              <span className="player-details-shirt-label">
+                {t.playerNumber}
+              </span>
             </div>
 
-            <div className="player-card-club player-details-team">
-              {teamLogos[selectedPlayer.team] && (
-                <img src={teamLogos[selectedPlayer.team]} alt="" />
-              )}
+            <div className="player-details-info">
+              <div className="player-details-name-row">
+                <h2 id="player-details-title">
+                  {selectedPlayer.firstname} {selectedPlayer.lastname}
+                </h2>
+              </div>
 
-              <span>{selectedPlayer.team}</span>
+              <div className="player-card-club player-details-team">
+                {teamLogos[selectedPlayer.team] && (
+                  <img src={teamLogos[selectedPlayer.team]} alt="" />
+                )}
+
+                <span>{selectedPlayer.team}</span>
+              </div>
+
+              <span className="player-details-position">
+                {selectedPlayer.position} · {positionLabels[positionGroup]}
+              </span>
             </div>
 
-            <span className="player-details-position">
-              {selectedPlayer.position} · {positionLabels[positionGroup]}
-            </span>
+            <dl className="player-profile-summary">
+              <div className="player-profile-summary-row">
+                <dt>
+                  <CalendarDays size={18} aria-hidden="true" />
+                  {t.matchesStat}
+                </dt>
+
+                <dd>{selectedPlayer.matches ?? "—"}</dd>
+              </div>
+
+              <div className="player-profile-summary-row">
+                <dt>
+                  <Clock size={18} aria-hidden="true" />
+                  {t.minutesStat}
+                </dt>
+
+                <dd>{selectedPlayer.minutesPlayed ?? "—"}</dd>
+              </div>
+            </dl>
           </div>
-        </div>
-        <div className="player-profile-overview">
+
           {pitchPosition && (
-            <div className="player-details-section">
-              <h3>{t.positionLabel}</h3>
+            <div
+              className="lineup-pitch player-profile-pitch"
+              role="img"
+              aria-label={`${t.positionLabel}: ${selectedPlayer.position}`}
+            >
+              <div className="pitch-line pitch-center-line" />
+              <div className="pitch-center-circle" />
+              <div className="pitch-center-dot" />
+
+              <div className="pitch-penalty-area pitch-penalty-top" />
+              <div className="pitch-penalty-area pitch-penalty-bottom" />
 
               <div
-                className="lineup-pitch player-profile-pitch"
-                role="img"
-                aria-label={`${t.positionLabel}: ${selectedPlayer.position}`}
+                className="player-profile-pitch-marker"
+                style={{
+                  left: `${(pitchPosition.x / 108) * 100}%`,
+                  top: `${(pitchPosition.y / 150) * 100}%`,
+                }}
               >
-                <div className="pitch-line pitch-center-line" />
-                <div className="pitch-center-circle" />
-                <div className="pitch-center-dot" />
-
-                <div className="pitch-penalty-area pitch-penalty-top" />
-                <div className="pitch-penalty-area pitch-penalty-bottom" />
-
-                <div
-                  className="player-profile-pitch-marker"
-                  style={{
-                    left: `${(pitchPosition.x / 108) * 100}%`,
-                    top: `${(pitchPosition.y / 150) * 100}%`,
-                  }}
-                >
-                  <span className="lineup-player-number">
-                    {selectedPlayer.position}
-                  </span>
-                </div>
+                <span className="lineup-player-number">
+                  {selectedPlayer.position}
+                </span>
               </div>
             </div>
           )}
-
-          <div className="player-details-section">
-            <h3>{t.playerFormGeneralSection}</h3>
-
-            <div className="player-profile-summary">
-              {overviewStats.map((stat) => (
-                <div className="player-stat" key={stat.label}>
-                  <strong>{stat.value ?? "—"}</strong>
-                  <span>{stat.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
-        {remainingSections.map((section) => (
-          <div className="player-details-section" key={section.id}>
-            <h3>{section.title}</h3>
 
-            <div className="player-details-stats">
-              {section.stats.map((stat) => (
-                <div className="player-stat" key={stat.label}>
-                  <strong>{stat.value ?? "—"}</strong>
-                  <span>{stat.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
+        <div className="player-performance-report">
+          {sectionOrder.map((sectionId) => {
+            const section = sections[sectionId];
+            const SectionIcon = section.icon;
+
+            return (
+              <section className="player-performance-section" key={sectionId}>
+                <h3 className="player-performance-heading">
+                  <SectionIcon size={19} aria-hidden="true" />
+                  {section.title}
+                </h3>
+
+                <dl className="player-performance-stats">
+                  {section.stats.map((stat) => {
+                    const StatIcon = stat.icon;
+
+                    return (
+                      <div className="player-performance-row" key={stat.label}>
+                        <dt>
+                          <StatIcon size={16} aria-hidden="true" />
+                          <span>{stat.label}</span>
+                        </dt>
+
+                        <dd>{stat.value ?? "—"}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </section>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
