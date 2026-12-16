@@ -5353,7 +5353,8 @@ a:focus-visible {
   }
 
   .matches-filter-heading .matches-filter-toggle,
-  .players-filter-panel .players-filter-toggle {
+  .players-filter-panel .players-filter-toggle,
+  .app .players-ranking-page .ranking-panel .ranking-filter-toggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -8127,9 +8128,7 @@ a:focus-visible {
   font-size: 16px;
   font-weight: 400;
 }
-.app.dark .ranking-field select,
-.app.dark .ranking-field input,
-.app.dark .ranking-club-dropdown {
+.app.dark .ranking-filters {
   color-scheme: dark;
 }
 .ranking-club-details {
@@ -8138,7 +8137,8 @@ a:focus-visible {
 .ranking-club-details summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: sp
+  ace-between;
   gap: 10px;
   cursor: pointer;
   list-style: none;
@@ -8684,7 +8684,9 @@ a:focus-visible {
   max-height: none;
   padding: 10px;
 }
-
+.app .ranking-filters input[type="checkbox"] {
+  min-height: 0;
+}
 .ranking-team-options .ranking-clear-teams,
 .ranking-team-options .ranking-close-clubs {
   position: static;
