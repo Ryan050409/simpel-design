@@ -5343,7 +5343,8 @@ a:focus-visible {
     animation: none;
   }
 }
-.matches-filter-heading .matches-filter-toggle {
+.matches-filter-heading .matches-filter-toggle,
+.players-filter-panel .players-filter-toggle {
   display: none;
 }
 
@@ -5352,7 +5353,8 @@ a:focus-visible {
     display: none;
   }
 
-  .matches-filter-heading .matches-filter-toggle {
+  .matches-filter-heading .matches-filter-toggle,
+  .players-filter-panel .players-filter-toggle {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -5367,8 +5369,17 @@ a:focus-visible {
     cursor: pointer;
   }
 
-  .matches-page .matches-page-actions:not(.filters-open) {
+  .matches-page .matches-page-actions:not(.filters-open),
+  .players-filter-panel .player-filters:not(.filters-open) {
     display: none;
+  }
+
+  .players-filter-panel .players-filter-toggle {
+    width: 100%;
+  }
+
+  .players-filter-panel .player-filters.filters-open {
+    margin-top: 14px;
   }
 }
 /* 06. Match Center, wedstrijdstatistieken en opstellingen */
@@ -6900,9 +6911,6 @@ a:focus-visible {
   color: var(--position-color);
 }
 
-.position-select input[type="radio"] {
-  accent-color: var(--accent);
-}
 
 .position-select-chips {
   display: flex;

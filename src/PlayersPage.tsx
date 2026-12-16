@@ -26,11 +26,6 @@ type PlayersPageProps = {
   language: Language;
 };
 
-type PositionFilter =
-  | PlayerPosition
-  | ReturnType<typeof getPositionGroup>
-  | "all";
-
 function getPositionGroup(position: PlayerPosition) {
   if (position === "GK") return "goalkeeper";
 
@@ -76,10 +71,20 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
     { id: "attacker", label: t.clubSquadAttackers },
   ] as const;
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
+  const [showFilters, setShowFilters] = useState(false);
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [positionFilter, setPositionFilter] = useState<PositionFilter>("all");
+  const [selectedPositions, setSelectedPositions] = useState<PlayerPosition[]>(
+    [],
+  );
   const [sortOrder, setSortOrder] = useState("name");
+  function togglePositions(positions: PlayerPosition[]) {
+    setSelectedPositions((current) =>
+      positions.every((position) => current.includes(position))
+        ? current.filter((position) => !positions.includes(position))
+        : [...new Set([...current, ...positions])],
+    );
+  }
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [teamSearchTerm, setTeamSearchTerm] = useState("");
 
@@ -118,9 +123,8 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
       const matchesSearch = fullName.includes(searchTerm.toLowerCase().trim());
 
       const matchesPosition =
-        positionFilter === "all" ||
-        player.position === positionFilter ||
-        getPositionGroup(player.position) === positionFilter;
+        selectedPositions.length === 0 ||
+        selectedPositions.includes(player.position);
 
       const matchesTeam =
         selectedTeams.length === 0 || selectedTeams.includes(player.team);
@@ -214,7 +218,20 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           </div>
         </div>
 
-        <div className="player-filters">
+        <button
+          type="button"
+          className="players-filter-toggle"
+          aria-expanded={showFilters}
+          aria-controls="players-extra-filters"
+          onClick={() => setShowFilters((current) => !current)}
+        >
+          {t.playersFilterTitle}
+        </button>
+
+        <div
+          id="players-extra-filters"
+          className={`player-filters ${showFilters ? "filters-open" : ""}`}
+        >
           <div className="player-search">
             <label htmlFor="player-search-input">{t.searchPlayerLabel}</label>
 
@@ -228,65 +245,86 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           </div>
 
           <div className="player-filter">
-            <span>{t.filterByPosition}</span>
+            <span id="players-position-label">{t.filterByPosition}</span>
 
-            <details className="team-multiselect position-next"> 
-              <summary> 
-                {positionFilter === "all"
-                ? t.allPositions 
-                : positionGroups.find( 
-                  (group) => group.id === positionFilter 
-                )?.label ?? positionFilter} 
+            <details
+              className="team-multiselect"
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && event.currentTarget.open) {
+                  event.preventDefault();
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector("summary")?.focus();
+                }
+              }}
+            >
+              <summary aria-labelledby="players-position-label players-position-selection">
+                <span id="players-position-selection">
+                  {selectedPositions.length === 0
+                    ? t.allPositions
+                    : selectedPositions.length === 1
+                      ? selectedPositions[0]
+                      : `${t.playersPositionsLabel}: ${selectedPositions.length}`}
+                </span>
               </summary>
 
-              <div className="team-multiselect-options"> 
-                <label> 
-                  <input 
-                  type="radio"
-                  name="position-filter"
-                  checked={positionFilter === "all"}
-                  onChange={() => setPositionFilter("all")}
-                  />
-                  {t.allPositions}
-                </label>
+              <div className="team-multiselect-options">
+                {positionGroups.map((group) => {
+                  const positions = (
+                    Object.keys(playerPositionCoordinates) as PlayerPosition[]
+                  ).filter(
+                    (position) => getPositionGroup(position) === group.id,
+                  );
 
-                {positionGroups.map((group) => ( 
-                  <div 
-                  key={group.id}
-                  className={`position-select-group position-${group.id}`}
-                  >
-                    <label> 
-                      <input
-                      type="checkbox"
-                      name="position-filter"
-                      checked={positionFilter === group.id}
-                      onChange={() => setPositionFilter(group.id)}
-                      />
-                      {group.label}
-                    </label>
+                  const allSelected = positions.every((position) =>
+                    selectedPositions.includes(position),
+                  );
 
-                    <div className="position-select-chips"> 
-                      {(Object.keys(playerPositionCoordinates) as PlayerPosition[])
-                      .filter( 
-                        (position) => getPositionGroup(position) === group.id
-                      ) 
-                      .map((position) => ( 
-                        <label key={position}> 
-                        <input 
-                        type="checkbox"
-                        name="position-filter"
-                        checked={positionFilter === position}
-                        onChange={() => setPositionFilter(position)}
-                        /> 
-                        {position}
-                        </label>
+                  const someSelected = positions.some((position) =>
+                    selectedPositions.includes(position),
+                  );
+
+                  return (
+                    <div
+                      key={group.id}
+                      className={`position-select-group position-${group.id}`}
+                    >
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={allSelected}
+                          ref={(input) => {
+                            if (input) {
+                              input.indeterminate =
+                                someSelected && !allSelected;
+                            }
+                          }}
+                          onChange={() => togglePositions(positions)}
+                        />
+                        {group.label}
+                      </label>
+
+                      <div className="position-select-chips">
+                        {positions.map((position) => (
+                          <label key={position}>
+                            <input
+                              type="checkbox"
+                              checked={selectedPositions.includes(position)}
+                              onChange={() => togglePositions([position])}
+                            />
+                            {position}
+                          </label>
                         ))}
+                      </div>
                     </div>
+                  );
+                })}
+
+                <button type="button" onClick={() => setSelectedPositions([])}>
+                  {t.allPositions}
+                </button>
               </div>
-                ))}
-                </div>
             </details>
-            </div>
+          </div>
 
           <div className="player-filter">
             <label htmlFor="player-sort-order">{t.sortPlayersBy}</label>
