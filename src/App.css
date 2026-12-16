@@ -6890,7 +6890,49 @@ a:focus-visible {
 .app.light .position-attacker {
   --position-color: #dc2626;
 }
+.position-select-group {
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
 
+.position-select-group > label {
+  color: var(--position-color);
+}
+
+.position-select input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+.position-select-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+}
+
+.position-select-chips label {
+  position: relative;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 10px;
+  background: var(--secondary-background);
+  border: 1px solid var(--border-color);
+}
+
+.position-select-chips input {
+  position: absolute;
+  opacity: 0;
+}
+
+.position-select-chips label:has(input:checked) {
+  border-color: var(--position-color);
+  color: var(--position-color);
+}
+
+.position-select-chips label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
 /* Spelerspagina - spelerskaarten */
 
 .players-page .player-card-v2 {

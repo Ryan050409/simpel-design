@@ -228,40 +228,65 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           </div>
 
           <div className="player-filter">
-            <label htmlFor="player-position-filter">{t.filterByPosition}</label>
+            <span>{t.filterByPosition}</span>
 
-            <select
-              id="player-position-filter"
-              value={positionFilter}
-              onChange={(event) =>
-                setPositionFilter(event.target.value as PositionFilter)
-              }
-            >
-              <option value="all">{t.allPositions}</option>
+            <details className="team-multiselect position-next"> 
+              <summary> 
+                {positionFilter === "all"
+                ? t.allPositions 
+                : positionGroups.find( 
+                  (group) => group.id === positionFilter 
+                )?.label ?? positionFilter} 
+              </summary>
 
-              <option value="GK">{t.clubSquadGoalkeepers}</option>
+              <div className="team-multiselect-options"> 
+                <label> 
+                  <input 
+                  type="radio"
+                  name="position-filter"
+                  checked={positionFilter === "all"}
+                  onChange={() => setPositionFilter("all")}
+                  />
+                  {t.allPositions}
+                </label>
 
-              <option value="defender">{t.clubSquadDefenders}</option>
-              <option value="CB">CB</option>
-              <option value="LB">LB</option>
-              <option value="RB">RB</option>
-              <option value="LWB">LWB</option>
-              <option value="RWB">RWB</option>
+                {positionGroups.map((group) => ( 
+                  <div 
+                  key={group.id}
+                  className={`position-select-group position-${group.id}`}
+                  >
+                    <label> 
+                      <input
+                      type="checkbox"
+                      name="position-filter"
+                      checked={positionFilter === group.id}
+                      onChange={() => setPositionFilter(group.id)}
+                      />
+                      {group.label}
+                    </label>
 
-              <option value="midfielder">{t.clubSquadMidfielders}</option>
-              <option value="CDM">CDM</option>
-              <option value="CM">CM</option>
-              <option value="CAM">CAM</option>
-              <option value="LM">LM</option>
-              <option value="RM">RM</option>
-
-              <option value="attacker">{t.clubSquadAttackers}</option>
-              <option value="LW">LW</option>
-              <option value="RW">RW</option>
-              <option value="CF">CF</option>
-              <option value="ST">ST</option>
-            </select>
-          </div>
+                    <div className="position-select-chips"> 
+                      {(Object.keys(playerPositionCoordinates) as PlayerPosition[])
+                      .filter( 
+                        (position) => getPositionGroup(position) === group.id
+                      ) 
+                      .map((position) => ( 
+                        <label key={position}> 
+                        <input 
+                        type="checkbox"
+                        name="position-filter"
+                        checked={positionFilter === position}
+                        onChange={() => setPositionFilter(position)}
+                        /> 
+                        {position}
+                        </label>
+                        ))}
+                    </div>
+              </div>
+                ))}
+                </div>
+            </details>
+            </div>
 
           <div className="player-filter">
             <label htmlFor="player-sort-order">{t.sortPlayersBy}</label>
