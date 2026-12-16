@@ -8317,6 +8317,92 @@ a:focus-visible {
   text-align: center;
   overflow-wrap: anywhere;
 }
+.players-ranking-page .ranking-podium {
+  margin: 0 20px 16px;
+  gap: 12px;
+  scroll-margin-top: 85px;
+}
+
+.ranking-podium .standings-podium-card {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 112px;
+  padding: 16px 12px;
+  gap: 10px;
+  text-align: left;
+}
+
+.ranking-podium .standings-podium-rank {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.ranking-podium .standings-podium-logo {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.ranking-podium-player {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+  line-height: 1.4;
+}
+
+.ranking-podium-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 32%;
+  padding-left: 12px;
+  border-left: 1px solid var(--border-color);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ranking-podium-stat .standings-podium-points {
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+@media (max-width: 900px) {
+  .ranking-podium .standings-podium-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .ranking-podium-stat {
+    max-width: 100%;
+    padding: 0;
+    border: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .players-ranking-page .ranking-podium {
+    margin: 0 10px 12px;
+    gap: 7px;
+  }
+
+  .ranking-podium .standings-podium-card {
+    padding: 12px 6px;
+    gap: 7px;
+  }
+
+  .ranking-podium .standings-podium-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ranking-podium-stat .standings-podium-points {
+    font-size: 20px;
+  }
+}
 .ranking-table-heading {
   display: flex;
   align-items: baseline;

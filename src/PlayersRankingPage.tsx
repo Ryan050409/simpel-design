@@ -173,7 +173,9 @@ export default function PlayersRankingPage({
   const currentPage = Math.min(page, pageCount);
   const start = (currentPage - 1) * PAGE_SIZE;
   const visiblePlayers = filteredPlayers.slice(start, start + PAGE_SIZE);
-  const leader = rankedPlayers[0];
+  const podium = rankedPlayers 
+  .filter(({ value }) => value !== null && value > 0)
+  .slice(0, 3)
   const visibleTeams = teams
     .filter((team) =>
       normalizeSearch(team.name).includes(normalizeSearch(teamSearch)),
@@ -389,24 +391,54 @@ export default function PlayersRankingPage({
           )}
         </div>
 
-        {leader && leader.value !== null && leader.value > 0 && (
-          <div className="ranking-leader" ref={leaderRef}>
-            {teamLogos[leader.player.team] && (
-              <img src={teamLogos[leader.player.team]} alt="" />
-            )}
-            <div className="ranking-leader-player">
-              <span className="ranking-leader-label">
-                #1 · {t[activeOption.labelKey]}
+        {podium.length > 0 && ( 
+          <div 
+          className="standings-podium ranking-podium"
+          ref={leaderRef}
+          > 
+          {podium.map(({ player, rank, value}) => ( 
+            <article 
+            key={player.id}
+            className={`standings-podium-card standings-podium-${rank}`}
+            > 
+            <span className="standings-podium-rank"> 
+              {rank} 
               </span>
-              <strong>
-                {leader.player.firstname} {leader.player.lastname}
-              </strong>
-              <span>{leader.player.team}</span>
+
+              {teamLogos[player.team] && ( 
+                <img 
+                src={teamLogos[player.team]}
+                alt=""
+                className="standings-podium-logo"
+                />
+              )}
+
+              <div className="ranking-podium-player">
+                <strong className="standings-podium-name"> 
+                  {player.firstname} {player.lastname}
+                </strong>
+
+                <span className="standings-podium-played"> 
+                  {player.team}
+                </span>
+
+                <span className="standings-podium-played"> 
+                  {player.position}
+                </span>
+              </div>
+
+              <div className="ranking-podium-stat"> 
+                <strong className="standings-podium-points"> 
+                  {formatValue(value)}
+                </strong>
+
+                <span className="standings-podium-played"> 
+                  {t[activeOption.labelKey]}
+                </span>
+              </div>
+            </article>
+          ))}
             </div>
-            <strong className="ranking-leader-value">
-              {formatValue(leader.value)}
-            </strong>
-          </div>
         )}
 
         <section
