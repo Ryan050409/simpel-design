@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { Player, Team, PlayerPosition } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos.ts";
@@ -650,7 +650,22 @@ export function PlayerDetails({
   const t = translations[language];
   const positionGroup = getPositionGroup(selectedPlayer.position);
   const pitchPosition = playerPositionCoordinates[selectedPlayer.position];
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => {
+    const previousElement = document.activeElement;
+
+    closeButtonRef.current?.focus();
+
+    return () => {
+      if (
+        previousElement instanceof HTMLElement &&
+        previousElement.isConnected
+      ) {
+        previousElement.focus();
+      }
+    };
+  }, []);
   const positionLabels = {
     goalkeeper: t.goalkeeperPosition,
     defender: t.defenderPosition,
@@ -759,8 +774,21 @@ export function PlayerDetails({
         aria-modal="true"
         aria-labelledby="player-details-title"
         onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            onClose();
+          }
+
+          if (event.key === "Tab") {
+            event.preventDefault();
+            closeButtonRef.current?.focus();
+          }
+        }}
       >
         <button
+          ref={closeButtonRef}
           className="modal-close"
           type="button"
           aria-label={t.closePlayerDetails}

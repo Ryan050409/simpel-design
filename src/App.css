@@ -981,10 +981,9 @@ a:focus-visible {
   .matches-page .matches-page-header p {
     font-size: 13px;
   }
-  .modal .form-grid,
-  .modal .player-details-stats {
-    min-width: 0;
-  }
+ .modal .form-grid {
+  min-width: 0;
+}
   body {
     padding-bottom: calc(82px + env(safe-area-inset-bottom));
   }
@@ -2076,13 +2075,7 @@ a:focus-visible {
   }
 }
 
-.player-details-section h3 {
-  margin: 0 0 10px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--border-color);
-  color: var(--text-color);
-  font-size: 0.95rem;
-}
+
 
 .profile-menu-dropdown h3 {
   margin: 0 0 16px;
@@ -7485,9 +7478,6 @@ a:focus-visible {
   font-weight: 600;
 }
 
-.player-details-section {
-  margin-top: 20px;
-}
 .player-details-modal .lineup-pitch.player-profile-pitch {
   width: 100%;
   max-width: 220px;
@@ -7799,10 +7789,6 @@ a:focus-visible {
   .players {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .player-details-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 /* Spelerspagina - mobiel */
@@ -7915,11 +7901,7 @@ a:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .player-details-header {
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px;
-}
+
 
 .player-details-name-row h2 {
   font-size: 18px;
