@@ -981,9 +981,9 @@ a:focus-visible {
   .matches-page .matches-page-header p {
     font-size: 13px;
   }
- .modal .form-grid {
-  min-width: 0;
-}
+  .modal .form-grid {
+    min-width: 0;
+  }
   body {
     padding-bottom: calc(82px + env(safe-area-inset-bottom));
   }
@@ -2074,8 +2074,6 @@ a:focus-visible {
     display: flex;
   }
 }
-
-
 
 .profile-menu-dropdown h3 {
   margin: 0 0 16px;
@@ -5344,7 +5342,8 @@ a:focus-visible {
   }
 }
 .matches-filter-heading .matches-filter-toggle,
-.players-filter-panel .players-filter-toggle {
+.players-filter-panel .players-filter-toggle,
+.app .players-ranking-page .ranking-panel .ranking-filter-toggle {
   display: none;
 }
 
@@ -6911,7 +6910,6 @@ a:focus-visible {
   color: var(--position-color);
 }
 
-
 .position-select-chips {
   display: flex;
   flex-wrap: wrap;
@@ -7119,7 +7117,6 @@ a:focus-visible {
   text-align: left;
   overflow-wrap: anywhere;
 }
-
 
 .player-squad-identity {
   display: grid;
@@ -7438,11 +7435,7 @@ a:focus-visible {
   margin-bottom: 24px;
   background: linear-gradient(
     110deg,
-    color-mix(
-      in srgb,
-      var(--position-color) 8%,
-      var(--card-background)
-    ),
+    color-mix(in srgb, var(--position-color) 8%, var(--card-background)),
     var(--card-background)
   );
   border: 1px solid var(--border-color);
@@ -7951,16 +7944,14 @@ a:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .player-details-name-row h2 {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
 
-
-.player-details-name-row h2 {
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-
-.player-details-shirt {
-  padding: 5px;
-}
+  .player-details-shirt {
+    padding: 5px;
+  }
   .players-filter-panel .player-filters {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
@@ -8121,10 +8112,9 @@ a:focus-visible {
 .ranking-search {
   flex-grow: 1.5;
 }
-.app .ranking-field input,
-.app .ranking-field select,
-.app .ranking-club-dropdown input[type="search"],
-.ranking-club-details summary {
+.app .ranking-field input[type="search"],
+.app .ranking-filters .team-multiselect-options input[type="search"],
+.ranking-filters .team-multiselect summary {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -8673,7 +8663,54 @@ a:focus-visible {
     transition: none;
   }
 }
+.ranking-filters .team-multiselect summary {
+  box-sizing: border-box;
+  gap: 8px;
+}
 
+.ranking-filters .team-multiselect summary span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ranking-filters .team-multiselect-options {
+  box-sizing: border-box;
+  width: max(100%, 240px);
+}
+
+.ranking-filters .ranking-team-options {
+  display: grid;
+  gap: 8px;
+  max-height: none;
+  padding: 10px;
+}
+
+.ranking-team-options .ranking-clear-teams,
+.ranking-team-options .ranking-close-clubs {
+  position: static;
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .players-ranking-page .ranking-filters:not(.filters-open) {
+    display: none;
+  }
+
+  .players-ranking-page .ranking-filter-toggle {
+    width: calc(100% - 24px);
+    margin: 12px;
+  }
+
+  .ranking-filters .team-multiselect-options {
+    position: static;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .ranking-field:has(details[open]) {
+    flex-basis: 100%;
+  }
+}
 /* 10. Spelers vergelijken */
 
 .players-compare-page {

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { translations, type Language } from "./translations";
 import type { Player, PlayerPosition, Team } from "./types";
 import teamLogos from "./teamLogos";
-import {getLocale} from "./matchUtils";
+import { getLocale } from "./matchUtils";
 type PlayersRankingPageProps = {
   playerList: Player[];
   teams: Team[];
@@ -15,7 +15,7 @@ type RankingStatistic = Exclude<
   keyof Player,
   "id" | "firstname" | "lastname" | "team" | "position" | "number"
 >;
-type PositionFilter = "all" | "GK" | "DEF" | "MID" | "ATT";
+
 type RankingOption = {
   key: RankingStatistic;
   labelKey: RankingTranslationKey;
@@ -24,15 +24,32 @@ type RankingOption = {
 
 const PAGE_SIZE = 25;
 
-const positionGroups: Record<
-  Exclude<PositionFilter, "all">,
-  PlayerPosition[]
-> = {
-  GK: ["GK"],
-  DEF: ["CB", "LB", "RB", "LWB", "RWB"],
-  MID: ["CDM", "CM", "CAM", "LM", "RM"],
-  ATT: ["LW", "RW", "CF", "ST"],
-};
+const positionGroups: {
+  id: string;
+  labelKey: RankingTranslationKey;
+  positions: PlayerPosition[];
+}[] = [
+  {
+    id: "goalkeeper",
+    labelKey: "clubSquadGoalkeepers",
+    positions: ["GK"],
+  },
+  {
+    id: "defender",
+    labelKey: "clubSquadDefenders",
+    positions: ["CB", "LB", "RB", "LWB", "RWB"],
+  },
+  {
+    id: "midfielder",
+    labelKey: "clubSquadMidfielders",
+    positions: ["CDM", "CM", "CAM", "LM", "RM"],
+  },
+  {
+    id: "attacker",
+    labelKey: "clubSquadAttackers",
+    positions: ["LW", "RW", "CF", "ST"],
+  },
+];
 const categories: { id: RankingCategory; labelKey: RankingTranslationKey }[] = [
   { id: "general", labelKey: "rankingCategoryGeneral" },
   { id: "attack", labelKey: "playerAttackingSection" },
@@ -78,33 +95,39 @@ function buildRanking(
   statistic: RankingStatistic,
   category: RankingCategory,
   selectedTeams: string[],
-  position: PositionFilter,
+  selectedPositions: PlayerPosition[],
   locale: string,
 ) {
-  const collator = new Intl.Collator(locale, { sensitivity: "base" });
+  const collator = new Intl.Collator(locale, {
+    sensitivity: "base",
+  });
 
   return playerList
     .filter(
       (player) =>
         (category !== "keepers" || player.position === "GK") &&
         (selectedTeams.length === 0 || selectedTeams.includes(player.team)) &&
-        (position === "all" ||
-          positionGroups[position].includes(player.position)),
+        (selectedPositions.length === 0 ||
+          selectedPositions.includes(player.position)),
     )
     .map((player) => {
       const rawValue = player[statistic];
+
       const value =
         typeof rawValue === "number" && Number.isFinite(rawValue)
           ? rawValue
           : null;
+
       return { player, value };
     })
     .sort((a, b) => {
       if (a.value === null && b.value !== null) return 1;
       if (a.value !== null && b.value === null) return -1;
+
       if (a.value !== null && b.value !== null && a.value !== b.value) {
         return b.value - a.value;
       }
+
       return (
         collator.compare(a.player.lastname, b.player.lastname) ||
         collator.compare(a.player.firstname, b.player.firstname) ||
@@ -113,7 +136,6 @@ function buildRanking(
     })
     .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }
-
 export default function PlayersRankingPage({
   playerList,
   teams,
@@ -126,8 +148,10 @@ export default function PlayersRankingPage({
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [teamSearch, setTeamSearch] = useState("");
   const clubFilterRef = useRef<HTMLDetailsElement>(null);
-  const [selectedPosition, setSelectedPosition] =
-    useState<PositionFilter>("all");
+  const [selectedPosition, setSelectedPosition] = useState<PlayerPosition[]>(
+    [],
+  );
+  const [showFilters, setShowFilters] = useState(false);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -138,7 +162,6 @@ export default function PlayersRankingPage({
     availableOptions.find((option) => option.key === statistic) ??
     availableOptions[0];
   const activeStatistic = activeOption.key;
-  const effectivePosition = category === "keepers" ? "GK" : selectedPosition;
   const rankedPlayers = useMemo(
     () =>
       buildRanking(
@@ -146,7 +169,7 @@ export default function PlayersRankingPage({
         activeStatistic,
         category,
         selectedTeams,
-        effectivePosition,
+        selectedPosition,
         locale,
       ),
     [
@@ -154,11 +177,10 @@ export default function PlayersRankingPage({
       activeStatistic,
       category,
       selectedTeams,
-      effectivePosition,
+      selectedPosition,
       locale,
     ],
   );
-
   const query = normalizeSearch(search);
   const filteredPlayers = useMemo(
     () =>
@@ -173,9 +195,9 @@ export default function PlayersRankingPage({
   const currentPage = Math.min(page, pageCount);
   const start = (currentPage - 1) * PAGE_SIZE;
   const visiblePlayers = filteredPlayers.slice(start, start + PAGE_SIZE);
-  const podium = rankedPlayers 
-  .filter(({ value }) => value !== null && value > 0)
-  .slice(0, 3)
+  const podium = rankedPlayers
+    .filter(({ value }) => value !== null && value > 0)
+    .slice(0, 3);
   const visibleTeams = teams
     .filter((team) =>
       normalizeSearch(team.name).includes(normalizeSearch(teamSearch)),
@@ -187,7 +209,14 @@ export default function PlayersRankingPage({
       ? "—"
       : numberFormat.format(value) +
         (activeOption.suffixKey ? t[activeOption.suffixKey] : "");
-
+  function togglePositions(positions: PlayerPosition[]) {
+    setSelectedPosition((current) =>
+      positions.every((position) => current.includes(position))
+        ? current.filter((position) => !positions.includes(position))
+        : [...new Set([...current, ...positions])],
+    );
+    setPage(1);
+  }
   function toggleTeam(team: string) {
     setSelectedTeams((previous) =>
       previous.includes(team)
@@ -243,7 +272,7 @@ export default function PlayersRankingPage({
                 if (category === item.id) return;
                 setCategory(item.id);
                 setStatistic(rankingOptions[item.id][0].key);
-                setSelectedPosition("all");
+                setSelectedPosition([]);
                 setPage(1);
               }}
             >
@@ -272,14 +301,28 @@ export default function PlayersRankingPage({
             </button>
           ))}
         </div>
-        <div className="ranking-filters">
+        <button
+          type="button"
+          className="ranking-filter-toggle"
+          aria-expanded={showFilters}
+          aria-controls="ranking-extra-filters"
+          onClick={() => setShowFilters((current) => !current)}
+        >
+          {t.playersFilterTitle}
+          <span aria-hidden="true">{showFilters ? "⌃" : "⌄"}</span>
+        </button>
+
+        <div
+          id="ranking-extra-filters"
+          className={`ranking-filters ${showFilters ? "filters-open" : ""}`}
+        >
           <div className="ranking-club-filter">
             <span id="ranking-club-label" className="ranking-filter-label">
               {t.rankingClubLabel}
             </span>
             <details
               ref={clubFilterRef}
-              className="ranking-club-details"
+              className="team-multiselect"
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
                   event.stopPropagation();
@@ -298,9 +341,8 @@ export default function PlayersRankingPage({
                           numberFormat.format(selectedTeams.length),
                         )}
                 </span>
-                <span className="ranking-chevron" aria-hidden="true" />
               </summary>
-              <div className="ranking-club-dropdown">
+              <div className="team-multiselect-options ranking-team-options">
                 <input
                   type="search"
                   aria-label={t.searchTeam}
@@ -345,22 +387,78 @@ export default function PlayersRankingPage({
             </details>
           </div>
           {category !== "keepers" && (
-            <label className="ranking-field">
-              {t.positionLabel}
-              <select
-                value={selectedPosition}
-                onChange={(event) => {
-                  setSelectedPosition(event.target.value as PositionFilter);
-                  setPage(1);
-                }}
-              >
-                <option value="all">{t.allPositions}</option>
-                <option value="GK">{t.goalkeeperPosition}</option>
-                <option value="DEF">{t.defenderPosition}</option>
-                <option value="MID">{t.midfielderPosition}</option>
-                <option value="ATT">{t.forwardPosition}</option>
-              </select>
-            </label>
+            <div className="ranking-field">
+              <span id="ranking-position-label">{t.filterByPosition}</span>
+
+              <details className="team-multiselect">
+                <summary aria-labelledby="ranking-position-label ranking-position-selection">
+                  <span id="ranking-position-selection">
+                    {selectedPosition.length === 0
+                      ? t.allPositions
+                      : selectedPosition.length === 1
+                        ? selectedPosition[0]
+                        : `${t.playersPositionsLabel}: ${selectedPosition.length}`}
+                  </span>
+                </summary>
+
+                <div className="team-multiselect-options">
+                  {positionGroups.map((group) => {
+                    const allSelected = group.positions.every((position) =>
+                      selectedPosition.includes(position),
+                    );
+
+                    const someSelected = group.positions.some((position) =>
+                      selectedPosition.includes(position),
+                    );
+
+                    return (
+                      <div
+                        key={group.id}
+                        className={`position-select-group position-${group.id}`}
+                      >
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={allSelected}
+                            ref={(input) => {
+                              if (input) {
+                                input.indeterminate =
+                                  someSelected && !allSelected;
+                              }
+                            }}
+                            onChange={() => togglePositions(group.positions)}
+                          />
+                          {t[group.labelKey]}
+                        </label>
+
+                        <div className="position-select-chips">
+                          {group.positions.map((position) => (
+                            <label key={position}>
+                              <input
+                                type="checkbox"
+                                checked={selectedPosition.includes(position)}
+                                onChange={() => togglePositions([position])}
+                              />
+                              {position}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedPosition([]);
+                      setPage(1);
+                    }}
+                  >
+                    {t.allPositions}
+                  </button>
+                </div>
+              </details>
+            </div>
           )}
           <label className="ranking-field ranking-search">
             {t.searchPlayerLabel} / {t.searchTeam}
@@ -391,54 +489,47 @@ export default function PlayersRankingPage({
           )}
         </div>
 
-        {podium.length > 0 && ( 
-          <div 
-          className="standings-podium ranking-podium"
-          ref={leaderRef}
-          > 
-          {podium.map(({ player, rank, value}) => ( 
-            <article 
-            key={player.id}
-            className={`standings-podium-card standings-podium-${rank}`}
-            > 
-            <span className="standings-podium-rank"> 
-              {rank} 
-              </span>
+        {podium.length > 0 && (
+          <div className="standings-podium ranking-podium" ref={leaderRef}>
+            {podium.map(({ player, rank, value }) => (
+              <article
+                key={player.id}
+                className={`standings-podium-card standings-podium-${rank}`}
+              >
+                <span className="standings-podium-rank">{rank}</span>
 
-              {teamLogos[player.team] && ( 
-                <img 
-                src={teamLogos[player.team]}
-                alt=""
-                className="standings-podium-logo"
-                />
-              )}
+                {teamLogos[player.team] && (
+                  <img
+                    src={teamLogos[player.team]}
+                    alt=""
+                    className="standings-podium-logo"
+                  />
+                )}
 
-              <div className="ranking-podium-player">
-                <strong className="standings-podium-name"> 
-                  {player.firstname} {player.lastname}
-                </strong>
+                <div className="ranking-podium-player">
+                  <strong className="standings-podium-name">
+                    {player.firstname} {player.lastname}
+                  </strong>
 
-                <span className="standings-podium-played"> 
-                  {player.team}
-                </span>
+                  <span className="standings-podium-played">{player.team}</span>
 
-                <span className="standings-podium-played"> 
-                  {player.position}
-                </span>
-              </div>
+                  <span className="standings-podium-played">
+                    {player.position}
+                  </span>
+                </div>
 
-              <div className="ranking-podium-stat"> 
-                <strong className="standings-podium-points"> 
-                  {formatValue(value)}
-                </strong>
+                <div className="ranking-podium-stat">
+                  <strong className="standings-podium-points">
+                    {formatValue(value)}
+                  </strong>
 
-                <span className="standings-podium-played"> 
-                  {t[activeOption.labelKey]}
-                </span>
-              </div>
-            </article>
-          ))}
-            </div>
+                  <span className="standings-podium-played">
+                    {t[activeOption.labelKey]}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
 
         <section
