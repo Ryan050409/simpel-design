@@ -4767,18 +4767,70 @@ a:focus-visible {
   box-shadow: var(--shadow-card);
 }
 
-.standings-demo-label {
-  display: inline-block;
-  padding: 6px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  color: var(--text-color);
-  font-size: 12px;
-  font-weight: 700;
-  border-color: rgba(96, 165, 250, 0.45);
-  background: var(--accent-soft);
+.standings-matchday-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 300px;
+  max-width: 100%;
 }
 
+.standings-matchday-filter label {
+  color: var(--muted-text-color);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app .standings-matchday-filter select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.standings-matchday-filter select:hover {
+  border-color: var(--accent);
+}
+.standings-matchday-controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.app .standings-matchday-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--input-background);
+  color: var(--text-color);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.standings-matchday-controls button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.standings-matchday-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.standings-matchday-controls select {
+  min-width: 0;
+}
 .standings-star {
   color: #fbbf24;
   margin-right: 6px;
@@ -5151,9 +5203,9 @@ a:focus-visible {
     padding: 18px 14px;
   }
 
-  .standings-demo-label {
-    font-size: 11px;
-    padding: 7px 10px;
+  .standings-matchday-filter {
+    width: 100%;
+    margin-top: 10px;
   }
 
   .standings-table-wrapper {

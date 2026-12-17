@@ -1,8 +1,9 @@
 import type { Match, Team } from "./types";
 import { translations, type Language } from "./translations";
 import { Link } from "react-router-dom";
-import {  createStandings } from "./matchUtils";
+import {  createStandings, hasValidScore } from "./matchUtils";
 import teamLogos  from "./teamLogos";
+import { useState } from "react" 
 type StandingsPageProps = {
   teams: Team[];
   matches: Match[];
@@ -18,8 +19,48 @@ export default function StandingsPage({
 }: StandingsPageProps) {
   const t = translations[language];
 
-  const standings = createStandings(teams, matches);
+  const [selectedMatchDay, setSelectedMatchDay] = useState("");
 
+  const availableMatchDays = Array.from( 
+    new Set( 
+      matches
+      .filter(hasValidScore)
+      .map((match) => match.matchday)
+      .filter((day) => Number.isInteger(day) && day > 0),
+    ),
+  ).sort((a, b) => a - b);
+
+  const matchdayLimit = availableMatchDays.find( 
+    (day) => String(day) === selectedMatchDay,
+  );
+
+  const filteredMatches = 
+  matchdayLimit === undefined
+  ? matches 
+  : matches.filter( 
+    (match) => 
+      Number.isInteger(match.matchday) &&
+      match.matchday > 0 && 
+      match.matchday <= matchdayLimit,
+  ); 
+  const standings = createStandings(teams,filteredMatches);
+  const matchdayOptions = [ 
+    ...availableMatchDays.map(String), 
+    "",
+  ]; 
+
+  const currentMatchdayIndex = matchdayOptions.indexOf( 
+    matchdayLimit === undefined ? "" : String(matchdayLimit),
+  ); 
+
+  function changeMatchday(direction: -1 | 1) { 
+    const nextIndex = currentMatchdayIndex + direction; 
+    const nextMatchday = matchdayOptions[nextIndex];
+
+    if (nextMatchday !== undefined) { 
+      setSelectedMatchDay(nextMatchday); 
+    }
+  }
   const countedMatches =
     standings.reduce((total, club) => total + club.played, 0) / 2;
 
@@ -40,7 +81,46 @@ export default function StandingsPage({
           <p>{t.standingsSubtitle}</p>
         </div>
 
-        <span className="standings-demo-label">{t.standingsDemo}</span>
+        <div className="standings-matchday-filter"> 
+          <label htmlFor="standings-matchday"> 
+            {t.matchdayLabel}
+          </label>
+
+          <div className="standings-matchday-controls"> 
+            <button 
+            type="button"
+            onClick={() => changeMatchday(-1)}
+            disabled={currentMatchdayIndex === 0}
+            aria-label={t.previous}
+            title={t.previous}
+            > 
+            <span aria-hidden="true">‹</span>
+            </button>
+
+          <select 
+          id="standings-matchday"
+          value={matchdayLimit ?? ""}
+          onChange={(event) => setSelectedMatchDay(event.target.value)}
+          > 
+          {availableMatchDays.map((day) => ( 
+            <option key={day} value={day}> 
+            {t.matchdayLabel} {day} 
+            </option>
+          ))}
+          <option value="">{t.allMatchdays}</option>
+          </select>
+
+          <button 
+          type="button"
+          onClick={() => changeMatchday(1)}
+          disabled={currentMatchdayIndex === matchdayOptions.length -1}
+          aria-label={t.next}
+          title={t.next}
+          > 
+          <span aria-hidden="true">›</span>
+          </button>
+        </div>
+        </div>
       </header>
 
       <section className="standings-favorite-card">
