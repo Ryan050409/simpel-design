@@ -3,7 +3,19 @@ import type { Match, Player } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos";
 import { hasValidScore, isUpcomingMatch, formatMatchDate } from "./matchUtils";
+import { lazy, Suspense, useState } from "react";
 
+const MatchCenter = lazy(() =>
+  import("./MatchesPage").then((module) => ({
+    default: module.MatchCenter,
+  })),
+);
+
+const PlayerDetails = lazy(() =>
+  import("./PlayersPage").then((module) => ({
+    default: module.PlayerDetails,
+  })),
+);
 type HomePageProps = {
   matches: Match[];
   playerList: Player[];
@@ -13,7 +25,8 @@ type HomePageProps = {
 
 function HomePage({ matches, playerList, team, language }: HomePageProps) {
   const t = translations[language];
-
+  const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   // Alle wedstrijden van het favoriete team
   const teamMatches = matches.filter(
     (match) => match.home === team || match.away === team,
@@ -122,6 +135,13 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
           )}
 
           <div className="home-page-featured-match-score">
+            <button
+              type="button"
+              className="home-detail-trigger"
+              aria-label={`${t.viewMatchDetails}: ${latestMatch.home} - ${latestMatch.away}`}
+              aria-haspopup="dialog"
+              onClick={() => setSelectedMatch(latestMatch)}
+            />
             <div className="home-page-featured-team">
               {teamLogos[latestMatch.home] && (
                 <img
@@ -237,6 +257,13 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
 
         {topScorer && (
           <div className="home-page-player-summary-topscorer">
+            <button
+              type="button"
+              className="home-detail-trigger"
+              aria-label={`${t.viewPlayerDetails} ${topScorer.firstname} ${topScorer.lastname}`}
+              aria-haspopup="dialog"
+              onClick={() => setSelectedPlayer(topScorer)}
+            />
             <span>🏆 {t.topScorer}</span>
 
             <div>
@@ -290,6 +317,13 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
 
                 return (
                   <div className="home-page-match" key={match.id}>
+                    <button
+                      type="button"
+                      className="home-detail-trigger"
+                      aria-label={`${t.viewMatchDetails}: ${match.home} - ${match.away}, ${formatMatchDate(match.date, language, true)}`}
+                      aria-haspopup="dialog"
+                      onClick={() => setSelectedMatch(match)}
+                    />
                     <div
                       className={`home-page-result result-${result.toLowerCase()}`}
                       aria-label={resultLabel}
@@ -320,8 +354,8 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
                     </div>
 
                     <span className="home-page-match-date">
-  {formatMatchDate(match.date, language, true)}
-</span>
+                      {formatMatchDate(match.date, language, true)}
+                    </span>
                   </div>
                 );
               })}
@@ -351,6 +385,13 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
               <div className="home-page-match-list">
                 {upcomingMatches.map((match) => (
                   <div className="home-page-match" key={match.id}>
+                    <button
+                      type="button"
+                      className="home-detail-trigger"
+                      aria-label={`${t.viewMatchDetails}: ${match.home} - ${match.away}, ${formatMatchDate(match.date, language, true)}`}
+                      aria-haspopup="dialog"
+                      onClick={() => setSelectedMatch(match)}
+                    />
                     <div className="home-page-match-teams">
                       <div className="home-page-match-team">
                         {teamLogos[match.home] && (
@@ -372,8 +413,8 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
                     </div>
 
                     <span className="home-page-match-date">
-  {formatMatchDate(match.date, language, true)}
-</span>
+                      {formatMatchDate(match.date, language, true)}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -386,6 +427,24 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
           </div>
         </div>
       </div>
+      <Suspense fallback={<p role="status">{t.loading}</p>}>
+  {selectedMatch && (
+    <MatchCenter
+      selectedMatch={selectedMatch}
+      matches={matches}
+      language={language}
+      onClose={() => setSelectedMatch(null)}
+    />
+  )}
+
+  {selectedPlayer && (
+    <PlayerDetails
+      selectedPlayer={selectedPlayer}
+      language={language}
+      onClose={() => setSelectedPlayer(null)}
+    />
+  )}
+</Suspense>
     </div>
   );
 }
