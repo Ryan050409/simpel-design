@@ -86,7 +86,6 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
     description: string | null;
   }[] = [];
 
-
   for (const milestone of clubHistory?.milestones ?? []) {
     const translation = milestone.translations.find(
       (item) => item.language === language,
@@ -259,31 +258,37 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
             >
               <h2 id="club-legends-heading">{t.clubLegends}</h2>
 
-              <div className="my-club-legends-grid">
+              <div className="my-club-legends-grid" data-team={team}>
                 {clubLegends.map((legend) => (
                   <article className="my-club-legend-card" key={legend.id}>
-                    <div className="my-club-legend-header">
-                      <div className="my-club-legend-image">
-                        <span aria-hidden="true">
-                          {legend.name.charAt(0).toUpperCase()}
-                        </span>
+                    <div className="my-club-legend-image">
+                      <span
+                        className="my-club-legend-fallback"
+                        aria-hidden="true"
+                      >
+                        {legend.name.charAt(0).toUpperCase()}
+                      </span>
 
-                        {legend.imagePath && (
-                          <img
+                      {legend.imagePath && (
+                        <img
                           key={legend.imagePath}
                           src={legend.imagePath}
-                            alt=""
-                            loading="lazy"
-                            onError={(event) => {
-                              event.currentTarget.style.display = "none";
-                            }}
-                          />
-                        )}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
+                      )}
+
+                      <div className="my-club-legend-overlay">
+                        <h3>{legend.name}</h3>
                       </div>
+                    </div>
 
+                    <div className="my-club-legend-content">
                       <div className="my-club-legend-identity">
-                        <h3> {legend.name}</h3>
-
                         {legend.translation.role && (
                           <span className="my-club-legend-role">
                             {legend.translation.role}
@@ -297,9 +302,9 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
                           </span>
                         )}
                       </div>
-                    </div>
 
-                    <p>{legend.translation.description}</p>
+                      <p>{legend.translation.description}</p>
+                    </div>
                   </article>
                 ))}
               </div>

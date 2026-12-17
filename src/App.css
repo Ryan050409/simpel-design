@@ -2530,38 +2530,30 @@ a:focus-visible {
 
 .my-club-legends-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 320px), 1fr)
+  );
+  gap: 18px;
 }
 
 .my-club-legend-card {
   min-width: 0;
-  padding: 20px;
+  overflow: hidden;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--secondary-background);
 }
 
-.my-club-legend-header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
-}
+/* Foto */
 
 .my-club-legend-image {
   position: relative;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 80px;
-  height: 80px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 32px;
-  font-weight: 800;
+  background: #172033;
 }
 
 .my-club-legend-image img {
@@ -2570,46 +2562,235 @@ a:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 30%;
+}
+
+.my-club-legend-fallback {
+  font-size: 64px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+/* Donker verloop en spelersnaam */
+
+.my-club-legend-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px 20px;
+  background: linear-gradient(
+    to bottom,
+    transparent 25%,
+    rgba(8, 15, 29, 0.15) 48%,
+    rgba(8, 15, 29, 0.92) 100%
+  );
+}
+
+.my-club-legend-overlay h3 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+  color: #fff;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.my-club-legend-overlay h3::before {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 5px;
+  margin-bottom: 10px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--legend-colors, var(--accent) 50%, #fff 50%)
+  );
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* Clubkleuren */
+
+.my-club-legends-grid[data-team="ADO Den Haag"] {
+  --legend-colors:
+    #00843d 0% 50%,
+    #ffdc00 50% 100%;
+}
+
+.my-club-legends-grid[data-team="Ajax"] {
+  --legend-colors:
+    #ffffff 0% 33.333%,
+    #d2122e 33.333% 66.667%,
+    #ffffff 66.667% 100%;
+}
+
+.my-club-legends-grid[data-team="AZ"] {
+  --legend-colors:
+    #e30613 0% 50%,
+    #ffffff 50% 100%;
+}
+
+.my-club-legends-grid[data-team="Excelsior Rotterdam"] {
+  --legend-colors:
+    #e30613 0% 50%,
+    #111111 50% 100%;
+}
+
+.my-club-legends-grid[data-team="FC Groningen"] {
+  --legend-colors:
+    #009639 0% 50%,
+    #ffffff 50% 100%;
+}
+
+.my-club-legends-grid[data-team="FC Twente"] {
+  --legend-colors:
+    #e30613 0% 50%,
+    #ffffff 50% 100%;
+}
+
+.my-club-legends-grid[data-team="FC Utrecht"] {
+  --legend-colors:
+    #e30613 0% 50%,
+    #ffffff 50% 100%;
+}
+
+.my-club-legends-grid[data-team="Feyenoord"] {
+  --legend-colors:
+    #ed2939 0% 33.333%,
+    #ffffff 33.333% 66.667%,
+    #111111 66.667% 100%;
+}
+
+.my-club-legends-grid[data-team="Fortuna Sittard"] {
+  --legend-colors:
+    #ffdf00 0% 50%,
+    #00843d 50% 100%;
+}
+
+.my-club-legends-grid[data-team="Go Ahead Eagles"] {
+  --legend-colors:
+    #e30613 0% 50%,
+    #ffda00 50% 100%;
+}
+
+.my-club-legends-grid[data-team="N.E.C. Nijmegen"] {
+  --legend-colors:
+    #e30613 0% 33.333%,
+    #009640 33.333% 66.667%,
+    #111111 66.667% 100%;
+}
+
+.my-club-legends-grid[data-team="PEC Zwolle"] {
+  --legend-colors:
+    #008bd2 0% 50%,
+    #ffffff 50% 100%;
+}
+
+.my-club-legends-grid[data-team="PSV"] {
+  --legend-colors:
+    #ed1c24 0% 50%,
+    #ffffff 50% 100%;
+}
+
+.my-club-legends-grid[data-team="SC Cambuur"] {
+  --legend-colors:
+    #ffdd00 0% 50%,
+    #0054a6 50% 100%;
+}
+
+.my-club-legends-grid[data-team="sc Heerenveen"] {
+  --legend-colors:
+    #0066b3 0% 33.333%,
+    #ffffff 33.333% 66.667%,
+    #e30613 66.667% 100%;
+}
+
+.my-club-legends-grid[data-team="Sparta Rotterdam"] {
+  --legend-colors:
+    #e30613 0% 50%,
+    #ffffff 50% 100%;
+}
+
+.my-club-legends-grid[data-team="Telstar"] {
+  --legend-colors:
+    #008acb 0% 33.333%,
+    #ffffff 33.333% 66.667%,
+    #e30613 66.667% 100%;
+}
+
+.my-club-legends-grid[data-team="Willem II"] {
+  --legend-colors:
+    #e30613 0% 33.333%,
+    #ffffff 33.333% 66.667%,
+    #17438b 66.667% 100%;
+}
+/* Spelersinformatie */
+
+.my-club-legend-content {
+  padding: 16px 20px 20px;
 }
 
 .my-club-legend-identity {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 0;
-}
-
-.my-club-legend-identity h3 {
-  margin: 0;
-  color: var(--text-color);
-  font-size: 19px;
-  overflow-wrap: anywhere;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+  font-size: 14px;
 }
 
 .my-club-legend-role {
-  color: var(--accent);
-  font-size: 13px;
+  color: #60a5fa;
   font-weight: 700;
+}
+
+.app.light .my-club-legend-role {
+  color: var(--accent);
 }
 
 .my-club-legend-period {
   color: var(--muted-text-color);
-  font-size: 13px;
+  font-weight: 500;
 }
 
-.my-club-legend-card p {
-  font-size: 14px;
-  line-height: 1.75;
+.my-club-legend-role + .my-club-legend-period {
+  padding-left: 12px;
+  border-left: 1px solid var(--border-color);
 }
+
+.my-club-legend-content p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-color);
+}
+
+/* Mobiele weergave */
 
 @media (max-width: 600px) {
-  .my-club-legend-card {
+  .my-club-legends-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .my-club-legend-overlay {
     padding: 16px;
   }
 
-  .my-club-legend-image {
-    width: 64px;
-    height: 64px;
+  .my-club-legend-overlay h3 {
+    font-size: 21px;
+  }
+
+  .my-club-legend-content {
+    padding: 14px 16px 18px;
+  }
+
+  .my-club-legend-identity {
+    font-size: 13px;
   }
 }
 
