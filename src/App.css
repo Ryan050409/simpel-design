@@ -5669,12 +5669,18 @@ a:focus-visible {
   height: 72%;
   object-fit: contain;
 }
-
+.club-detail-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
 .club-detail-back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 24px;
   color: var(--text-secondary, #697386);
   font-size: 0.92rem;
   font-weight: 700;

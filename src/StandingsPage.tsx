@@ -127,8 +127,10 @@ export default function StandingsPage({
 
           <div className="standings-podium">
             {podium.map((club, index) => (
-              <article
-                key={club.name}
+              <Link
+                key={club.id}
+                to={`/competitie/clubs/${club.id}`}
+                state={{ fromStandings: true}}
                 className={`standings-podium-card standings-podium-${index + 1}`}
               >
                 <span className="standings-podium-rank">{index + 1}</span>
@@ -150,7 +152,7 @@ export default function StandingsPage({
                 <span className="standings-podium-played">
                   {club.played} {t.standingsPlayed}
                 </span>
-              </article>
+              </Link>
             ))}
           </div>
         </section>
@@ -191,31 +193,37 @@ export default function StandingsPage({
 
               return (
                 <tr
-                  key={club.name}
+                  key={club.id}
                   className={isFavorite ? "standings-row-favorite" : undefined}
                 >
                   <td>{index + 1}</td>
-                  <th scope="row" className="standings-club-name">
-                    {teamLogos[club.name] && (
-                      <img
-                        src={teamLogos[club.name]}
-                        alt=""
-                        className="standings-team-logo"
+                  <th scope="row" className="standings-club-name"> 
+                    <Link 
+                    to={`/competitie/clubs/${club.id}`}
+                    state={{ fromStandings: true }}
+                    className="standings-club-link"
+                    > 
+                    {teamLogos[club.name] && ( 
+                      <img 
+                      src={teamLogos[club.name]}
+                      alt=""
+                      className="standings-team-logo"
                       />
                     )}
 
-                    {isFavorite && (
-                      <span
-                        className="standings-star"
-                        title={t.standingsFavorite}
-                        aria-label={t.standingsFavorite}
-                        role="img"
+                    {isFavorite && ( 
+                      <span 
+                      className="standings-star"
+                      title={t.standingsFavorite}
+                      aria-label={t.standingsFavorite}
+                      role="img"
                       >
                         ★
-                      </span>
+                        </span>
                     )}
 
-                    {club.name}
+                    <span>{club.name}</span>
+                    </Link>
                   </th>
 
                   <td>{club.played}</td>

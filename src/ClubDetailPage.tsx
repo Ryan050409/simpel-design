@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import type { Match, Player, Team } from "./types";
 import { translations, type Language } from "./translations";
 import teamLogos from "./teamLogos";
@@ -248,6 +248,9 @@ function ClubDetailPage({
   >("all");
 
   const { clubId } = useParams<{ clubId: string }>();
+  const location = useLocation();
+
+  const fromStandings = location.state?.fromStandings === true;
 
   const club = teams.find((item) => String(item.id) === clubId);
 
@@ -513,9 +516,17 @@ function ClubDetailPage({
 
   return (
     <main className="club-detail-page">
-      <Link className="club-detail-back" to="/competitie/clubs">
-        ← {t.backToClubs}
-      </Link>
+      <div className="club-detail-navigation">
+        {fromStandings && (
+          <Link className="club-detail-back" to="/stand">
+            ← {t.standings}
+          </Link>
+        )}
+
+        <Link className="club-detail-back" to="/competitie/clubs">
+          {fromStandings ? `${t.compareAllTeams} →` : `← ${t.backToClubs}`}
+        </Link>
+      </div>
       <header className="club-detail-header">
         <div className="club-detail-logo" aria-hidden="true">
           {clubLogo ? (
