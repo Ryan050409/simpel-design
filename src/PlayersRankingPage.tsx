@@ -104,7 +104,7 @@ function buildRanking(
   const collator = new Intl.Collator(locale, {
     sensitivity: "base",
   });
-  let currentRank: 0;
+  let currentRank= 0;
   return playerList
     .filter(
       (player) =>
@@ -284,7 +284,16 @@ export default function PlayersRankingPage({
       clubFilterRef.current.querySelector("summary")?.focus();
     }
   }
+  function goToPage(nextPage: number) { 
+    setPage(nextPage); 
 
+    requestAnimationFrame(() => { 
+      headingRef.current?.focus({ preventScroll: true}); 
+      headingRef.current?.scrollIntoView({ 
+        block: "start",
+      });
+    });
+  }
   return (
     <main className="players-ranking-page">
       <header className="players-ranking-header">
