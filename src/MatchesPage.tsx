@@ -54,7 +54,7 @@ function parseLineup(json: string | null): TeamLineup | null {
           (player) => 
             !player || 
           typeof player.name !== "string" || 
-          (player.position !==  null &&  
+          (player.position !=  null &&  
             typeof player.position !== "string") 
         )
       ) { 

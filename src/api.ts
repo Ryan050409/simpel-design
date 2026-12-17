@@ -38,7 +38,7 @@ async function  apiFetch(url: string, options?: RequestInit) {
 }
 //Teams ophalen uit database //
 export async function getTeams(): Promise<Team[]> {
-  const response = await await apiFetch(`${API_URL}/Teams`);
+  const response = await apiFetch(`${API_URL}/Teams`);
 
   if (!response.ok) {
     throw new Error("Teams ophalen is mislukt");
