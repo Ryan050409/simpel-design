@@ -8713,6 +8713,177 @@ a:focus-visible {
     flex-basis: 100%;
   }
 }
+/* Statistiekenoverzicht */
+
+.ranking-overview {
+  min-width: 0;
+}
+
+.ranking-overview .ranking-categories {
+  padding: 0 0 14px;
+  margin-bottom: 20px;
+}
+
+.ranking-overview-category {
+  margin-bottom: 26px;
+}
+
+.ranking-overview-category h2 {
+  margin: 0 0 12px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.ranking-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.app .players-ranking-page button.ranking-overview-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  background: var(--card-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.app .players-ranking-page button.ranking-overview-card:hover {
+  background: var(--card-background);
+  border-color: var(--accent);
+  transform: none;
+}
+
+.ranking-overview-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 15px;
+}
+
+.ranking-overview-card-heading > span {
+  color: var(--muted-text-color);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.ranking-overview-player {
+  display: grid;
+  grid-template-columns: 18px 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 62px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.ranking-overview-player:last-child {
+  border-bottom: 0;
+}
+
+.ranking-overview-rank {
+  grid-column: 1;
+  color: var(--muted-text-color);
+  font-size: 13px;
+  text-align: center;
+}
+
+.ranking-overview-player img {
+  grid-column: 2;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.ranking-overview-player-info {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ranking-overview-player-info strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ranking-overview-player-info small {
+  color: var(--muted-text-color);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.ranking-overview-value {
+  grid-column: 4;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ranking-overview-card-heading
+  + .ranking-overview-player
+  .ranking-overview-value {
+  color: var(--accent);
+}
+
+.ranking-overview-empty {
+  padding: 20px 14px;
+  color: var(--muted-text-color);
+  text-align: center;
+}
+
+.app .players-ranking-page button.ranking-back-button {
+  margin: 14px 16px;
+  background: var(--secondary-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+}
+@media (max-width: 1000px) {
+  .ranking-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ranking-overview-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .ranking-overview .ranking-categories {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .ranking-overview .ranking-categories button {
+    flex: 1 1 auto;
+  }
+
+  .ranking-overview-category {
+    margin-bottom: 20px;
+  }
+
+  .ranking-overview-player {
+    padding: 10px 12px;
+    min-height: 56px;
+  }
+}
 /* 10. Spelers vergelijken */
 
 .players-compare-page {
