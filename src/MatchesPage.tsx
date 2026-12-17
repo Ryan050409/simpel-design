@@ -22,48 +22,43 @@ function formatCount(template: string, count: number, language: Language) {
 }
 
 function parseLineup(json: string | null): TeamLineup | null {
-  if (!json) return null; 
+  if (!json) return null;
 
-  try{ 
-    const lineup = JSON.parse(json) as TeamLineup | null; 
+  try {
+    const lineup = JSON.parse(json) as TeamLineup | null;
 
-    if (!lineup || typeof lineup !== "object") { 
+    if (!lineup || typeof lineup !== "object") {
       return null;
     }
 
-    if ( 
-      lineup.formation != null && 
-      typeof lineup.formation !== "string"
-    )
-     { 
+    if (lineup.formation != null && typeof lineup.formation !== "string") {
       return null;
-     }
+    }
 
-     const playerLists = [ 
+    const playerLists = [
       lineup.starting_xi,
       lineup.substitutes_used,
       lineup.unused_substitutes,
-     ];
+    ];
 
-     for (const players of playerLists) { 
-      if (players == null) continue; 
+    for (const players of playerLists) {
+      if (players == null) continue;
 
-      if ( 
-        !Array.isArray(players) || 
-        players.some( 
-          (player) => 
-            !player || 
-          typeof player.name !== "string" || 
-          (player.position !=  null &&  
-            typeof player.position !== "string") 
+      if (
+        !Array.isArray(players) ||
+        players.some(
+          (player) =>
+            !player ||
+            typeof player.name !== "string" ||
+            (player.position != null && typeof player.position !== "string"),
         )
-      ) { 
+      ) {
         return null;
       }
-     }
+    }
 
-     return lineup;
-  } catch { 
+    return lineup;
+  } catch {
     return null;
   }
 }
@@ -227,6 +222,23 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
   const [venueFilter, setVenueFilter] = useState<"all" | "home" | "away">(
     "all",
   );
+
+  function clearFilters() {
+    setSelectedTeams([]);
+    setSelectedMatchDays([]);
+    setVenueFilter("all");
+    setMatchStatus("all");
+    setSortOrder("newest");
+  }
+
+  function changeMatchStatus(status: typeof matchStatus) {
+    if (status === matchStatus) return;
+
+    setMatchStatus(status);
+    setSortOrder(status === "upcoming" ? "oldest" : "newest");
+  }
+
+  const now = new Date();
   const visibleMatches = matches.filter((match) => {
     const matchesTeam =
       selectedTeams.length === 0 ||
@@ -257,7 +269,7 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
   const statusFilteredMatches = venueFilteredMatches.filter((match) => {
     const hasResult = hasValidScore(match);
 
-    const isUpcoming = isUpcomingMatch(match, new Date());
+    const isUpcoming = isUpcomingMatch(match, now);
 
     if (matchStatus === "upcoming") return isUpcoming;
     if (matchStatus === "played") return hasResult;
@@ -272,10 +284,10 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
     return sortOrder === "newest" ? dateB - dateA : dateA - dateB;
   });
 
-  const playedCount = visibleMatches.filter(hasValidScore).length;
+  const playedCount = venueFilteredMatches.filter(hasValidScore).length;
 
-  const upcomingCount = visibleMatches.filter((match) =>
-    isUpcomingMatch(match, new Date()),
+  const upcomingCount = venueFilteredMatches.filter((match) =>
+    isUpcomingMatch(match, now),
   ).length;
 
   return (
@@ -284,7 +296,9 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
         <div>
           <h1>⚽ {t.matches}</h1>
           <p>
-            {t.matchesDescription} {team}.
+            {selectedTeams.length === 0
+              ? t.allMatches
+              : `${t.matchesDescription} ${selectedTeams.join(", ")}.`}
           </p>
         </div>
 
@@ -304,6 +318,13 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
       <section className="matches-filter-panel">
         <div className="matches-filter-heading">
           <h2>{t.matchesFilterTitle}</h2>
+          <button
+            type="button"
+            className="matches-clear-filters"
+            onClick={clearFilters}
+          >
+            {t.auditLogClearFilters}
+          </button>
           <button
             type="button"
             className="matches-filter-toggle"
@@ -439,7 +460,7 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
             type="button"
             className={matchStatus === "all" ? "active" : ""}
             aria-pressed={matchStatus === "all"}
-            onClick={() => setMatchStatus("all")}
+            onClick={() => changeMatchStatus("all")}
           >
             {t.allMatchesStatus}
           </button>
@@ -448,7 +469,7 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
             type="button"
             className={matchStatus === "upcoming" ? "active" : ""}
             aria-pressed={matchStatus === "upcoming"}
-            onClick={() => setMatchStatus("upcoming")}
+            onClick={() => changeMatchStatus("upcoming")}
           >
             {t.upcomingMatches}
           </button>
@@ -457,7 +478,7 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
             type="button"
             className={matchStatus === "played" ? "active" : ""}
             aria-pressed={matchStatus === "played"}
-            onClick={() => setMatchStatus("played")}
+            onClick={() => changeMatchStatus("played")}
           >
             {t.played}
           </button>

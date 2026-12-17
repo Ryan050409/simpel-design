@@ -3311,12 +3311,32 @@ a:focus-visible {
 
 .matches-filter-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 16px;
 }
 
+.matches-filter-heading > span {
+  margin-left: auto;
+}
+
+.app .matches-filter-heading .matches-clear-filters {
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--secondary-background);
+  color: var(--muted-text-color);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.app .matches-filter-heading .matches-clear-filters:hover {
+  color: var(--text-color);
+  border-color: var(--muted-text-color);
+}
 .matches-filter-heading span {
   color: var(--muted-text-color);
   font-size: 12px;
@@ -3764,6 +3784,15 @@ a:focus-visible {
 @media (max-width: 600px) {
   .matches-filter-heading h2 {
     display: none;
+  }
+
+  .matches-filter-heading {
+    gap: 10px;
+  }
+
+  .matches-filter-heading .matches-filter-toggle {
+    order: 1;
+    width: 100%;
   }
 }
 
