@@ -631,7 +631,7 @@ function AppContent() {
 
               <NavLink to="/hall-of-fame" onClick={closeNavigationMenus}>
                 <Trophy size={18} aria-hidden="true" />
-                Hall of Fame
+                {t.hallOfFame}
               </NavLink>
             </div>
           )}
@@ -776,7 +776,7 @@ function AppContent() {
 
                 {isLoggedIn ? (
                   <>
-                    <span>{currentUser?.email ?? "Gebruiker laden..."}</span>
+                    <span>{currentUser?.email ?? t.loading}</span>
                     <small>
                       {t.role}: {isAdmin ? t.administrator : t.playerRole}
                     </small>
@@ -806,8 +806,8 @@ function AppContent() {
 
                         <input
                           type="email"
-                          placeholder="E-mail"
-                          aria-label="E-mail"
+                          placeholder={t.emailAddress}
+                          aria-label={t.emailAddress}
                           autoComplete="email"
                           value={loginEmail}
                           onChange={(event) =>

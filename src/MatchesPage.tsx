@@ -556,7 +556,7 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
                       </>
                     ) : (
                       <span className="match-card-vs">
-                        {isUpcoming ? "VS" : "—"}
+                        {isUpcoming ? t.versusLabel : "—"}
                       </span>
                     )}
                   </div>

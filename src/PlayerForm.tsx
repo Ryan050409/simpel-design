@@ -287,11 +287,11 @@ function PlayerForm({
                 >
                   <option value="">{t.playerChoosePosition}</option>
 
-                  <optgroup label="Keeper">
+                  <optgroup label={t.playerPositionGroupGoalkeepers}>
                     <option value="GK">GK</option>
                   </optgroup>
 
-                  <optgroup label="Verdedigers">
+                  <optgroup label={t.playerPositionGroupDefenders}>
                     <option value="CB">CB</option>
                     <option value="LB">LB</option>
                     <option value="RB">RB</option>
@@ -299,7 +299,7 @@ function PlayerForm({
                     <option value="RWB">RWB</option>
                   </optgroup>
 
-                  <optgroup label="Middenvelders">
+                  <optgroup label={t.playerPositionGroupMidfielders}>
                     <option value="CDM">CDM</option>
                     <option value="CM">CM</option>
                     <option value="CAM">CAM</option>
@@ -307,7 +307,7 @@ function PlayerForm({
                     <option value="RM">RM</option>
                   </optgroup>
 
-                  <optgroup label="Aanvallers">
+                  <optgroup label={t.playerPositionGroupAttackers}>
                     <option value="LW">LW</option>
                     <option value="RW">RW</option>
                     <option value="CF">CF</option>

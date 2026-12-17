@@ -446,8 +446,8 @@ function PlayersPage({ playerList, teams, language }: PlayersPageProps) {
           className={`scroll-top-button ${
             showScrollTop ? "visible" : "hidden"
           }`}
-          aria-label="Terug naar boven"
-          title="Terug naar boven"
+          aria-label={t.backToTop}
+          title={t.backToTop}
           tabIndex={showScrollTop ? 0 : -1}
         >
           <ArrowUp aria-hidden="true" />

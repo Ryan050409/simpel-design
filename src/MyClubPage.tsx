@@ -316,7 +316,7 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
             </span>
 
             <div className="my-club-hall-content">
-              <h2>Hall of Fame</h2>
+              <h2>{t.hallOfFame}</h2>
 
               <p>
                 {t.clubTrophies}: {numberFormatter.format(trophies.length)}

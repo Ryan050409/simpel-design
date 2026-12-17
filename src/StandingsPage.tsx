@@ -1,5 +1,6 @@
 import type { Match, Team } from "./types";
-import type { Language } from "./translations";
+import { translations, type Language } from "./translations";
+import { Link } from "react-router-dom";
 import {  createStandings } from "./matchUtils";
 import teamLogos  from "./teamLogos";
 type StandingsPageProps = {
@@ -9,145 +10,13 @@ type StandingsPageProps = {
   language: Language;
 };
 
-const labels = {
-  nl: {
-    title: "Eredivisie stand",
-    subtitle: "Stand op basis van toegevoegde wedstrijden",
-    empty: "Er zijn nog geen wedstrijden met een geldige uitslag.",
-    demo: "Gebaseerd op je eigen wedstrijdgegevens",
-    position: "Pos.",
-    club: "Club",
-    played: "GS",
-    won: "W",
-    drawn: "G",
-    lost: "V",
-    goalsFor: "DV",
-    goalsAgainst: "DT",
-    difference: "Ds",
-    points: "P",
-    favorite: "Favoriete club",
-    matchesLabel: "Wedstrijden",
-    goalsLabel: "Doelpunten",
-    clubsLabel: "Clubs",
-    note: "Alleen wedstrijden met een geldige uitslag tellen mee.",
-  },
-  en: {
-    title: "Eredivisie standings",
-    subtitle: "Based on added matches",
-    empty: "There are no matches with a valid score yet.",
-    demo: "Based on your own match data",
-    position: "Pos.",
-    club: "Club",
-    played: "P",
-    won: "W",
-    drawn: "D",
-    lost: "L",
-    goalsFor: "GF",
-    goalsAgainst: "GA",
-    difference: "+/-",
-    points: "Pts",
-    favorite: "Favorite club",
-    matchesLabel: "Matches",
-    goalsLabel: "Goals",
-    clubsLabel: "Clubs",
-    note: "Only matches with a valid score are included.",
-  },
-  de: {
-    title: "Eredivisie-Tabelle",
-    subtitle: "Basierend auf hinzugefügten Spielen",
-    empty: "Es gibt noch keine Spiele mit einem gültigen Ergebnis.",
-    demo: "Basierend auf deinen Spieldaten",
-    position: "Pl.",
-    club: "Verein",
-    played: "Sp.",
-    won: "S",
-    drawn: "U",
-    lost: "N",
-    goalsFor: "Tore",
-    goalsAgainst: "GT",
-    difference: "+/-",
-    points: "Pkt.",
-    favorite: "Lieblingsverein",
-    matchesLabel: "Spiele",
-    goalsLabel: "Tore",
-    clubsLabel: "Vereine",
-    note: "Nur Spiele mit einem gültigen Ergebnis werden berücksichtigt.",
-  },
-  fr: {
-    title: "Classement de l'Eredivisie",
-    subtitle: "Basé sur les matchs ajoutés",
-    empty: "Aucun match avec un score valide pour le moment.",
-    demo: "Basé sur tes données de match",
-    position: "Pos.",
-    club: "Club",
-    played: "MJ",
-    won: "V",
-    drawn: "N",
-    lost: "D",
-    goalsFor: "BP",
-    goalsAgainst: "BC",
-    difference: "+/-",
-    points: "Pts",
-    favorite: "Club favori",
-    matchesLabel: "Matchs",
-    goalsLabel: "Buts",
-    clubsLabel: "Clubs",
-
-    note: "Seuls les matchs avec un score valide sont pris en compte.",
-  },
-  sp: {
-    title: "Clasificación de la Eredivisie",
-    subtitle: "Basada en los partidos añadidos",
-    empty: "Todavía no hay partidos con un resultado válido.",
-    demo: "Basado en tus datos de partidos",
-    position: "Pos.",
-    club: "Club",
-    played: "PJ",
-    won: "G",
-    drawn: "E",
-    lost: "P",
-    goalsFor: "GF",
-    goalsAgainst: "GC",
-    difference: "+/-",
-    points: "Pts",
-    favorite: "Club favorito",
-    matchesLabel: "Partidos",
-    goalsLabel: "Goles",
-    clubsLabel: "Clubes",
-
-    note: "Solo se cuentan los partidos con un resultado válido.",
-  },
-  pt: {
-    title: "Classificação da Eredivisie",
-    subtitle: "Baseada nos jogos adicionados",
-    empty: "Ainda não existem jogos com um resultado válido.",
-    demo: "Baseado nos teus dados de jogos",
-    position: "Pos.",
-    club: "Clube",
-    played: "J",
-    won: "V",
-    drawn: "E",
-    lost: "D",
-    goalsFor: "GM",
-    goalsAgainst: "GS",
-    difference: "+/-",
-    points: "Pts",
-    favorite: "Clube favorito",
-    matchesLabel: "Jogos",
-    goalsLabel: "Golos",
-    clubsLabel: "Clubes",
-    note: "Só são contabilizados jogos com um resultado válido.",
-  },
-};
-
-
 export default function StandingsPage({
   teams,
   matches,
   team,
   language,
 }: StandingsPageProps) {
-  const t = labels[language] ?? labels.nl;
+  const t = translations[language];
 
   const standings = createStandings(teams, matches);
 
@@ -167,16 +36,16 @@ export default function StandingsPage({
     <main className="standings-page">
       <header className="standings-header">
         <div>
-          <h1>🏆 {t.title}</h1>
-          <p>{t.subtitle}</p>
+          <h1>🏆 {t.standingsTitle}</h1>
+          <p>{t.standingsSubtitle}</p>
         </div>
 
-        <span className="standings-demo-label">{t.demo}</span>
+        <span className="standings-demo-label">{t.standingsDemo}</span>
       </header>
 
       <section className="standings-favorite-card">
         <div className="standings-favorite-info">
-          <span className="standings-eyebrow">{t.favorite}</span>
+          <span className="standings-eyebrow">{t.standingsFavorite}</span>
           <div className="standings-favorite-name">
             {teamLogos[team] && (
               <img
@@ -194,7 +63,7 @@ export default function StandingsPage({
 
         <div className="standings-favorite-numbers">
           <div>
-            <span>{t.position}</span>
+            <span>{t.standingsPosition}</span>
             <strong>
               {favoriteStanding
                 ? `#${standings.findIndex((club) => club.name === team) + 1}`
@@ -202,7 +71,7 @@ export default function StandingsPage({
             </strong>
           </div>
           <div>
-            <span>{t.difference}</span>
+            <span>{t.standingsDifference}</span>
             <strong>
               {favoriteStanding
                 ? `${favoriteStanding.goalDifference > 0 ? "+" : ""}${favoriteStanding.goalDifference}`
@@ -210,20 +79,23 @@ export default function StandingsPage({
             </strong>
           </div>
           <div>
-            <span>{t.points}</span>
+            <span>{t.standingsPoints}</span>
             <strong>{favoriteStanding?.points ?? "—"}</strong>
           </div>
         </div>
       </section>
 
-      {countedMatches === 0 && <p role="status">{t.empty}</p>}
+      {countedMatches === 0 && <p role="status">{t.standingsEmpty}</p>}
 
-      <section className="standings-stats" aria-label="Competitiestatistieken">
+      <section
+        className="standings-stats"
+        aria-label={t.standingsStatsAriaLabel}
+      >
         <article className="standings-stat-card">
           <span className="standings-stat-icon" aria-hidden="true">
             ⚽
           </span>
-          <span className="standings-stat-label">{t.matchesLabel}</span>
+          <span className="standings-stat-label">{t.standingsMatchesLabel}</span>
           <strong>{countedMatches}</strong>
         </article>
 
@@ -231,7 +103,7 @@ export default function StandingsPage({
           <span className="standings-stat-icon" aria-hidden="true">
             🥅
           </span>
-          <span className="standings-stat-label">{t.goalsLabel}</span>
+          <span className="standings-stat-label">{t.standingsGoalsLabel}</span>
           <strong>{totalGoals}</strong>
         </article>
 
@@ -239,7 +111,7 @@ export default function StandingsPage({
           <span className="standings-stat-icon" aria-hidden="true">
             🛡️
           </span>
-          <span className="standings-stat-label">{t.clubsLabel}</span>
+          <span className="standings-stat-label">{t.standingsClubsLabel}</span>
           <strong>{teams.length}</strong>
         </article>
       </section>
@@ -248,8 +120,8 @@ export default function StandingsPage({
         <section className="standings-podium-section">
           <div className="standings-section-heading">
             <div>
-              <h2>🏆 {t.title}</h2>
-              <p>{t.subtitle}</p>
+              <h2>🏆 {t.standingsTitle}</h2>
+              <p>{t.standingsSubtitle}</p>
             </div>
           </div>
 
@@ -272,11 +144,11 @@ export default function StandingsPage({
                 <strong className="standings-podium-name">{club.name}</strong>
 
                 <span className="standings-podium-points">
-                  {club.points} {t.points}
+                  {club.points} {t.standingsPoints}
                 </span>
 
                 <span className="standings-podium-played">
-                  {club.played} {t.played}
+                  {club.played} {t.standingsPlayed}
                 </span>
               </article>
             ))}
@@ -288,28 +160,28 @@ export default function StandingsPage({
         <table className="standings-table">
           <thead>
             <tr>
-              <th scope="col">{t.position}</th>
+              <th scope="col">{t.standingsPosition}</th>
               <th scope="col" className="standings-club-heading">
-                {t.club}
+                {t.standingsClub}
               </th>
-              <th scope="col">{t.played}</th>
+              <th scope="col">{t.standingsPlayed}</th>
               <th className="standings-mobile-hide" scope="col">
-                {t.won}
-              </th>
-              <th className="standings-mobile-hide" scope="col">
-                {t.drawn}
+                {t.standingsWon}
               </th>
               <th className="standings-mobile-hide" scope="col">
-                {t.lost}
+                {t.standingsDrawn}
               </th>
               <th className="standings-mobile-hide" scope="col">
-                {t.goalsFor}
+                {t.standingsLost}
               </th>
               <th className="standings-mobile-hide" scope="col">
-                {t.goalsAgainst}
+                {t.standingsGoalsFor}
               </th>
-              <th scope="col">{t.difference}</th>
-              <th scope="col">{t.points}</th>
+              <th className="standings-mobile-hide" scope="col">
+                {t.standingsGoalsAgainst}
+              </th>
+              <th scope="col">{t.standingsDifference}</th>
+              <th scope="col">{t.standingsPoints}</th>
             </tr>
           </thead>
 
@@ -335,8 +207,8 @@ export default function StandingsPage({
                     {isFavorite && (
                       <span
                         className="standings-star"
-                        title={t.favorite}
-                        aria-label={t.favorite}
+                        title={t.standingsFavorite}
+                        aria-label={t.standingsFavorite}
                         role="img"
                       >
                         ★
@@ -364,7 +236,7 @@ export default function StandingsPage({
         </table>
       </div>
 
-      <p className="standings-footnote">{t.note}</p>
+      <p className="standings-footnote">{t.standingsNote}</p>
     </main>
   );
 }

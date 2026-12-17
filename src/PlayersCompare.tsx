@@ -373,7 +373,7 @@ export default function PlayersCompare({
               </p>
             </div>
 
-            <span className="compare-versus">VS</span>
+            <span className="compare-versus">{t.versusLabel}</span>
 
             <div className="compare-player-profile">
               {teamLogos[playerTwo.team] && (

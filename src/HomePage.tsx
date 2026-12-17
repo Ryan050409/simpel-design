@@ -359,7 +359,9 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
                         <strong>{match.home}</strong>
                       </div>
 
-                      <strong className="home-page-match-score">vs</strong>
+                      <strong className="home-page-match-score">
+                        {t.versusLabel}
+                      </strong>
 
                       <div className="home-page-match-team home-page-match-opponent">
                         {teamLogos[match.away] && (
@@ -378,7 +380,7 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
             ) : (
               <div className="home-page-empty">
                 <span aria-hidden="true">📅</span>
-                <p>Geen aankomende wedstrijden.</p>
+                <p>{t.noUpcomingMatches}</p>
               </div>
             )}
           </div>

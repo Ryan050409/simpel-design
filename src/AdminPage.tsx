@@ -125,6 +125,10 @@ export default function AdminPage({
     deleteTeamConfirm: locale.adminDeleteTeamConfirm,
     deletePlayerConfirm: locale.adminDeletePlayerConfirm,
     deleteMatchConfirm: locale.adminDeleteMatchConfirm,
+    playerDeleteError: locale.adminPlayerDeleteError,
+    matchDeleteError: locale.adminMatchDeleteError,
+    teamDeleteError: locale.teamDeleteError,
+    trackerTagline: locale.adminTrackerTagline,
     playedMatchWarning: locale.playedMatchWarning,
     deletePlayedMatchConfirm: locale.adminDeletePlayedMatchConfirm,
     linkedPlayers: locale.adminLinkedPlayers,
@@ -277,7 +281,7 @@ export default function AdminPage({
       );
     } catch (error) {
       console.error("Fout bij her verwijderen van speler:", error);
-      window.alert("De speler kon niet uit de database worden verwijderd");
+      window.alert(t.playerDeleteError);
     }
   }
   async function savePlayer(playerData: Omit<Player, "id">) {
@@ -339,7 +343,7 @@ export default function AdminPage({
       );
     } catch (error) {
       console.error("Fout bij verwijderen van wedstrijd:", error);
-      alert("Wedstrijd verwijderen is mislukt. Probeer het opnieuw.");
+      alert(t.matchDeleteError);
     }
   }
   async function addTeam(event: FormEvent<HTMLFormElement>) {
@@ -432,7 +436,7 @@ export default function AdminPage({
       }
     } catch (error) {
       console.error("Fout bij verwijderen van team:", error);
-      window.alert(locale.teamDeleteError);
+      window.alert(t.teamDeleteError);
     } finally {
       setDeletingTeamId(null);
     }
@@ -532,7 +536,7 @@ export default function AdminPage({
             </span>
 
             <div>
-              <p className="admin-eyebrow">EREDIVISIE-VOETBALTRACKER</p>
+              <p className="admin-eyebrow">{t.trackerTagline}</p>
               <h1>{t.title}</h1>
             </div>
           </div>

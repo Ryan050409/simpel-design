@@ -37,6 +37,7 @@ export function isUpcomingMatch(match: Match, now: Date): boolean {
   return timestamp >= (hasKickoffTime ? now.getTime() : today.getTime());
 }
 type Standing = {
+  id: number,
   name: string;
   played: number;
   won: number;
@@ -53,6 +54,7 @@ export function createStandings(teams: Team[], matches: Match[]): Standing[] {
 
   teams.forEach((team) => {
     standings.set(team.name, {
+      id: team.id,
       name: team.name,
       played: 0,
       won: 0,

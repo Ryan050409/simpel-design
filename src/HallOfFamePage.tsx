@@ -155,7 +155,7 @@ function HallOfFamePage({
           <span aria-hidden="true">←</span>
           {t.myClub} 
           </Link>
-          <h1>Hall of Fame</h1>
+          <h1>{t.hallOfFame}</h1>
           <p>{t.clubTrophies}</p>
         </header>
 
