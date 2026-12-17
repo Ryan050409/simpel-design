@@ -190,29 +190,26 @@ function AppContent() {
     loadTeams();
   }, []);
 
-const allDataStatuses = [playersStatus, matchesStatus, teamsStatus]; 
+  const allDataStatuses = [playersStatus, matchesStatus, teamsStatus];
 
-function renderDataPage( 
-  statuses: DataLoadStatus[], 
-  page: React.ReactNode,
-) { 
-  if (statuses.includes("error")) { 
-    return ( 
-      <p className="data-page-status" role="alert"> 
-      {t.error} 
-      </p>
-    );
-  }
+  function renderDataPage(statuses: DataLoadStatus[], page: React.ReactNode) {
+    if (statuses.includes("error")) {
+      return (
+        <p className="data-page-status" role="alert">
+          {t.error}
+        </p>
+      );
+    }
 
-  if (statuses.includes("loading")) { 
-    return ( 
-      <p className="data-page-status" role="status"> 
-      {t.loading}
-      </p>
-    )
+    if (statuses.includes("loading")) {
+      return (
+        <p className="data-page-status" role="status">
+          {t.loading}
+        </p>
+      );
+    }
+    return page;
   }
-  return page;
-}
 
   useEffect(() => {
     localStorage.setItem("favoriteTeam", team);
@@ -225,6 +222,45 @@ function renderDataPage(
   useEffect(() => {
     localStorage.setItem("language", language);
   }, [language]);
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+
+    const expiresAt = Number(localStorage.getItem("accessTokenExpiresAt"));
+
+    if (!Number.isFinite(expiresAt) || expiresAt <= 0) return;
+
+    const timeout = window.setTimeout(
+      () => {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("accessTokenExpiresAt");
+
+        setCurrentUser(null);
+        setIsLoggedIn(false);
+      },
+      Math.max(0, expiresAt - Date.now()),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [isLoggedIn]);
+
+  useEffect(() => { 
+    function handleSessionExpired() { 
+      setCurrentUser(null); 
+      setIsLoggedIn(false); 
+    }
+
+    window.addEventListener( 
+      "session-expired", 
+      handleSessionExpired
+    );
+
+    return () => { 
+      window.removeEventListener( 
+        "session-expired",
+        handleSessionExpired
+      );
+    };
+  }, []);
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -244,6 +280,7 @@ function renderDataPage(
         setCurrentUser(null);
         setIsLoggedIn(false);
         localStorage.removeItem("accessToken");
+        localStorage.removeItem("accessTokenExpiresAt");
       });
 
     return () => {
@@ -415,6 +452,10 @@ function renderDataPage(
       const result = await loginRequest(loginEmail, loginPassword);
 
       localStorage.setItem("accessToken", result.accessToken);
+      localStorage.setItem(
+        "accessTokenExpiresAt",
+        String(Date.now() + result.expiresIn * 1000),
+      );
 
       setIsLoggedIn(true);
       setShowLoginForm(false);
@@ -433,7 +474,7 @@ function renderDataPage(
 
     setRegistrationError("");
     setRegistrationSuccess(false);
-    if(loginPassword.length < 8) { 
+    if (loginPassword.length < 8) {
       setRegistrationError(t.passwordTooShort);
       return;
     }
@@ -744,6 +785,7 @@ function renderDataPage(
                       type="button"
                       onClick={() => {
                         localStorage.removeItem("accessToken");
+                        localStorage.removeItem("accessTokenExpiresAt");
                         setIsLoggedIn(false);
                         setCurrentUser(null);
                         setShowProfileMenu(false);
@@ -919,183 +961,169 @@ function renderDataPage(
         </div>
       </nav>
       <Suspense
-  fallback={
-    <p className="data-page-status" role="status">
-      {t.loading}
-    </p>
-  }
->
-  <Routes>
-    <Route
-      path="/"
-      element={renderDataPage(
-        [matchesStatus, playersStatus],
-        <HomePage
-          matches={matches}
-          playerList={playerList}
-          team={team}
-          language={language}
-        />,
-      )}
-    />
-
-    <Route
-      path="/mijn-club"
-      element={renderDataPage(
-        [teamsStatus],
-        <MyClubPage
-          team={team}
-          language={language}
-          teams={teams}
-        />,
-      )}
-    />
-
-    <Route
-      path="/hall-of-fame"
-      element={renderDataPage(
-        [teamsStatus],
-        <HallOfFamePage
-          team={team}
-          teams={teams}
-          language={language}
-        />,
-      )}
-    />
-
-    <Route
-      path="/dashboard"
-      element={<Navigate to="/mijn-club" replace />}
-    />
-
-    <Route
-      path="/wedstrijden"
-      element={renderDataPage(
-        [matchesStatus],
-        <MatchesPage
-          matches={matches}
-          team={team}
-          language={language}
-        />,
-      )}
-    />
-
-    <Route
-      path="/stand"
-      element={renderDataPage(
-        [teamsStatus, matchesStatus],
-        <StandingsPage
-          teams={teams}
-          matches={matches}
-          team={team}
-          language={language}
-        />,
-      )}
-    />
-
-    <Route
-      path="/spelers"
-      element={renderDataPage(
-        [playersStatus, teamsStatus],
-        <PlayersPage
-          playerList={playerList}
-          teams={teams}
-          language={language}
-        />,
-      )}
-    />
-
-    <Route
-      path="/spelersranglijst"
-      element={renderDataPage(
-        [playersStatus, teamsStatus],
-        <PlayersRankingPage
-          playerList={playerList}
-          teams={teams}
-          language={language}
-        />,
-      )}
-    />
-
-    <Route
-      path="/spelers-vergelijken"
-      element={renderDataPage(
-        [playersStatus, teamsStatus],
-        <PlayersCompare
-          playerList={playerList}
-          teams={teams}
-          language={language}
-        />,
-      )}
-    />
-
-    <Route
-      path="/admin"
-      element={
-        isAuthLoading ? (
+        fallback={
           <p className="data-page-status" role="status">
             {t.loading}
           </p>
-        ) : isAdmin ? (
-          renderDataPage(
-            allDataStatuses,
-            <AdminPage
-              role="admin"
-              language={language}
-              playersCount={playerList.length}
-              matchesCount={matches.length}
-              teamsCount={teams.length}
-              playerList={playerList}
-              setPlayerList={setPlayerList}
-              matches={matches}
-              setMatches={setMatches}
-              team={team}
-              teams={teams}
-              setTeams={setTeams}
-            />,
-          )
-        ) : (
-          <Navigate to="/" replace />
-        )
-      }
-    />
+        }
+      >
+        <Routes>
+          <Route
+            path="/"
+            element={renderDataPage(
+              [matchesStatus, playersStatus],
+              <HomePage
+                matches={matches}
+                playerList={playerList}
+                team={team}
+                language={language}
+              />,
+            )}
+          />
 
-    <Route
-      path="/help"
-      element={
-        <HelpPage isAdmin={isAdmin} language={language} />
-      }
-    />
+          <Route
+            path="/mijn-club"
+            element={renderDataPage(
+              [teamsStatus],
+              <MyClubPage team={team} language={language} teams={teams} />,
+            )}
+          />
 
-    <Route
-      path="/competitie/clubs"
-      element={renderDataPage(
-        [teamsStatus],
-        <ClubsPage
-          teams={teams}
-          favoriteTeam={team}
-          onSetFavorite={setTeam}
-          language={language}
-        />,
-      )}
-    />
+          <Route
+            path="/hall-of-fame"
+            element={renderDataPage(
+              [teamsStatus],
+              <HallOfFamePage team={team} teams={teams} language={language} />,
+            )}
+          />
 
-    <Route
-      path="/competitie/clubs/:clubId"
-      element={renderDataPage(
-        allDataStatuses,
-        <ClubDetailPage
-          teams={teams}
-          matches={matches}
-          playerList={playerList}
-          favoriteTeam={team}
-          onSetFavorite={setTeam}
-          language={language}
-        />,
-      )}
-    />
-  </Routes>
-</Suspense>
+          <Route
+            path="/dashboard"
+            element={<Navigate to="/mijn-club" replace />}
+          />
+
+          <Route
+            path="/wedstrijden"
+            element={renderDataPage(
+              [matchesStatus],
+              <MatchesPage matches={matches} team={team} language={language} />,
+            )}
+          />
+
+          <Route
+            path="/stand"
+            element={renderDataPage(
+              [teamsStatus, matchesStatus],
+              <StandingsPage
+                teams={teams}
+                matches={matches}
+                team={team}
+                language={language}
+              />,
+            )}
+          />
+
+          <Route
+            path="/spelers"
+            element={renderDataPage(
+              [playersStatus, teamsStatus],
+              <PlayersPage
+                playerList={playerList}
+                teams={teams}
+                language={language}
+              />,
+            )}
+          />
+
+          <Route
+            path="/spelersranglijst"
+            element={renderDataPage(
+              [playersStatus, teamsStatus],
+              <PlayersRankingPage
+                playerList={playerList}
+                teams={teams}
+                language={language}
+              />,
+            )}
+          />
+
+          <Route
+            path="/spelers-vergelijken"
+            element={renderDataPage(
+              [playersStatus, teamsStatus],
+              <PlayersCompare
+                playerList={playerList}
+                teams={teams}
+                language={language}
+              />,
+            )}
+          />
+
+          <Route
+            path="/admin"
+            element={
+              isAuthLoading ? (
+                <p className="data-page-status" role="status">
+                  {t.loading}
+                </p>
+              ) : isAdmin ? (
+                renderDataPage(
+                  allDataStatuses,
+                  <AdminPage
+                    role="admin"
+                    language={language}
+                    playersCount={playerList.length}
+                    matchesCount={matches.length}
+                    teamsCount={teams.length}
+                    playerList={playerList}
+                    setPlayerList={setPlayerList}
+                    matches={matches}
+                    setMatches={setMatches}
+                    team={team}
+                    teams={teams}
+                    setTeams={setTeams}
+                  />,
+                )
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
+
+          <Route
+            path="/help"
+            element={<HelpPage isAdmin={isAdmin} language={language} />}
+          />
+
+          <Route
+            path="/competitie/clubs"
+            element={renderDataPage(
+              [teamsStatus],
+              <ClubsPage
+                teams={teams}
+                favoriteTeam={team}
+                onSetFavorite={setTeam}
+                language={language}
+              />,
+            )}
+          />
+
+          <Route
+            path="/competitie/clubs/:clubId"
+            element={renderDataPage(
+              allDataStatuses,
+              <ClubDetailPage
+                teams={teams}
+                matches={matches}
+                playerList={playerList}
+                favoriteTeam={team}
+                onSetFavorite={setTeam}
+                language={language}
+              />,
+            )}
+          />
+        </Routes>
+      </Suspense>
     </div>
   );
 }

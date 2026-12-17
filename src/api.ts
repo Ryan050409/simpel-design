@@ -16,9 +16,29 @@ import type {
 import type { Language } from "./translations";
 
 const API_URL = "http://localhost:5001/api";
+async function  apiFetch(url: string, options?: RequestInit) {
+  const response = await fetch(url, options);
+
+  const token = localStorage.getItem("accessToken");
+  const authorization = new Headers(options?.headers)
+    .get("Authorization");
+
+  if (
+    response.status === 401 &&
+    token &&
+    authorization === `Bearer ${token}`
+  ) {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("accessTokenExpiresAt");
+
+    window.dispatchEvent(new Event("session-expired"));
+  }
+
+  return response;
+}
 //Teams ophalen uit database //
 export async function getTeams(): Promise<Team[]> {
-  const response = await fetch(`${API_URL}/Teams`);
+  const response = await await apiFetch(`${API_URL}/Teams`);
 
   if (!response.ok) {
     throw new Error("Teams ophalen is mislukt");
@@ -30,7 +50,7 @@ export async function getTeams(): Promise<Team[]> {
 export async function createTeamRequest(name: string): Promise<Team> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/Teams`, {
+  const response = await apiFetch(`${API_URL}/Teams`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -49,7 +69,7 @@ export async function createTeamRequest(name: string): Promise<Team> {
 export async function deleteTeamRequest(id: number): Promise<void> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/Teams/${id}`, {
+  const response = await apiFetch(`${API_URL}/Teams/${id}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -63,7 +83,7 @@ export async function deleteTeamRequest(id: number): Promise<void> {
 
 //Spelers ophalen uit database //
 export async function getPlayers(): Promise<Player[]> {
-  const response = await fetch(`${API_URL}/Players`);
+  const response = await apiFetch(`${API_URL}/Players`);
 
   if (!response.ok) {
     throw new Error("Spelers ophalen is mislukt.");
@@ -78,7 +98,7 @@ export async function createPlayerRequest(
 ): Promise<Player> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/Players`, {
+  const response = await apiFetch(`${API_URL}/Players`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -99,7 +119,7 @@ export async function createPlayerRequest(
 export async function deletePlayerRequest(id: number): Promise<void> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/Players/${id}`, {
+  const response = await apiFetch(`${API_URL}/Players/${id}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -119,7 +139,7 @@ export async function updatePlayerRequest(
 ): Promise<Player> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/Players/${id}`, {
+  const response = await apiFetch(`${API_URL}/Players/${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -137,7 +157,7 @@ export async function updatePlayerRequest(
 
 // Wedstrijden ophalen uit database
 export async function getMatches(): Promise<Match[]> {
-  const response = await fetch(`${API_URL}/Matches`);
+  const response = await apiFetch(`${API_URL}/Matches`);
 
   if (!response.ok) {
     throw new Error("Wedstrijden ophalen is mislukt.");
@@ -151,7 +171,7 @@ export async function createMatchRequest(
 ): Promise<Match> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/Matches`, {
+  const response = await apiFetch(`${API_URL}/Matches`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -173,7 +193,7 @@ export async function updateMatchRequest(
 ): Promise<void> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/Matches/${id}`, {
+  const response = await apiFetch(`${API_URL}/Matches/${id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -193,7 +213,7 @@ export async function updateMatchRequest(
 export async function deleteMatchRequest(id: number): Promise<void> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/Matches/${id}`, {
+  const response = await apiFetch(`${API_URL}/Matches/${id}`, {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -208,7 +228,7 @@ export async function registerRequest(
   email: string,
   password: string,
 ): Promise<void> {
-  const response = await fetch(`${API_URL}/auth/register`, {
+  const response = await apiFetch(`${API_URL}/auth/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -237,7 +257,7 @@ export async function loginRequest(
   email: string,
   password: string,
 ): Promise<LoginResponse> {
-  const response = await fetch(`${API_URL}/auth/login?useCookies=false`, {
+  const response = await apiFetch(`${API_URL}/auth/login?useCookies=false`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -260,7 +280,7 @@ export type CurrentUser = {
 export async function getCurrentUserRequest(): Promise<CurrentUser> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/auth/me`, {
+  const response = await apiFetch(`${API_URL}/auth/me`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -280,7 +300,7 @@ export type UserPreferences = {
 export async function getUserPreferences(): Promise<UserPreferences | null> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/auth/preferences`, {
+  const response = await apiFetch(`${API_URL}/auth/preferences`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -300,7 +320,7 @@ export async function updateUserPreferences(
 ): Promise<void> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/auth/preferences`, {
+  const response = await apiFetch(`${API_URL}/auth/preferences`, {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -317,7 +337,7 @@ export async function updateUserPreferences(
 export async function getAuditLogs(): Promise<AuditLog[]> {
   const token = localStorage.getItem("accessToken");
 
-  const response = await fetch(`${API_URL}/AuditLogs`, {
+  const response = await apiFetch(`${API_URL}/AuditLogs`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -335,7 +355,7 @@ export async function getAuditLogs(): Promise<AuditLog[]> {
 
 // Alle historische clubinformatie ophalen
 export async function getClubHistory(teamId: number): Promise<ClubHistory> {
-  const response = await fetch(`${API_URL}/ClubHistory/${teamId}`);
+  const response = await apiFetch(`${API_URL}/ClubHistory/${teamId}`);
 
   if (!response.ok) {
     throw new Error(
@@ -364,7 +384,7 @@ async function clubHistoryWriteRequest(
     throw new Error("clubHistoryUnauthorized");
   }
 
-  const response = await fetch(`${API_URL}/ClubHistory/${path}`, {
+  const response = await apiFetch(`${API_URL}/ClubHistory/${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
