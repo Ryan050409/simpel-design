@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Match, TeamLineup } from "./types.ts";
 import { translations, type Language } from "./translations.ts";
 import teamLogos from "./teamLogos";
@@ -200,7 +200,7 @@ function getHeadToHead(matches: Match[], selected: Match) {
 function MatchesPage({ matches, team, language }: MatchesPageProps) {
   const t = translations[language];
 
-  const [selectedTeams, setSelectedTeams] = useState<string[]>([team]);
+  const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [selectedMatchDays, setSelectedMatchDays] = useState<number[]>([]);
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
   const [showFilters, setShowFilters] = useState(false);
@@ -429,7 +429,8 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
             <label htmlFor="match-venue-filter">{t.matchVenueFilter}</label>
             <select
               id="match-venue-filter"
-              value={venueFilter}
+              disabled={selectedTeams.length === 0}
+              value={selectedTeams.length === 0 ? "all" : venueFilter}
               onChange={(event) =>
                 setVenueFilter(event.target.value as "all" | "home" | "away")
               }
@@ -611,7 +612,7 @@ function MatchesPage({ matches, team, language }: MatchesPageProps) {
                     className="match-details-button"
                     onClick={() => setSelectedMatch(match)}
                   >
-                    Bekijk wedstrijd
+                    {t.viewMatchDetails}
                   </button>
                 </div>
               </article>
@@ -657,7 +658,22 @@ export function MatchCenter({
   const [selectedLineupTeam, setSelectedLineupTeam] = useState<"home" | "away">(
     "home",
   );
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => {
+    const previousElement = document.activeElement;
+
+    closeButtonRef.current?.focus();
+
+    return () => {
+      if (
+        previousElement instanceof HTMLElement &&
+        previousElement.isConnected
+      ) {
+        previousElement.focus();
+      }
+    };
+  }, []);
   return (
     <div className="match-modal-overlay" onClick={onClose}>
       <section
@@ -666,8 +682,37 @@ export function MatchCenter({
         aria-modal="true"
         aria-labelledby="match-modal-title"
         onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            onClose();
+            return;
+          }
+
+          if (event.key === "Tab") {
+            const buttons =
+              event.currentTarget.querySelectorAll<HTMLButtonElement>(
+                "button:not(:disabled)",
+              );
+
+            const first = buttons[0];
+            const last = buttons[buttons.length - 1];
+
+            if (!first || !last) return;
+
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) { 
+              event.preventDefault(); 
+              first.focus();
+            }
+          }
+        }}
       >
         <button
+          ref={closeButtonRef}
           type="button"
           className="match-modal-close"
           onClick={onClose}
