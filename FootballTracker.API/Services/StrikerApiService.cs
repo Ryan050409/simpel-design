@@ -103,7 +103,7 @@ public class StrikerApiService
             {
                 if (attempt == 3)
                 {
-                    return null;
+                    response.EnsureSuccessStatusCode();
                 }
 
                 var retryAfter = response.Headers.RetryAfter;

@@ -213,17 +213,10 @@ function renderDataPage(
   }
   return page;
 }
-  useEffect(() => {
-    localStorage.setItem("players", JSON.stringify(playerList));
-  }, [playerList]);
 
   useEffect(() => {
     localStorage.setItem("favoriteTeam", team);
   }, [team]);
-
-  useEffect(() => {
-    localStorage.setItem("teams", JSON.stringify(teams));
-  }, [teams]);
 
   useEffect(() => {
     localStorage.setItem("theme", theme);

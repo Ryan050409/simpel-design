@@ -187,7 +187,7 @@ namespace TodoApi.Controllers
             {
                 return NotFound();
             }
-            if (AllPlayerTeamsExist(new[] { updatedPlayer }))
+            if (!AllPlayerTeamsExist(new[] { updatedPlayer }))
             {
                 return BadRequest("De opgegeven club bestaat niet");
             }

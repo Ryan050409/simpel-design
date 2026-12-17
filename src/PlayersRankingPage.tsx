@@ -3,6 +3,7 @@ import { translations, type Language } from "./translations";
 import type { Player, PlayerPosition, Team } from "./types";
 import teamLogos from "./teamLogos";
 import { getLocale } from "./matchUtils";
+import { PlayerDetails } from "./PlayersPage";
 type PlayersRankingPageProps = {
   playerList: Player[];
   teams: Team[];
@@ -104,7 +105,7 @@ function buildRanking(
   const collator = new Intl.Collator(locale, {
     sensitivity: "base",
   });
-  let currentRank= 0;
+  let currentRank = 0;
   return playerList
     .filter(
       (player) =>
@@ -164,6 +165,7 @@ export default function PlayersRankingPage({
 
   const [showRankingDetail, setShowRankingDetail] = useState(false);
   const [statistic, setStatistic] = useState<RankingStatistic>("goals");
+  const [selectedPlayer, setSelectedPlayer] = useState<Player | null> (null);
   const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
   const [teamSearch, setTeamSearch] = useState("");
   const clubFilterRef = useRef<HTMLDetailsElement>(null);
@@ -173,7 +175,7 @@ export default function PlayersRankingPage({
   const [showFilters, setShowFilters] = useState(false);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const paginationRef = useRef<HTMLHeadingElement>(null);
 
   const availableOptions = rankingOptions[category];
   const activeOption =
@@ -284,13 +286,13 @@ export default function PlayersRankingPage({
       clubFilterRef.current.querySelector("summary")?.focus();
     }
   }
-  function goToPage(nextPage: number) { 
-    setPage(nextPage); 
+  function goToPage(nextPage: number) {
+    setPage(nextPage);
 
-    requestAnimationFrame(() => { 
-      headingRef.current?.focus({ preventScroll: true}); 
-      headingRef.current?.scrollIntoView({ 
-        block: "start",
+    requestAnimationFrame(() => {
+      paginationRef.current?.focus({ preventScroll: true });
+      paginationRef.current?.scrollIntoView({
+        block: "end",
       });
     });
   }
@@ -306,6 +308,7 @@ export default function PlayersRankingPage({
             <button
               type="button"
               className={overviewCategory === "all" ? "active" : ""}
+              aria-pressed={overviewCategory === "all"}
               onClick={() => setOverviewCategory("all")}
             >
               {t.rankingAllCategories}
@@ -316,7 +319,7 @@ export default function PlayersRankingPage({
                 key={item.id}
                 type="button"
                 className={overviewCategory === item.id ? "active" : ""}
-                aria-pressed={overviewCategory === "all"}
+                aria-pressed={overviewCategory === item.id}
                 onClick={() => setOverviewCategory(item.id)}
               >
                 {t[item.labelKey]}
@@ -382,12 +385,22 @@ export default function PlayersRankingPage({
           ))}
         </section>
       )}
-      <section className="ranking-panel">
-        <div
-          className="ranking-categories"
-          role="group"
-          aria-label={t.playersRankingTitle}
-        >
+      {showRankingDetail && (
+  <section className="ranking-panel">
+    <div
+      className="ranking-categories"
+      role="group"
+      aria-label={t.playersRankingTitle}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          setOverviewCategory("all");
+          setShowRankingDetail(false);
+        }}
+      >
+        ← {t.rankingAllCategories}
+      </button>
           {categories.map((item) => (
             <button
               key={item.id}
@@ -620,7 +633,7 @@ export default function PlayersRankingPage({
           aria-labelledby="ranking-heading"
         >
           <div className="ranking-table-heading">
-            <h2 id="ranking-heading" ref={headingRef} tabIndex={-1}>
+            <h2 id="ranking-heading">
               {t[activeOption.labelKey]}
             </h2>
             <span aria-live="polite">
@@ -654,24 +667,34 @@ export default function PlayersRankingPage({
                         {value === null ? "-" : rank}
                       </td>
                       <th scope="row">
-                        <div className="ranking-player">
-                          {teamLogos[player.team] && (
-                            <img
-                              src={teamLogos[player.team]}
-                              alt=""
-                              loading="lazy"
+                        <button 
+                        type="button"
+                        className="ranking-player ranking-player-button"
+                        onClick={() => setSelectedPlayer(player)} 
+                        aria-label={`${t.viewPlayerDetails}: ${player.firstname} ${player.lastname}`}
+                        >
+                          {teamLogos [player.team] && ( 
+                            <img 
+                            src={teamLogos[player.team]}
+                            alt=""
+                            loading="lazy"
                             />
                           )}
-                          <div className="ranking-player-text">
-                            <span className="ranking-player-name">
+
+                          <span className="ranking-player-text"> 
+                            <span className="ranking-player-name"> 
                               {player.firstname} {player.lastname}
-                            </span>
-                            <span className="ranking-player-team">
-                              {player.team}
-                            </span>
-                          </div>
-                        </div>
-                      </th>
+                              </span> 
+
+                              <span className="ranking-player-team"> 
+                                {player.team}</span>
+                          </span>
+
+                          <span className="ranking-player-arrow" aria-hidden="true"> 
+                            ›
+                          </span>
+                          </button> 
+                          </th>
                       <td className="ranking-position">{player.position}</td>
                       <td
                         className={`ranking-stat-value${value === null ? " ranking-stat-unknown" : ""}`}
@@ -691,7 +714,7 @@ export default function PlayersRankingPage({
             </table>
           </div>
           {pageCount > 1 && (
-            <div className="ranking-pagination">
+            <div className="ranking-pagination" ref={paginationRef}>
               <span aria-live="polite">
                 {numberFormat.format(start + 1)}–
                 {numberFormat.format(start + visiblePlayers.length)} /{" "}
@@ -721,6 +744,14 @@ export default function PlayersRankingPage({
           )}
         </section>
       </section>
+      )}
+      {selectedPlayer && ( 
+        <PlayerDetails 
+        selectedPlayer={selectedPlayer}
+        language={language}
+        onClose={() => setSelectedPlayer(null)}
+        />
+      )}
     </main>
   );
 }

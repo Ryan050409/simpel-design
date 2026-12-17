@@ -382,16 +382,6 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
               </div>
             )}
           </div>
-
-          <div className="home-page-panel home-page-team-panel">
-            <span className="home-page-panel-label">⭐ {t.favoriteTeam}</span>
-            <h2>{team}</h2>
-            <p>
-              {teamMatches.length === 0
-                ? t.addFirstMatch
-                : `${wins} ${t.wonShort} · ${draws} ${t.drawShort} · ${losses} ${t.lostShort}`}
-            </p>
-          </div>
         </div>
       </div>
     </div>

@@ -22,11 +22,47 @@ function formatCount(template: string, count: number, language: Language) {
 }
 
 function parseLineup(json: string | null): TeamLineup | null {
-  if (!json) return null;
+  if (!json) return null; 
 
-  try {
-    return JSON.parse(json) as TeamLineup;
-  } catch {
+  try{ 
+    const lineup = JSON.parse(json) as TeamLineup | null; 
+
+    if (!lineup || typeof lineup !== "object") { 
+      return null;
+    }
+
+    if ( 
+      lineup.formation != null && 
+      typeof lineup.formation !== "string"
+    )
+     { 
+      return null;
+     }
+
+     const playerLists = [ 
+      lineup.starting_xi,
+      lineup.substitutes_used,
+      lineup.unused_substitutes,
+     ];
+
+     for (const players of playerLists) { 
+      if (players == null) continue; 
+
+      if ( 
+        !Array.isArray(players) || 
+        players.some( 
+          (player) => 
+            !player || 
+          typeof player.name !== "string" || 
+          (player.position !== "string") 
+        )
+      ) { 
+        return null;
+      }
+     }
+
+     return lineup;
+  } catch { 
     return null;
   }
 }

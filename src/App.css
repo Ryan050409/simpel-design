@@ -347,12 +347,6 @@ textarea::placeholder {
   font-size: 16px;
 }
 
-.home-page-team-panel p {
-  margin: 0 0 14px;
-  color: var(--muted-text-color);
-  font-size: 13px;
-  line-height: 1.5;
-}
 
 .home-page-empty p {
   margin: 8px 0 10px;
@@ -1176,9 +1170,7 @@ a:focus-visible {
     padding: 4px 7px;
     font-size: 13px;
   }
-  .home-page-team-panel p {
-    margin-bottom: 4px;
-  }
+  
   .home-page-header h1 {
     font-size: 26px;
   }
@@ -2408,11 +2400,7 @@ a:focus-visible {
   gap: 14px;
 }
 
-.home-page-team-panel h2 {
-  margin: 8px 0 5px;
-  color: var(--text-color);
-  font-size: 20px;
-}
+
 
 .home-page-empty {
   color: var(--muted-text-color);
@@ -2817,10 +2805,7 @@ a:focus-visible {
   .home-page-side-column {
     gap: 10px;
   }
-  .home-page-team-panel h2 {
-    margin: 5px 0 3px;
-    font-size: 18px;
-  }
+  
   .home-page-panel {
     padding: 17px;
   }
@@ -8359,7 +8344,31 @@ a:focus-visible {
   font-size: 26px;
   line-height: 1.2;
 }
+.app .players-ranking-page button.ranking-player-button {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  color: var(--text-color);
+  border: none;
+  text-align: left;
+  box-shadow: none;
+}
 
+.app .players-ranking-page button.ranking-player-button:hover {
+  background: transparent;
+  transform: none;
+}
+
+.ranking-player-button:hover .ranking-player-name {
+  color: var(--accent);
+}
+
+.ranking-player-arrow {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--muted-text-color);
+  font-size: 19px;
+}
 @media (max-width: 900px) {
   .ranking-podium .standings-podium-card {
     flex-direction: column;

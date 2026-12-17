@@ -130,9 +130,7 @@ function PlayerForm({
       !newPlayerLastName.trim() ||
       !newPlayerTeam.trim() ||
       !newPlayerPosition.trim() ||
-      !newPlayerNumber.trim() ||
-      !newPlayerMatches.trim() ||
-      !newPlayerMinutesPlayed.trim()
+      !newPlayerNumber.trim()
     ) {
       setWarning(t.playerRequiredFields);
       return;
@@ -182,8 +180,8 @@ function PlayerForm({
 
       goals: parseOptionalNumber(newPlayerGoals),
       assists: parseOptionalNumber(newPlayerAssists),
-      matches: Number(newPlayerMatches),
-      minutesPlayed: Number(newPlayerMinutesPlayed),
+      matches: parseOptionalNumber(newPlayerMatches),
+      minutesPlayed: parseOptionalNumber(newPlayerMinutesPlayed),
 
       tackles: parseOptionalNumber(newPlayerTackle),
       interceptions: parseOptionalNumber(newPlayerInterceptions),

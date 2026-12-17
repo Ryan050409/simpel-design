@@ -252,7 +252,8 @@ public class MatchesController : ControllerBase
             ExternalTotal = externalGames.Count,
             AlreadyLinked = alreadyLinked,
             ExistingWithoutExternalId = existingWithoutId,
-            WouldAdd = newMatches,
+            WouldAdd = 0,
+            WouldSkip = newMatches,
             UnmatchedExamples = unmatchedGames,
             UnmatchedLocalExamples = unmatchedLocalMatches
         });
@@ -322,67 +323,62 @@ public class MatchesController : ControllerBase
     [Authorize(Roles = "Admin")]
     [HttpPost("sync-strikerapi")]
     public async Task<IActionResult> SyncStrikerApi(
-        [FromQuery] int season,
-        [FromServices] StrikerApiService strikerApiService)
+    [FromQuery] int season,
+    [FromServices] StrikerApiService strikerApiService)
     {
         var externalGames =
-    await strikerApiService.GetEredivisieGamesAsync(season);
+            await strikerApiService.GetEredivisieGamesAsync(season);
 
         var existingMatches = await _context.Matches.ToListAsync();
 
-        var added = 0;
         var updated = 0;
+        var skipped = 0;
 
         foreach (var game in externalGames)
         {
             var match = existingMatches.FirstOrDefault(m =>
-    m.ExternalGameId == game.GameId
-);
+                m.ExternalGameId == game.GameId);
 
             if (match == null)
             {
                 match = existingMatches.FirstOrDefault(m =>
                     m.ExternalGameId == null &&
-                    NormalizeTeamName(m.Home) == NormalizeTeamName(game.Home.Name) &&
-                    NormalizeTeamName(m.Away) == NormalizeTeamName(game.Away.Name) &&
-                    m.Date.Date == game.Date.Date
-                );
+                    NormalizeTeamName(m.Home) ==
+                        NormalizeTeamName(game.Home.Name) &&
+                    NormalizeTeamName(m.Away) ==
+                        NormalizeTeamName(game.Away.Name) &&
+                    m.Date.Date == game.Date.Date);
             }
 
             if (match == null)
             {
-                match = new Match
-                {
-                    ExternalGameId = game.GameId,
-                    Home = game.Home.Name,
-                    Away = game.Away.Name,
-                    HomeGoals = game.Home.Score,
-                    AwayGoals = game.Away.Score,
-                    Date = game.StartsAt,
-                    Matchday = 0,
-                    Venue = game.Venue,
-                    City = game.City,
-                    Attendance = game.Attendance
-                };
-                _context.Matches.Add(match);
-                existingMatches.Add(match);
-                added++;
+                skipped++;
+                continue;
             }
-            else
+
+            var oldValues = JsonSerializer.Serialize(match);
+
+            match.ExternalGameId = game.GameId;
+            match.Date = game.StartsAt;
+            match.Venue = game.Venue;
+            match.City = game.City;
+            match.Attendance = game.Attendance;
+
+            if (game.Home.Score is >= 0 &&
+                game.Away.Score is >= 0)
             {
-                match.ExternalGameId = game.GameId;
-                match.Date = game.StartsAt;
-                match.Venue = game.Venue;
-                match.City = game.City;
-                match.Attendance = game.Attendance;
-                if (game.Home.Score.HasValue)
-                    match.HomeGoals = game.Home.Score;
-
-                if (game.Away.Score.HasValue)
-                    match.AwayGoals = game.Away.Score;
-
-                updated++;
+                match.HomeGoals = game.Home.Score;
+                match.AwayGoals = game.Away.Score;
             }
+
+            var newValues = JsonSerializer.Serialize(match);
+
+            if (oldValues != newValues)
+            {
+                LogMatch("Update", match.Id, oldValues, newValues);
+            }
+
+            updated++;
         }
 
         await _context.SaveChangesAsync();
@@ -390,12 +386,12 @@ public class MatchesController : ControllerBase
         return Ok(new
         {
             Season = season,
-            Added = added,
+            Added = 0,
             Updated = updated,
+            Skipped = skipped,
             Total = externalGames.Count
         });
     }
-
     [Authorize(Roles = "Admin")]
     [HttpPost("{id}/sync-lineups")]
     public async Task<IActionResult> SyncLineups(
@@ -410,8 +406,23 @@ public class MatchesController : ControllerBase
         if (string.IsNullOrWhiteSpace(match.ExternalGameId))
             return BadRequest("Deze wedstrijd heeft geen ExternalGameId.");
 
-        var result = await strikerApiService.GetLineupsAsync(
-            match.ExternalGameId);
+        JsonElement? result;
+
+        try
+        {
+            result = await strikerApiService.GetLineupsAsync(
+                match.ExternalGameId);
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+        {
+            return StatusCode(429, "StrikerAPI-verzoeklimiet bereikt.");
+        }
+        catch (HttpRequestException ex)
+            when (ex.StatusCode == System.Net.HttpStatusCode.PaymentRequired)
+        {
+            return StatusCode(503, "StrikerAPI-credits zijn opgebruikt of niet beschikbaar.");
+        }
 
         if (result == null)
             return NotFound("Geen opstellingen beschikbaar.");
@@ -439,8 +450,17 @@ public class MatchesController : ControllerBase
             return BadRequest("Thuis- of uitopstelling ontbreekt.");
         }
 
+        var oldValues = JsonSerializer.Serialize(match);
+
         match.HomeLineup = homeLineup.GetRawText();
         match.AwayLineup = awayLineup.GetRawText();
+
+        var newValues = JsonSerializer.Serialize(match);
+
+        if (oldValues != newValues)
+        {
+            LogMatch("Update", match.Id, oldValues, newValues);
+        }
 
         await _context.SaveChangesAsync();
 
@@ -472,6 +492,22 @@ public class MatchesController : ControllerBase
         if (validationError != null)
         {
             return validationError;
+        }
+        var teamsChanged =
+            NormalizeTeamName(existingMatch.Home) !=
+            NormalizeTeamName(match.Home) ||
+            NormalizeTeamName(existingMatch.Away) !=
+            NormalizeTeamName(match.Away);
+
+        var hasLinkedData =
+            !string.IsNullOrWhiteSpace(existingMatch.ExternalGameId) ||
+            !string.IsNullOrWhiteSpace(existingMatch.HomeLineup) ||
+            !string.IsNullOrWhiteSpace(existingMatch.AwayLineup); 
+
+        if (teamsChanged && hasLinkedData)
+        {
+            return Conflict(
+                "Deze wedstrijd heeft gekoppelde externe gegevens.");
         }
         var oldValues = JsonSerializer.Serialize(existingMatch);
 
