@@ -6,7 +6,7 @@ namespace TodoAPI.Models;
 public class UserProfile
 {
     [Key]
-    public string userId { get; set; } = string.Empty;
+    public string UserId { get; set; } = string.Empty;
     public IdentityUser User { get; set; } = null!;
 
     [MaxLength(18)]

@@ -667,7 +667,7 @@ function AppContent() {
                 {t.standings}
               </NavLink>
 
-              <NavLink to="/competitie/clubs" onClick={closeNavigationMenus}>
+              <NavLink to="/clubs" onClick={closeNavigationMenus}>
                 <Shield size={18} aria-hidden="true" />
                 {t.clubsLabel}
               </NavLink>
@@ -1114,7 +1114,7 @@ function AppContent() {
           />
 
           <Route
-            path="/competitie/clubs"
+            path= "/clubs"
             element={renderDataPage(
               [teamsStatus],
               <ClubsPage
@@ -1127,7 +1127,7 @@ function AppContent() {
           />
 
           <Route
-            path="/competitie/clubs/:clubId"
+            path="clubs/:clubId"
             element={renderDataPage(
               allDataStatuses,
               <ClubDetailPage

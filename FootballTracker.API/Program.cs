@@ -128,7 +128,7 @@ app.MapPost("/api/auth/register", async (
     }
     dbContext.UserProfiles.Add(new UserProfile
     {
-        userId = user.Id,
+        UserId = user.Id,
         RegisteredAt = DateTimeOffset.UtcNow
     });
 
