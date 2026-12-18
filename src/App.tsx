@@ -59,8 +59,8 @@ function AppContent() {
     location.pathname === "/mijn-club" || location.pathname === "/hall-of-fame";
 
   const isCompetitieActive = [
-    "/wedstrijden",
-    "/stand",
+    "/competitie/wedstrijden",
+    "/competitie/stand",
     "/competitie/clubs",
   ].some(
     (path) =>
@@ -657,17 +657,17 @@ function AppContent() {
 
           {showCompetitieMenu && (
             <div className="nav-dropdown-content">
-              <NavLink to="/wedstrijden" onClick={closeNavigationMenus}>
+              <NavLink to="/competitie/wedstrijden" onClick={closeNavigationMenus}>
                 <CalendarDays size={18} aria-hidden="true" />
                 {t.matches}
               </NavLink>
 
-              <NavLink to="/stand" onClick={closeNavigationMenus}>
+              <NavLink to="/competitie/stand" onClick={closeNavigationMenus}>
                 <Trophy size={18} aria-hidden="true" />
                 {t.standings}
               </NavLink>
 
-              <NavLink to="/clubs" onClick={closeNavigationMenus}>
+              <NavLink to="/competitie/clubs" onClick={closeNavigationMenus}>
                 <Shield size={18} aria-hidden="true" />
                 {t.clubsLabel}
               </NavLink>
@@ -1004,7 +1004,7 @@ function AppContent() {
           />
 
           <Route
-            path="/wedstrijden"
+            path="/competitie/wedstrijden"
             element={renderDataPage(
               [matchesStatus],
               <MatchesPage matches={matches} team={team} language={language} />,
@@ -1012,7 +1012,7 @@ function AppContent() {
           />
 
           <Route
-            path="/stand"
+            path="/competitie/stand"
             element={renderDataPage(
               [teamsStatus, matchesStatus],
               <StandingsPage
@@ -1114,7 +1114,7 @@ function AppContent() {
           />
 
           <Route
-            path= "/clubs"
+            path= "/competitie/clubs"
             element={renderDataPage(
               [teamsStatus],
               <ClubsPage
@@ -1127,7 +1127,7 @@ function AppContent() {
           />
 
           <Route
-            path="clubs/:clubId"
+            path="/competitie/clubs/:clubId"
             element={renderDataPage(
               allDataStatuses,
               <ClubDetailPage
