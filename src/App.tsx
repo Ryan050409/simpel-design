@@ -23,6 +23,9 @@ import {
   Menu,
   X,
   Star,
+  Sun,
+  Moon,
+  Languages,
 } from "lucide-react";
 import "./App.css";
 import HomePage from "./HomePage";
@@ -951,13 +954,57 @@ function AppContent() {
 
           {accountPanel === "settings" && (
             <div className="profile-menu-dropdown settings-dropdown">
-              <h3>{t.settings}</h3>
+              <div className="settings-menu-header">
+                <Settings size={21} aria-hidden="true" />
+                <h3>{t.settings}</h3>
+              </div>
 
-              <div className="profile-menu-section">
-                <label htmlFor="profile-language">{t.language}</label>
+              <div className="settings-menu-section">
+                <label htmlFor="settings-team">
+                  <Star size={17} aria-hidden="true" />
+                  {t.favoriteClub}
+                </label>
+
+                <div className="settings-team-selector">
+                  {teamLogos[team] && (
+                    <img
+                      src={teamLogos[team]}
+                      alt=""
+                      className="settings-team-logo"
+                    />
+                  )}
+
+                  <select
+                    id="settings-team"
+                    value={team}
+                    disabled={teamsStatus !== "ready" || !teams.length}
+                    onChange={(event) => setTeam(event.target.value)}
+                  >
+                    {!teams.some((club) => club.name === team) && (
+                      <option value={team} disabled>
+                        {team || "—"}
+                      </option>
+                    )}
+
+                    {[...teams]
+                      .sort((a, b) => a.name.localeCompare(b.name, "nl"))
+                      .map((club) => (
+                        <option key={club.id} value={club.name}>
+                          {club.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="settings-menu-section">
+                <label htmlFor="settings-language">
+                  <Languages size={17} aria-hidden="true" />
+                  {t.language}
+                </label>
 
                 <select
-                  id="profile-language"
+                  id="settings-language"
                   value={language}
                   onChange={(event) =>
                     setLanguage(event.target.value as Language)
@@ -966,44 +1013,40 @@ function AppContent() {
                   <option value="nl">🇳🇱 {t.languageDutch}</option>
                   <option value="en">🇬🇧 {t.languageEnglish}</option>
                   <option value="de">🇩🇪 {t.languageGerman}</option>
-                  <option value="fr">🇫🇷{t.languageFrench}</option>
-                  <option value="sp">🇪🇸{t.languageSpanish}</option>
-                  <option value="pt">🇵🇹{t.languagesPortuguese}</option>
-                </select>
-                <label htmlFor="profile-theme">{t.theme}</label>
-
-                <select
-                  id="profile-theme"
-                  value={theme}
-                  onChange={(event) =>
-                    setTheme(event.target.value as "dark" | "light")
-                  }
-                >
-                  <option value="dark">{t.dark}</option>
-                  <option value="light">{t.light}</option>
+                  <option value="fr">🇫🇷 {t.languageFrench}</option>
+                  <option value="sp">🇪🇸 {t.languageSpanish}</option>
+                  <option value="pt">🇵🇹 {t.languagesPortuguese}</option>
                 </select>
               </div>
 
-              <div className="profile-menu-section">
-                <strong>{t.favoriteClub}</strong>
+              <div className="settings-menu-section">
+                <span className="settings-menu-label">{t.theme}</span>
 
-                {[...teams]
-                  .sort((a, b) => a.name.localeCompare(b.name, "nl"))
-                  .map((club) => (
-                    <button
-                      type="button"
-                      key={club.id}
-                      className="profile-team-option"
-                      aria-pressed={team === club.name}
-                      onClick={() => {
-                        setTeam(club.name);
-                        setAccountPanel(null);
-                      }}
-                    >
-                      {club.name}
-                      {team === club.name ? " ★" : ""}
-                    </button>
-                  ))}
+                <div
+                  className="settings-theme-selector"
+                  role="group"
+                  aria-label={t.theme}
+                >
+                  <button
+                    type="button"
+                    className={theme === "light" ? "active" : ""}
+                    aria-pressed={theme === "light"}
+                    onClick={() => setTheme("light")}
+                  >
+                    <Sun size={18} aria-hidden="true" />
+                    {t.light}
+                  </button>
+
+                  <button
+                    type="button"
+                    className={theme === "dark" ? "active" : ""}
+                    aria-pressed={theme === "dark"}
+                    onClick={() => setTheme("dark")}
+                  >
+                    <Moon size={18} aria-hidden="true" />
+                    {t.dark}
+                  </button>
+                </div>
               </div>
             </div>
           )}

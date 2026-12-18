@@ -96,7 +96,7 @@ export default function AccountMenu({
 
       <div className="account-menu-information">
         <div className="account-menu-row">
-          <span>{t.role}</span>
+          <span>{t.accountType}</span>
 
           <strong className="account-role">
             {isAdmin ? t.administrator : t.playerRole}
@@ -173,18 +173,20 @@ export default function AccountMenu({
             </div>
           </form>
         ) : (
-          <p className="account-display-name">{user.displayName || "—"}</p>
-        )}
-
-        {saved && (
           <button
             type="button"
             className="account-menu-edit"
             onClick={startEditing}
           >
             <Pencil size={18} aria-hidden="true" />
-            {t.edit}
+            {t.editDisplayName}
           </button>
+        )}
+
+        {saved && (
+          <p className="account-success" role="status">
+            {t.profileUpdated}
+          </p>
         )}
       </div>
 
