@@ -1058,6 +1058,7 @@ function AppContent() {
                 playerList={playerList}
                 team={team}
                 language={language}
+                displayName={currentUser?.displayName?.trim()}
               />,
             )}
           />

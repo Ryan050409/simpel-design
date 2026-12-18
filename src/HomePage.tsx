@@ -21,9 +21,16 @@ type HomePageProps = {
   playerList: Player[];
   team: string;
   language: Language;
+  displayName?: string;
 };
 
-function HomePage({ matches, playerList, team, language }: HomePageProps) {
+function HomePage({
+  matches,
+  playerList,
+  team,
+  language,
+  displayName,
+}: HomePageProps) {
   const t = translations[language];
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
@@ -99,7 +106,9 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
     <div className="home-page">
       <div className="home-page-header">
         <div>
-          <h1>⚽ {t.welcome}</h1>
+          <h1>
+            ⚽ {t.welcome}{displayName ? `, ${displayName}!` : ""}
+          </h1>
           <p>
             {t.teamDescription} {team}.
           </p>

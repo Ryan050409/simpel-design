@@ -106,7 +106,7 @@ const translationCatalog = {
     signIn: "Aanmelden",
 
     // ==================== HOMEPAGE ====================
-    welcome: "Welkom bij Voetbaltracker",
+    welcome: "Welkom bij de Voetbaltracker",
     teamDescription: "Bekijk de prestaties en laatste wedstrijden van",
     latestResult: "LAATSTE UITSLAG",
     allMatches: "Alle wedstrijden",
