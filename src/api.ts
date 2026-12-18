@@ -292,6 +292,8 @@ export type CurrentUser = {
   id: string;
   email: string;
   roles: string[];
+  displayName: string | null; 
+  registeredAt: string | null;
 };
 
 export async function getCurrentUserRequest(): Promise<CurrentUser> {
@@ -305,6 +307,30 @@ export async function getCurrentUserRequest(): Promise<CurrentUser> {
 
   if (!response.ok) {
     throw new Error("Gebruikersgegevens ophalen mislukt.");
+  }
+  return response.json();
+}
+
+export async function updateUserProfile( 
+  displayName: string,
+): Promise<Pick<CurrentUser, "displayName" | "registeredAt">> {
+  const token = localStorage.getItem("accessToken");
+
+  const response = await apiFetch (`${API_URL}/auth/profile`, { 
+    method: "PUT",
+    headers: { 
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ displayName}),
+  }); 
+
+  if (!response.ok) { 
+    throw new Error ( 
+      response.status === 400 
+      ? "invalidDisplayName"
+      : "profileUpdateFailed",
+    );
   }
   return response.json();
 }

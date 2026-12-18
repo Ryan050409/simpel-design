@@ -1,7 +1,6 @@
 using FootballTracker.API.Services;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TodoApi.Models;
 using TodoAPI.Models;
@@ -25,7 +24,7 @@ builder.Services.AddCors(options =>
     {
         policy
             .WithOrigins(
-            builder.Configuration["FrontendUrl"] 
+            builder.Configuration["FrontendUrl"]
             ?? "http://localhost:5173")
             .AllowAnyHeader()
             .AllowAnyMethod();
@@ -140,7 +139,8 @@ app.MapPost("/api/auth/register", async (
   .RequireRateLimiting("RegistrationLimit");
 app.MapGet("/api/auth/me", async (
     HttpContext context,
-    UserManager<IdentityUser> userManager) =>
+    UserManager<IdentityUser> userManager,
+    FootballTrackerContext dbContext) =>
 {
     var user = await userManager.GetUserAsync(context.User);
 
@@ -151,13 +151,69 @@ app.MapGet("/api/auth/me", async (
 
     var roles = await userManager.GetRolesAsync(user);
 
+    var profile = await dbContext.UserProfiles
+    .AsNoTracking()
+    .SingleOrDefaultAsync(p => p.UserId == user.Id);
+
     return Results.Ok(new
     {
         user.Id,
         user.Email,
-        Roles = roles
+        Roles = roles,
+        DisplayName = profile?.DisplayName,
+        RegisteredAt = profile?.RegisteredAt
     });
 }).RequireAuthorization();
+
+app.MapPut("/api/auth/profile", async (
+    UpdateProfileRequest request,
+    HttpContext context,
+    UserManager<IdentityUser> userManager,
+    FootballTrackerContext dbContext) =>
+{
+    var user = await userManager.GetUserAsync(context.User);
+
+    if (user == null)
+    {
+        return Results.Unauthorized();
+    }
+
+    var displayName = request.DisplayName?.Trim();
+
+    if (string.IsNullOrWhiteSpace(displayName) ||
+        displayName.Length > 18 ||
+        displayName.Any(char.IsControl))
+    {
+        return Results.BadRequest(new
+        {
+            code = "invalidDisplayName"
+        });
+    }
+
+    var profile = await dbContext.UserProfiles
+        .FindAsync(user.Id);
+
+    if (profile == null)
+    {
+        profile = new UserProfile
+        {
+            UserId = user.Id
+        };
+
+        dbContext.UserProfiles.Add(profile);
+    }
+
+    profile.DisplayName = displayName;
+
+    await dbContext.SaveChangesAsync();
+
+    return Results.Ok(new
+    {
+        profile.DisplayName,
+        profile.RegisteredAt
+    });
+}).RequireAuthorization();
+
 app.MapGet("/api/auth/preferences", async (
     HttpContext context,
     UserManager<IdentityUser> userManager,
@@ -265,3 +321,7 @@ public record UserPreferencesRequest(
     string Language,
     string Theme
 );
+
+public record UpdateProfileRequest(
+    string? DisplayName
+    );

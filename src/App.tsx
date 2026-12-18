@@ -101,9 +101,9 @@ function AppContent() {
     ReturnType<typeof getCurrentUserRequest>
   > | null>(null);
   const isAuthLoading = isLoggedIn && currentUser === null;
-
+  const currentUserId = currentUser?.id;
   const [loadedPreferences, setLoadedPreferences] = useState<{
-    user: NonNullable<typeof currentUser>;
+    userId: string;
     teams: Team[];
   } | null>(null);
   const [showLoginForm, setShowLoginForm] = useState(false);
@@ -174,7 +174,7 @@ function AppContent() {
     isLoggedIn &&
     currentUser !== null &&
     teamsStatus === "ready" &&
-    loadedPreferences?.user === currentUser &&
+    loadedPreferences?.userId === currentUserId &&
     loadedPreferences?.teams === teams;
   useEffect(() => {
     async function loadTeams() {
@@ -284,12 +284,12 @@ function AppContent() {
   }, [isLoggedIn]);
 
   useEffect(() => {
-    if (!isLoggedIn || !currentUser || teamsStatus !== "ready") {
+    if (!isLoggedIn || !currentUserId || teamsStatus !== "ready") {
       return;
     }
 
     let cancelled = false;
-    const user = currentUser;
+    const userId = currentUserId;
 
     async function loadPreferences() {
       try {
@@ -311,7 +311,7 @@ function AppContent() {
         }
 
         setLoadedPreferences({
-          user,
+          userId,
           teams,
         });
       } catch (error) {
@@ -326,7 +326,7 @@ function AppContent() {
     return () => {
       cancelled = true;
     };
-  }, [isLoggedIn, currentUser, teamsStatus, teams]);
+  }, [isLoggedIn, currentUserId, teamsStatus, teams]);
 
   useEffect(() => {
     if (
@@ -657,7 +657,10 @@ function AppContent() {
 
           {showCompetitieMenu && (
             <div className="nav-dropdown-content">
-              <NavLink to="/competitie/wedstrijden" onClick={closeNavigationMenus}>
+              <NavLink
+                to="/competitie/wedstrijden"
+                onClick={closeNavigationMenus}
+              >
                 <CalendarDays size={18} aria-hidden="true" />
                 {t.matches}
               </NavLink>
@@ -788,6 +791,7 @@ function AppContent() {
                         localStorage.removeItem("accessToken");
                         localStorage.removeItem("accessTokenExpiresAt");
                         setIsLoggedIn(false);
+                        setLoadedPreferences(null);
                         setCurrentUser(null);
                         setShowProfileMenu(false);
                       }}
@@ -1068,9 +1072,17 @@ function AppContent() {
                 </p>
               ) : isLoggedIn && currentUser ? (
                 <ProfilePage
+                  key={currentUser.id}
                   user={currentUser}
                   team={preferencesLoaded ? team : null}
                   language={language}
+                  onProfileUpdated={(profile) => {
+                    setCurrentUser((previous) =>
+                      previous?.id === currentUser.id
+                        ? { ...previous, ...profile }
+                        : previous,
+                    );
+                  }}
                 />
               ) : (
                 <Navigate to="/" replace />
@@ -1114,7 +1126,7 @@ function AppContent() {
           />
 
           <Route
-            path= "/competitie/clubs"
+            path="/competitie/clubs"
             element={renderDataPage(
               [teamsStatus],
               <ClubsPage
