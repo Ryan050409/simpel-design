@@ -62,6 +62,65 @@ function parseLineup(json: string | null): TeamLineup | null {
     return null;
   }
 }
+const lineupPositionLabels = {
+  goalkeeper: "GK",
+  "left back": "LB",
+  "right back": "RB",
+  "center defender": "CB",
+  "center left defender": "LCB",
+  "center right defender": "RCB",
+  "left wing back": "LWB",
+  "right wing back": "RWB",
+  "defensive midfielder": "CDM",
+  "center defensive midfielder": "CDM",
+  "left defensive midfielder": "LDM",
+  "right defensive midfielder": "RDM",
+  "left midfielder": "LM",
+  "right midfielder": "RM",
+  "center midfielder": "CM",
+  "center left midfielder": "LCM",
+  "center right midfielder": "RCM",
+  "attacking midfielder": "CAM",
+  "center attacking midfielder": "CAM",
+  "left attacking midfielder": "LAM",
+  "right attacking midfielder": "RAM",
+  "left winger": "LW",
+  "right winger": "RW",
+  "left forward": "LF",
+  "right forward": "RF",
+  "center forward": "CF",
+  forward: "CF",
+  striker: "ST",
+} as const;
+
+function getLineupPosition(
+  position: string | null | undefined,
+  language: Language,
+) {
+  const t = translations[language];
+  const name = position?.trim() ?? "";
+  const key = name.toLowerCase();
+
+  if (!Object.hasOwn(lineupPositionLabels, key)) {
+    const fallback = name || t.matchUnknownPosition;
+
+    return {
+      short: fallback,
+      full: fallback,
+    };
+  }
+
+  const short =
+    lineupPositionLabels[key as keyof typeof lineupPositionLabels];
+
+  return {
+    short,
+    full:
+      short === "GK"
+        ? t.goalkeeperPosition
+        : t[`position${short}` as const],
+  };
+}
 function getFormationRows(formation: string) {
   const rows = formation.split("-").map(Number);
 
@@ -968,9 +1027,12 @@ export function MatchCenter({
                                 {player.name}
                               </span>
 
-                              <span className="lineup-player-position">
-                                {player.position ?? t.matchUnknownPosition}
-                              </span>
+                              <span
+                               className="lineup-player-position"
+                               title={getLineupPosition(player.position, language).full}
+                               >
+                               {getLineupPosition(player.position, language).short}
+                               </span> 
                             </div>
                           ))}
                         </div>

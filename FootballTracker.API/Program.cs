@@ -1,9 +1,10 @@
+using FootballTracker.API.Services;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using TodoApi.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.DataProtection;
-using FootballTracker.API.Services;
-using Microsoft.AspNetCore.RateLimiting;
+using TodoAPI.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddHttpClient<StrikerApiService>();
@@ -125,7 +126,13 @@ app.MapPost("/api/auth/register", async (
     {
         return Results.Problem("Role assignment failed.");
     }
+    dbContext.UserProfiles.Add(new UserProfile
+    {
+        userId = user.Id,
+        RegisteredAt = DateTimeOffset.UtcNow
+    });
 
+    await dbContext.SaveChangesAsync();
     await transaction.CommitAsync();
 
     return Results.Ok();

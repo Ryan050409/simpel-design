@@ -951,7 +951,208 @@ a:focus-visible {
   }
 }
 
+/* ==========================================================================
+   Profielpagina
+   ProfilePage.tsx
+   ========================================================================== */
 
+/* Profielknop in instellingen */
+
+.nav .account-profile-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--secondary-background);
+  color: var(--text-color);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.nav .account-profile-link:hover,
+.nav .account-profile-link.active {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #fff;
+}
+
+/* Algemene pagina */
+
+.account-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+.account-header {
+  margin-bottom: 24px;
+}
+
+.account-header h1 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+/* Profieloverzicht */
+
+.account-overview {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 32px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--card-background);
+  box-shadow: var(--shadow-card);
+}
+
+/* Profielfoto */
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  border: 4px solid var(--accent-soft);
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #1e40af);
+  color: #fff;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+/* Accountgegevens */
+
+.account-identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.account-identity h2 {
+  margin: 0;
+  max-width: 100%;
+  color: var(--text-color);
+  font-size: 21px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.account-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+  color: #93c5fd;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.app.light .account-role {
+  color: #1d4ed8;
+}
+
+/* Favoriete club */
+
+.account-favorite-team {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 12px 28px;
+  border-left: 1px solid var(--border-color);
+}
+
+.account-favorite-team img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.account-favorite-team > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.account-favorite-team small {
+  color: var(--muted-text-color);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.account-favorite-team strong {
+  color: var(--text-color);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Mobiele weergave */
+
+@media (max-width: 700px) {
+  .account-page {
+    padding: 0 12px 32px;
+  }
+
+  .account-header {
+    margin-bottom: 16px;
+  }
+
+  .account-overview {
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px 18px;
+    text-align: center;
+  }
+
+  .account-avatar {
+    flex-basis: 76px;
+    width: 76px;
+    height: 76px;
+    font-size: 30px;
+  }
+
+  .account-identity {
+    align-items: center;
+    width: 100%;
+  }
+
+  .account-identity h2 {
+    font-size: 18px;
+  }
+
+  .account-favorite-team {
+    justify-content: center;
+    width: 100%;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--border-color);
+    border-left: none;
+    text-align: left;
+  }
+
+  .account-favorite-team img {
+    width: 46px;
+    height: 46px;
+  }
+}
 /* ==========================================================================
    §03  Gedeelde filters
    MatchesPage.tsx, PlayersPage.tsx, PlayersRankingPage.tsx, PlayersCompare.tsx
@@ -4188,7 +4389,7 @@ a:focus-visible {
 .match-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 1300;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4442,10 +4643,20 @@ a:focus-visible {
 
 @media (max-width: 600px) {
   .lineup-pitch:not(.lineup-pitch-list) {
-    min-height: 440px;
+    min-height: 520px;
+  }
+
+  .lineup-pitch:not(.lineup-pitch-list) .lineup-player-name {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    padding: 3px 4px;
+    font-size: 10px;
+    line-height: 1.2;
   }
 }
-
 @keyframes matchOverlayIn {
   from {
     opacity: 0;
@@ -4596,8 +4807,21 @@ a:focus-visible {
 }
 
 .lineup-player-position {
-  font-size: 9px;
-  opacity: 0.85;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 5px;
+  background: #172d50;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.2;
+  box-sizing: border-box;
 }
 
 .lineup-team-selector {
@@ -4743,10 +4967,12 @@ a:focus-visible {
     word-break: normal;
   }
 
-  .lineup-player-position {
-    font-size: 9px;
-    margin-top: 2px;
-  }
+ .lineup-player-position {
+  min-width: 28px;
+  margin-top: 3px;
+  padding: 2px 4px;
+  font-size: 9px;
+}
 
   .lineup-team-selector button img {
     width: 38px;

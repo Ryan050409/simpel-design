@@ -51,6 +51,7 @@ const AdminPage = lazy(() => import("./AdminPage"));
 const ClubsPage = lazy(() => import("./ClubsPage"));
 const ClubDetailPage = lazy(() => import("./ClubDetailPage"));
 const HallOfFamePage = lazy(() => import("./HallOfFamePage"));
+const ProfilePage = lazy(() => import("./ProfilePage.tsx"));
 
 function AppContent() {
   const location = useLocation();
@@ -243,22 +244,16 @@ function AppContent() {
     return () => window.clearTimeout(timeout);
   }, [isLoggedIn]);
 
-  useEffect(() => { 
-    function handleSessionExpired() { 
-      setCurrentUser(null); 
-      setIsLoggedIn(false); 
+  useEffect(() => {
+    function handleSessionExpired() {
+      setCurrentUser(null);
+      setIsLoggedIn(false);
     }
 
-    window.addEventListener( 
-      "session-expired", 
-      handleSessionExpired
-    );
+    window.addEventListener("session-expired", handleSessionExpired);
 
-    return () => { 
-      window.removeEventListener( 
-        "session-expired",
-        handleSessionExpired
-      );
+    return () => {
+      window.removeEventListener("session-expired", handleSessionExpired);
     };
   }, []);
 
@@ -780,7 +775,13 @@ function AppContent() {
                     <small>
                       {t.role}: {isAdmin ? t.administrator : t.playerRole}
                     </small>
-
+                    <NavLink
+                      to="/profiel"
+                      className="account-profile-link"
+                      onClick={closeNavigationMenus}
+                    >
+                      {t.profile}
+                    </NavLink>
                     <button
                       type="button"
                       onClick={() => {
@@ -1058,7 +1059,24 @@ function AppContent() {
               />,
             )}
           />
-
+          <Route
+            path="/profiel"
+            element={
+              isAuthLoading ? (
+                <p className="data-page-status" role="status">
+                  {t.loading}
+                </p>
+              ) : isLoggedIn && currentUser ? (
+                <ProfilePage
+                  user={currentUser}
+                  team={preferencesLoaded ? team : null}
+                  language={language}
+                />
+              ) : (
+                <Navigate to="/" replace />
+              )
+            }
+          />
           <Route
             path="/admin"
             element={
