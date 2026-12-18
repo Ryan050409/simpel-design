@@ -981,13 +981,25 @@ export function MatchCenter({
 
                             {(selectedLineup.substitutes_used ?? []).map(
                               (player) => {
-                                const replacedPlayer = (
-                                  selectedLineup.starting_xi ?? []
-                                ).find(
-                                  (starter) =>
-                                    starter.minute_off != null &&
-                                    starter.minute_off === player.minute_on,
+                                const minute = player.minute_on; 
+                                const subs = selectedLineup.substitutes_used ?? []; 
+
+                                const incoming = subs.filter( 
+                                  (sub) => sub.minute_on === minute,
                                 );
+
+                                const outgoing = [ 
+                                  ...(selectedLineup.starting_xi ?? []),
+                                  ...subs,
+                                ].filter ((p) => p.minute_off === minute);
+
+                                const replacedPlayer= 
+                                minute != null && 
+                                incoming.length === 1 && 
+                                outgoing.length === 1 && 
+                                outgoing[0]?.player_id !== player.player_id
+                                ? outgoing[0]
+                                : undefined;
 
                                 return (
                                   <div

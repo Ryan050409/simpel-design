@@ -15,7 +15,8 @@ import type {
 } from "./types";
 import type { Language } from "./translations";
 
-const API_URL = "http://localhost:5001/api";
+const API_URL = 
+import.meta.env.VITE_API_URL || "http://localhost:5001/api";
 async function  apiFetch(url: string, options?: RequestInit) {
   const response = await fetch(url, options);
 
@@ -165,6 +166,22 @@ export async function getMatches(): Promise<Match[]> {
 
   return response.json();
 }
+
+async function handleMatchError(response: Response) {
+  if (response.status === 409) { 
+    const data = await response.json().catch(() => null);
+
+    if ( 
+      data?.code === "matchDuplicate" || 
+      data?.code === "matchRoundOccupied"
+    ) { 
+      throw new Error(data.code);
+    }
+  }
+
+  throw new Error("matchSaveError");
+}
+
 //Wedstrijd aanmaken //
 export async function createMatchRequest(
   match: Omit<Match, "id">,
@@ -181,8 +198,8 @@ export async function createMatchRequest(
   });
 
   if (!response.ok) {
-    throw new Error("Wedstrijd toevoegen is mislukt.");
-  }
+  await handleMatchError(response);
+}
 
   return response.json();
 }
@@ -206,8 +223,8 @@ export async function updateMatchRequest(
   });
 
   if (!response.ok) {
-    throw new Error("Wedstrijd aanpassen is mislukt.");
-  }
+  await handleMatchError(response);
+}
 }
 // Wedstrijd verwijderen //
 export async function deleteMatchRequest(id: number): Promise<void> {

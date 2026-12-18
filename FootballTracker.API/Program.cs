@@ -23,7 +23,9 @@ builder.Services.AddCors(options =>
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(
+            builder.Configuration["FrontendUrl"] 
+            ?? "http://localhost:5173")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });

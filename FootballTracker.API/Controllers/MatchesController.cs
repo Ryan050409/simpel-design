@@ -62,59 +62,70 @@ public class MatchesController : ControllerBase
         };
     }
 
-    private async Task<ActionResult?> ValidateMatchesAsync(
-    IEnumerable<Match> matches,
-    int? excludedId = null)
+    private async Task<ActionResult?> ValidateMatchesAsync( 
+        IEnumerable<Match> matches, 
+        int? excludedId = null)
     {
         var teamNames = (await _context.Teams
             .Select(team => team.Name)
             .ToListAsync())
             .ToHashSet(StringComparer.Ordinal);
 
-        if (matches.Any(match =>
-            match == null ||
-            !teamNames.Contains(match.Home) ||
-            !teamNames.Contains(match.Away)))
+        if (matches.Any(match => 
+        match == null || 
+        !teamNames.Contains(match.Home) || 
+        !teamNames.Contains(match.Away)))
         {
             return BadRequest("Een of meerdere clubs bestaan niet.");
         }
 
-        var query = _context.Matches.AsNoTracking();
+        var query = _context.Matches.AsNoTracking(); 
 
         if (excludedId.HasValue)
         {
             query = query.Where(match => match.Id != excludedId.Value);
         }
 
-        var existingMatches = await query
-            .Select(match => new { match.Home, match.Away, match.Matchday })
+        var existingMatches = await query 
+            .Select(match => new
+            {
+                match.Home,
+                match.Away,
+                match.Matchday
+            })
             .ToListAsync();
 
-        var existingPairs = existingMatches
-            .Select(match => (
-                NormalizeTeamName(match.Home),
-                NormalizeTeamName(match.Away),
-                match.Matchday
-            ))
-            .ToHashSet();
+        var existingPairs = new HashSet<(string Home, string Away)>();
+        var occupiedRounds = new HashSet<(string Team, int Round)>();
+
+        foreach (var existing in existingMatches)
+        {
+            var home = NormalizeTeamName(existing.Home);
+            var away= NormalizeTeamName(existing.Away);
+
+            existingPairs.Add((home, away));
+            occupiedRounds.Add((home, existing.Matchday));
+            occupiedRounds.Add((away, existing.Matchday));
+        }
 
         foreach (var match in matches)
         {
-            var pair = (
-                NormalizeTeamName(match.Home),
-                NormalizeTeamName(match.Away),
-                match.Matchday
-            );
+            var home = NormalizeTeamName(match.Home);
+            var away = NormalizeTeamName(match.Away); 
 
-            if (!existingPairs.Add(pair))
+            if (!existingPairs.Add ((home, away)))
             {
-                return Conflict("Deze wedstrijd bestaat al.");
+                return Conflict(new { code = "matchDuplicate" });
+            }
+
+            if (!occupiedRounds.Add((home, match.Matchday)) ||
+                !occupiedRounds.Add((away, match.Matchday)))
+            {
+                return Conflict(new { code = "matchRoundOccupied" });
             }
         }
-
         return null;
     }
-
     // GET: api/Matches
 
     [HttpGet]

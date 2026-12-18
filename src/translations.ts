@@ -686,6 +686,8 @@ const translationCatalog = {
     matchInvalidMatchdayError:
       "De speelronde moet een geheel getal tussen 1 en 34 zijn.",
     matchSaveError: "Wedstrijd opslaan is mislukt. Probeer het opnieuw.",
+    matchDuplicate: "Deze wedstrijd bestaat al.",
+    matchRoundOccupied: "Een van deze clubs speelt al in deze speelronde.",
     matchSaving: "Opslaan...",
 
     // ==================== ALGEMENE FORMULIERACTIES ====================
@@ -1627,6 +1629,8 @@ const translationCatalog = {
     matchInvalidMatchdayError:
       "The matchday must be a whole number between 1 and 34.",
     matchSaveError: "Failed to save the match. Please try again.",
+    matchDuplicate: "This match already exists.",
+    matchRoundOccupied: "One of these clubs already plays in this matchday.",
     matchSaving: "Saving...",
 
     // ==================== GENERAL FORM ACTIONS ====================
@@ -2622,6 +2626,8 @@ const translationCatalog = {
       "Der Spieltag muss eine ganze Zahl zwischen 1 und 34 sein.",
     matchSaveError:
       "Das Spiel konnte nicht gespeichert werden. Versuche es erneut.",
+    matchDuplicate: "Dieses Spiel existiert bereits.",
+    matchRoundOccupied: "Einer dieser Vereine spielt bereits an diesem Spieltag.",
     matchSaving: "Wird gespeichert...",
 
     // ==================== FORMULARE: ALLGEMEINE AKTIONEN ====================
@@ -3574,6 +3580,8 @@ const translationCatalog = {
     matchInvalidMatchdayError:
       "La journée doit être un nombre entier compris entre 1 et 34.",
     matchSaveError: "Impossible d’enregistrer le match. Veuillez réessayer.",
+    matchDuplicate: "Ce match existe déjà.",
+    matchRoundOccupied: "Un de ces clubs joue déjà lors de cette journée.",
     matchSaving: "Enregistrement...",
 
     // ==================== GENERAL FORM ACTIONS ====================
@@ -4524,6 +4532,8 @@ const translationCatalog = {
     matchInvalidMatchdayError:
       "La jornada debe ser un número entero entre 1 y 34.",
     matchSaveError: "No se pudo guardar el partido. Inténtalo de nuevo.",
+    matchDuplicate: "Este partido ya existe.",
+    matchRoundOccupied: "Uno de estos clubes ya juega en esta jornada.",
     matchSaving: "Guardando...",
 
     // ==================== GENERAL FORM ACTIONS ====================
@@ -5482,6 +5492,8 @@ const translationCatalog = {
     matchInvalidMatchdayError:
       "A jornada deve ser um número inteiro entre 1 e 34.",
     matchSaveError: "Não foi possível guardar o jogo. Tente novamente.",
+    matchDuplicate: "Este jogo já existe.",
+    matchRoundOccupied: "Um destes clubes já joga nesta jornada.",
     matchSaving: "A guardar...",
 
     // ==================== GENERAL FORM ACTIONS ====================

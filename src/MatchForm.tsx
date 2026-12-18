@@ -143,8 +143,15 @@ function MatchForm({
       setEditingMatch(null);
       closeModal();
     } catch (error) {
-      console.error("Fout bij opslaan van wedstrijd:", error);
-      setWarning(t.matchSaveError);
+      if (
+        error instanceof Error &&
+        (error.message === "matchDuplicate" ||
+          error.message === "matchRoundOccupied")
+      ) {
+        setWarning(t[error.message]);
+      } else {
+        setWarning(t.matchSaveError);
+      }
     } finally {
       setIsSaving(false);
     }

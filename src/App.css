@@ -4654,6 +4654,7 @@ a:focus-visible {
   border-radius: 12px;
   background: #172338;
   min-width: 0;
+  color: #f8fafc
 }
 
 .lineup-substitute-player:last-child {
@@ -5717,7 +5718,9 @@ a:focus-visible {
   letter-spacing: -0.04em;
   line-height: 1.15;
 }
-
+.club-detail-title h1 {
+  color: #ffffff;
+}
 
 /* ==========================================================================
    §12  Cluboverzicht
