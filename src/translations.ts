@@ -14,7 +14,6 @@ const translationCatalog = {
     help: "Hulp & veelgestelde vragen",
 
     // ==================== PROFIEL EN INSTELLINGEN ====================
-    profileSettings: "Profiel en instellingen",
     profile: "Profiel",
     profileName: "Weergavenaam",
     accountType: "Accounttype",
@@ -483,7 +482,6 @@ const translationCatalog = {
     matchesAriaLabel: "Wedstrijden",
     playersAriaLabel: "Spelers",
     adminAriaLabel: "Admin",
-    profileMenuAriaLabel: "Profiel en instellingen",
     profileSection: "Profiel",
     languageSetting: "Taal",
     languageDutch: " Nederlands",
@@ -1003,7 +1001,6 @@ const translationCatalog = {
     help: "Help & frequently asked questions",
 
     // ==================== PROFILE AND SETTINGS ====================
-    profileSettings: "Profile and settings",
     profile: "Profile",
     profileName: "Display name",
     accountType: "Account type",
@@ -1462,7 +1459,6 @@ const translationCatalog = {
     matchesAriaLabel: "Matches",
     playersAriaLabel: "Players",
     adminAriaLabel: "Admin",
-    profileMenuAriaLabel: "Profile and settings",
     profileSection: "Profile",
     languageSetting: "Language",
     languageDutch: " Dutch",
@@ -2200,7 +2196,6 @@ const translationCatalog = {
       "Du kannst ein Team über die Teamverwaltung hinzufügen. Beim Hinzufügen von Spielern und Spielen kannst du ein verfügbares Team auswählen.",
 
     // ==================== PROFILE AND SETTINGS ====================
-    profileSettings: "Profil und Einstellungen",
     profile: "Profil",
     profileName: "Anzeigename",
     accountType: "Kontotyp",
@@ -2486,7 +2481,6 @@ const translationCatalog = {
     matchesAriaLabel: "Spiele",
     playersAriaLabel: "Spieler",
     adminAriaLabel: "Administration",
-    profileMenuAriaLabel: "Profil und Einstellungen",
     profileSection: "Profil",
     languageSetting: "Sprache",
     languageDutch: " Niederländisch",
@@ -2990,7 +2984,6 @@ const translationCatalog = {
     help: "Aide et questions fréquentes",
 
     // ==================== PROFILE AND SETTINGS ====================
-    profileSettings: "Profil et paramètres",
     profile: "Profil",
     profileName: "Nom d’affichage",
     accountType: "Type de compte",
@@ -3471,7 +3464,6 @@ const translationCatalog = {
     matchesAriaLabel: "Matchs",
     playersAriaLabel: "Joueurs",
     adminAriaLabel: "Administration",
-    profileMenuAriaLabel: "Profil et paramètres",
     profileSection: "Profil",
     languageSetting: "Langue",
     languageDutch: " Néerlandais",
@@ -3988,7 +3980,6 @@ const translationCatalog = {
     help: "Ayuda y preguntas frecuentes",
 
     // ==================== PROFILE AND SETTINGS ====================
-    profileSettings: "Perfil y configuración",
     profile: "Perfil",
     profileName: "Nombre visible",
     accountType: "Tipo de cuenta",
@@ -4457,7 +4448,6 @@ const translationCatalog = {
     matchesAriaLabel: "Partidos",
     playersAriaLabel: "Jugadores",
     adminAriaLabel: "Administración",
-    profileMenuAriaLabel: "Perfil y configuración",
     profileSection: "Perfil",
     languageSetting: "Idioma",
     languageDutch: " Neerlandés",
@@ -4970,7 +4960,6 @@ const translationCatalog = {
     help: "Ajuda e perguntas frequentes",
 
     // ==================== PROFILE AND SETTINGS ====================
-    profileSettings: "Perfil e definições",
     profile: "Perfil",
     profileName: "Nome de apresentação",
     accountType: "Tipo de conta",
@@ -5443,7 +5432,6 @@ const translationCatalog = {
     matchesAriaLabel: "Jogos",
     playersAriaLabel: "Jogadores",
     adminAriaLabel: "Administração",
-    profileMenuAriaLabel: "Perfil e definições",
     profileSection: "Perfil",
     languageSetting: " Idioma",
     languageDutch: " Neerlandês",

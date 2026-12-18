@@ -632,26 +632,6 @@ a:focus-visible {
   border: 1px solid rgba(34, 197, 94, 0.35);
 }
 
-.profile-menu-dropdown > a {
-  display: block;
-  padding: 10px;
-  color: var(--text-color);
-  text-decoration: none;
-  border-radius: 8px;
-}
-
-.profile-menu-dropdown > a.active,
-.profile-menu-dropdown > a[aria-current="page"] {
-  background: var(--secondary-background);
-  color: var(--text-color);
-}
-
-.profile-menu-dropdown > a.active:hover,
-.profile-menu-dropdown > a[aria-current="page"]:hover {
-  background: var(--secondary-background);
-  color: var(--text-color);
-}
-
 /* Navigatiemenu’s */
 
 .nav-dropdown {
@@ -755,11 +735,6 @@ a:focus-visible {
 }
 
 @media (max-width: 768px) {
-  .mobile-header-favorite,
-  .mobile-header-login {
-    display: none !important;
-  }
-
   .profile-menu-dropdown {
     right: 0;
     width: min(280px, calc(100vw - 40px));

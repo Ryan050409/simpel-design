@@ -518,7 +518,7 @@ function ClubDetailPage({
     <main className="club-detail-page">
       <div className="club-detail-navigation">
         {fromStandings && (
-          <Link className="club-detail-back" to="/stand">
+          <Link className="club-detail-back" to="/competitie/stand">
             ← {t.standings}
           </Link>
         )}
@@ -572,7 +572,7 @@ function ClubDetailPage({
         <div className="club-overview">
           <section className="club-detail-section">
             <div className="club-overview-summary">
-              <Link to="/stand" className="club-summary-card club-summary-link">
+              <Link to="/competitie/stand" className="club-summary-card club-summary-link">
                 <span>{t.positionLabel}</span>
 
                 <strong>

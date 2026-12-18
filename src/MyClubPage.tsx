@@ -340,7 +340,7 @@ function MyClubPage({ team, language, teams }: MyClubPageProps) {
               <span aria-hidden="true">→</span>
             </Link>
 
-            <Link to="/wedstrijden">
+            <Link to="/competitie/wedstrijden">
               {t.viewMatches}
               <span aria-hidden="true">→</span>
             </Link>

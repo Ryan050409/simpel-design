@@ -535,35 +535,6 @@ function AppContent() {
 
         <button
           type="button"
-          className="mobile-header-favorite"
-          aria-label={t.favoriteClub}
-          onClick={() => {
-            setAccountPanel("settings");
-            setShowClubMenu(false);
-            setShowCompetitieMenu(false);
-            setShowSpelersMenu(false);
-            setShowMobileMenu(true);
-          }}
-        >
-          <Star size={20} aria-hidden="true" />
-        </button>
-
-        <button
-          type="button"
-          className="mobile-header-login"
-          onClick={() => {
-            setAccountPanel("account");
-            setShowClubMenu(false);
-            setShowCompetitieMenu(false);
-            setShowSpelersMenu(false);
-            setShowMobileMenu(true);
-          }}
-        >
-          {isLoggedIn ? t.profile : t.signIn}
-        </button>
-
-        <button
-          type="button"
           className="mobile-header-toggle"
           aria-label={showMobileMenu ? t.closeButton : t.openButton}
           aria-controls="primary-navigation"

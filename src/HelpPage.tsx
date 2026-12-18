@@ -245,7 +245,7 @@ export default function HelpPage({ isAdmin, language }: HelpPageProps) {
       title: t.helpGuideMatches,
       description: t.helpGuideMatchesDescription,
       icon: CalendarDays,
-      path: "/wedstrijden",
+      path: "/competitie/wedstrijden",
     },
     {
       title: t.helpGuideCompare,

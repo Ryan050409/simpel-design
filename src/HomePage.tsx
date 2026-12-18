@@ -118,7 +118,7 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
         >
           <div className="home-page-featured-match-heading">
             <span className="home-page-panel-label">⚽ {t.latestResult}</span>
-            <Link to="/wedstrijden">{t.allMatches} →</Link>
+            <Link to="/competitie/wedstrijden">{t.allMatches} →</Link>
           </div>
 
           <h2 id="home-featured-match-title">
@@ -364,7 +364,7 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
             <div className="home-page-empty">
               <span aria-hidden="true">⚽</span>
               <p>{latestMatch ? t.noPreviousMatches : t.noMatches}</p>
-              <Link to="/wedstrijden">{t.viewMatches} →</Link>
+              <Link to="/competitie/wedstrijden">{t.viewMatches} →</Link>
             </div>
           )}
         </div>
@@ -378,7 +378,7 @@ function HomePage({ matches, playerList, team, language }: HomePageProps) {
                 </span>
                 <h2>{t.matches}</h2>
               </div>
-              <Link to="/wedstrijden">{t.allMatches} →</Link>
+              <Link to="/competitie/wedstrijden">{t.allMatches} →</Link>
             </div>
 
             {upcomingMatches.length > 0 ? (
