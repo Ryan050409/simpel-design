@@ -760,7 +760,25 @@ function AppContent() {
           </NavLink>
         )}
 
-        <div className="profile-menu" ref={profileMenuRef}>
+        <div
+          className="profile-menu"
+          ref={profileMenuRef}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && accountPanel) {
+              event.stopPropagation();
+
+              const trigger =
+                profileMenuRef.current?.querySelector<HTMLButtonElement>(
+                  accountPanel === "settings"
+                    ? ".settings-trigger"
+                    : ".account-trigger",
+                );
+
+              setAccountPanel(null);
+              trigger?.focus();
+            }
+          }}
+        >
           <div className="account-navigation">
             <button
               type="button"

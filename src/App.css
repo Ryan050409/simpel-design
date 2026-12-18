@@ -356,15 +356,7 @@ a:focus-visible {
   }
 }
 
-.profile-team-option {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  background: transparent;
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
-  text-align: left;
-}
+
 
 .nav {
   display: flex;
@@ -584,9 +576,7 @@ a:focus-visible {
   color: var(--muted-text-color);
 }
 
-.profile-menu-section select {
-  width: 100%;
-}
+
 
 .profile-menu-section form {
   display: flex;
@@ -981,10 +971,7 @@ a:focus-visible {
   }
 }
 
-.profile-menu-dropdown h3 {
-  margin: 0 0 16px;
-  font-size: 16px;
-}
+
 
 @media (max-width: 760px) {
   .nav {
@@ -1060,7 +1047,212 @@ a:focus-visible {
     padding-left: 12px;
   }
 }
+/* ==========================================================================
+   Instellingenmenu
+   App.tsx
+   ========================================================================== */
 
+/* Dropdown */
+
+.profile-menu-dropdown.settings-dropdown {
+  width: min(360px, calc(100vw - 40px));
+  padding: 0;
+  border-radius: 14px;
+}
+
+/* Titel */
+
+.settings-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.settings-menu-header h3 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.settings-menu-header svg {
+  color: var(--accent);
+}
+
+/* Onderdelen */
+
+.settings-menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 22px;
+}
+
+.settings-menu-section + .settings-menu-section {
+  border-top: 1px solid var(--border-color);
+}
+
+.settings-menu-section label,
+.settings-menu-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-color);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.settings-menu-section label svg {
+  color: var(--muted-text-color);
+  flex-shrink: 0;
+}
+
+.settings-menu-section label[for="settings-team"] svg {
+  color: #eab308;
+  fill: #eab308;
+}
+
+/* Keuzemenu's */
+
+.settings-menu-section select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 14px;
+  background: var(--secondary-background);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.settings-menu-section select:hover {
+  border-color: var(--accent);
+}
+
+.settings-menu-section select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-menu-section select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Favoriete club */
+
+.settings-team-selector {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.settings-team-logo {
+  position: absolute;
+  left: 13px;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.settings-team-selector:has(.settings-team-logo) select {
+  padding-left: 50px;
+}
+
+/* Themaselectie */
+
+.settings-theme-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  background: var(--secondary-background);
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+}
+
+.settings-theme-selector button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--muted-text-color);
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.settings-theme-selector button:hover {
+  background: var(--accent-soft);
+  color: var(--text-color);
+  transform: none;
+}
+
+.settings-theme-selector button.active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+}
+
+.settings-theme-selector button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-theme-selector svg {
+  flex-shrink: 0;
+}
+
+/* Mobiele weergave */
+
+@media (max-width: 600px) {
+  .nav.mobile-menu-open .profile-menu-dropdown.settings-dropdown {
+    width: 100%;
+    max-height: none;
+    padding: 0;
+  }
+
+  .settings-menu-header {
+    padding: 16px;
+  }
+
+  .settings-menu-header h3 {
+    font-size: 17px;
+  }
+
+  .settings-menu-section {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .settings-menu-section select {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .settings-theme-selector button {
+    min-height: 44px;
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+}
 /* ==========================================================================
    Accountmenu
    AccountMenu.tsx
