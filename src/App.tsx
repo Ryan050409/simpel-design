@@ -39,6 +39,7 @@ import {
 } from "./api";
 import { translations, type Language } from "./translations.ts";
 import type { Player, Match, Team } from "./types.ts";
+import AccountMenu from "./AccountMenu";
 
 const PlayersPage = lazy(() => import("./PlayersPage"));
 const PlayersRankingPage = lazy(() => import("./PlayersRankingPage"));
@@ -51,7 +52,6 @@ const AdminPage = lazy(() => import("./AdminPage"));
 const ClubsPage = lazy(() => import("./ClubsPage"));
 const ClubDetailPage = lazy(() => import("./ClubDetailPage"));
 const HallOfFamePage = lazy(() => import("./HallOfFamePage"));
-const ProfilePage = lazy(() => import("./AccountMenu.tsx"));
 
 function AppContent() {
   const location = useLocation();
@@ -812,32 +812,31 @@ function AppContent() {
             <div className="profile-menu-dropdown account-dropdown">
               <div className="profile-menu-section">
                 {isLoggedIn ? (
-                  <>
-                    <span>{currentUser?.email ?? t.loading}</span>
-                    <small>
-                      {t.role}: {isAdmin ? t.administrator : t.playerRole}
-                    </small>
-                    <NavLink
-                      to="/profiel"
-                      className="account-profile-link"
-                      onClick={closeNavigationMenus}
-                    >
-                      {t.profile}
-                    </NavLink>
-                    <button
-                      type="button"
-                      onClick={() => {
+                  currentUser ? (
+                    <AccountMenu
+                      key={currentUser.id}
+                      user={currentUser}
+                      initials={accountInitials}
+                      language={language}
+                      onLogout={() => {
                         localStorage.removeItem("accessToken");
                         localStorage.removeItem("accessTokenExpiresAt");
                         setIsLoggedIn(false);
                         setLoadedPreferences(null);
                         setCurrentUser(null);
-                        setAccountPanel(null);
+                        closeNavigationMenus();
                       }}
-                    >
-                      {t.logout}
-                    </button>
-                  </>
+                      onProfileUpdated={(profile) => {
+                        setCurrentUser((previous) =>
+                          previous?.id === currentUser.id
+                            ? { ...previous, ...profile }
+                            : previous,
+                        );
+                      }}
+                    />
+                  ) : (
+                    <p role="status">{t.loading}</p>
+                  )
                 ) : (
                   <>
                     <span>{t.notLoggedIn}</span>
@@ -1108,32 +1107,7 @@ function AppContent() {
               />,
             )}
           />
-          <Route
-            path="/profiel"
-            element={
-              isAuthLoading ? (
-                <p className="data-page-status" role="status">
-                  {t.loading}
-                </p>
-              ) : isLoggedIn && currentUser ? (
-                <ProfilePage
-                  key={currentUser.id}
-                  user={currentUser}
-                  team={preferencesLoaded ? team : null}
-                  language={language}
-                  onProfileUpdated={(profile) => {
-                    setCurrentUser((previous) =>
-                      previous?.id === currentUser.id
-                        ? { ...previous, ...profile }
-                        : previous,
-                    );
-                  }}
-                />
-              ) : (
-                <Navigate to="/" replace />
-              )
-            }
-          />
+
           <Route
             path="/admin"
             element={

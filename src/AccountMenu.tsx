@@ -1,30 +1,30 @@
 import { useState } from "react";
+import { Pencil, LogOut } from "lucide-react";
 import { translations, type Language } from "./translations";
 import { updateUserProfile, type CurrentUser } from "./api";
-import teamLogos from "./teamLogos";
 
-interface ProfilePageProps {
+interface AccountMenuProps {
   user: CurrentUser;
-  team: string | null;
+  initials: string;
   language: Language;
+  onLogout: () => void;
   onProfileUpdated: (
     profile: Pick<CurrentUser, "displayName" | "registeredAt">,
   ) => void;
 }
 
-export default function ProfilePage({
+export default function AccountMenu({
   user,
-  team,
+  initials,
   language,
+  onLogout,
   onProfileUpdated,
-}: ProfilePageProps) {
+}: AccountMenuProps) {
   const t = translations[language];
   const isAdmin = user.roles.includes("Admin");
 
   const [isEditing, setIsEditing] = useState(false);
-  const [displayName, setDisplayName] = useState(
-    user.displayName ?? "",
-  );
+  const [displayName, setDisplayName] = useState(user.displayName ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<
     "invalidDisplayName" | "profileUpdateFailed" | null
@@ -33,9 +33,7 @@ export default function ProfilePage({
 
   const profileName = user.displayName || user.email;
 
-  const registeredAt = user.registeredAt
-    ? new Date(user.registeredAt)
-    : null;
+  const registeredAt = user.registeredAt ? new Date(user.registeredAt) : null;
 
   function startEditing() {
     setDisplayName(user.displayName ?? "");
@@ -73,8 +71,7 @@ export default function ProfilePage({
       setSaved(true);
     } catch (error) {
       setError(
-        error instanceof Error &&
-          error.message === "invalidDisplayName"
+        error instanceof Error && error.message === "invalidDisplayName"
           ? "invalidDisplayName"
           : "profileUpdateFailed",
       );
@@ -84,32 +81,33 @@ export default function ProfilePage({
   }
 
   return (
-    <section className="account-page">
-      <header className="account-header">
-        <h1>{t.profile}</h1>
-      </header>
-
-      <div className="account-overview">
-        <div className="account-avatar" aria-hidden="true">
-          {Array.from(profileName)[0]?.toUpperCase()}
+    <div className="account-menu-content">
+      <div className="account-menu-header">
+        <div className="account-menu-avatar" aria-hidden="true">
+          {initials}
         </div>
 
-        <div className="account-identity">
-          <h2>{profileName}</h2>
+        <div className="account-menu-identity">
+          <strong>{profileName}</strong>
 
-          {user.displayName && (
-            <span className="account-email">
-              {user.email}
-            </span>
-          )}
+          {user.displayName && <span>{user.email}</span>}
+        </div>
+      </div>
 
-          <span className="account-role">
+      <div className="account-menu-information">
+        <div className="account-menu-row">
+          <span>{t.role}</span>
+
+          <strong className="account-role">
             {isAdmin ? t.administrator : t.playerRole}
-          </span>
+          </strong>
+        </div>
 
-          {registeredAt && !Number.isNaN(registeredAt.getTime()) && (
-            <small className="account-registration">
-              {t.memberSince}{" "}
+        {registeredAt && !Number.isNaN(registeredAt.getTime()) && (
+          <div className="account-menu-row">
+            <span>{t.memberSince}</span>
+
+            <strong>
               {registeredAt.toLocaleDateString(
                 language === "sp" ? "es" : language,
                 {
@@ -118,43 +116,15 @@ export default function ProfilePage({
                   year: "numeric",
                 },
               )}
-            </small>
-          )}
-        </div>
-
-        {team && (
-          <div className="account-favorite-team">
-            {teamLogos[team] && (
-              <img src={teamLogos[team]} alt="" />
-            )}
-
-            <div>
-              <small>{t.favoriteTeam}</small>
-              <strong>{team}</strong>
-            </div>
+            </strong>
           </div>
         )}
       </div>
 
-      <section className="account-details">
-        <div className="account-details-header">
-          <h2>{t.profileName}</h2>
-
-          {!isEditing && (
-            <button type="button" onClick={startEditing}>
-              {t.edit}
-            </button>
-          )}
-        </div>
-
+      <div className="account-menu-actions">
         {isEditing ? (
-          <form
-            className="account-edit-form"
-            onSubmit={saveProfile}
-          >
-            <label htmlFor="account-display-name">
-              {t.profileName}
-            </label>
+          <form className="account-edit-form" onSubmit={saveProfile}>
+            <label htmlFor="account-display-name">{t.profileName}</label>
 
             <input
               id="account-display-name"
@@ -203,17 +173,30 @@ export default function ProfilePage({
             </div>
           </form>
         ) : (
-          <p className="account-display-name">
-            {user.displayName || "—"}
-          </p>
+          <p className="account-display-name">{user.displayName || "—"}</p>
         )}
 
         {saved && (
-          <p className="account-success" role="status">
-            {t.profileUpdated}
-          </p>
+          <button
+            type="button"
+            className="account-menu-edit"
+            onClick={startEditing}
+          >
+            <Pencil size={18} aria-hidden="true" />
+            {t.edit}
+          </button>
         )}
-      </section>
-    </section>
+      </div>
+
+      <button
+        type="button"
+        className="account-menu-logout"
+        onClick={onLogout}
+        disabled={isSaving}
+      >
+        <LogOut size={20} aria-hidden="true" />
+        {t.logout}
+      </button>
+    </div>
   );
 }
