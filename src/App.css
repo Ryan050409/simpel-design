@@ -339,7 +339,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §02  Navigatie en account
    App.tsx
@@ -424,24 +423,135 @@ a:focus-visible {
   position: relative;
   flex-shrink: 0;
 }
+/* Navigatie - Instellingen en account */
 
-.profile-menu-trigger {
-  min-width: 48px;
-  min-height: 48px;
-  padding: 10px 14px;
-  background: var(--secondary-background);
-  color: var(--text-color);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  font-size: 16px;
+.account-navigation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: 6px;
+  padding-left: 22px;
+  border-left: 1px solid var(--border-color-hover);
+}
+
+.settings-trigger,
+.account-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-color);
+  border: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.profile-menu-trigger:hover {
+/* Instellingenknop */
+
+.settings-trigger {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--border-color-hover);
+  border-radius: 10px;
+}
+
+.settings-trigger:hover,
+.settings-trigger[aria-expanded="true"] {
+  background: var(--accent-soft);
   border-color: var(--accent);
+}
+
+/* Accountknop */
+
+.account-trigger {
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+
+.account-trigger:hover,
+.account-trigger[aria-expanded="true"] {
+  background: var(--accent-soft);
+}
+
+.account-trigger-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: 0.3px;
+  line-height: 1;
+}
+
+.account-trigger > svg {
+  transition: transform 0.2s ease;
+}
+
+.account-trigger[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+
+.account-navigation-label {
+  display: none;
+}
+
+.settings-trigger:focus-visible,
+.account-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Mobiele accountnavigatie */
+
+@media (max-width: 768px) {
+  .profile-menu {
+    width: 100%;
+  }
+
+  .account-navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 6px 0 0;
+    padding: 14px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .settings-trigger,
+  .account-trigger {
+    width: 100%;
+    min-height: 48px;
+    gap: 8px;
+    padding: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .account-navigation-label {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  .account-trigger-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .account-trigger > svg {
+    display: none;
+  }
 }
 
 .profile-menu-dropdown {
@@ -755,7 +865,7 @@ a:focus-visible {
 
   .app .nav.mobile-menu-open > a,
   .app .nav.mobile-menu-open .nav-dropdown-trigger,
-  .app .nav.mobile-menu-open .profile-menu-trigger {
+  .app .nav.mobile-menu-open {
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -778,7 +888,7 @@ a:focus-visible {
 
   .nav.mobile-menu-open > a:hover,
   .nav.mobile-menu-open .nav-dropdown-trigger:hover,
-  .nav.mobile-menu-open .profile-menu-trigger:hover,
+  .nav.mobile-menu-open,
   .nav.mobile-menu-open button[aria-expanded="true"] {
     background: var(--secondary-background);
   }
@@ -1524,7 +1634,6 @@ a:focus-visible {
     display: none;
   }
 }
-
 
 /* ==========================================================================
    §04  Home
@@ -2611,7 +2720,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §06  Mijn club
    MyClubPage.tsx
@@ -2847,10 +2955,7 @@ a:focus-visible {
 
 .my-club-legends-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(100%, 320px), 1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 18px;
 }
 
@@ -2933,117 +3038,81 @@ a:focus-visible {
 /* Clubkleuren */
 
 .my-club-legends-grid[data-team="ADO Den Haag"] {
-  --legend-colors:
-    #00843d 0% 50%,
-    #ffdc00 50% 100%;
+  --legend-colors: #00843d 0% 50%, #ffdc00 50% 100%;
 }
 
 .my-club-legends-grid[data-team="Ajax"] {
   --legend-colors:
-    #ffffff 0% 33.333%,
-    #d2122e 33.333% 66.667%,
-    #ffffff 66.667% 100%;
+    #ffffff 0% 33.333%, #d2122e 33.333% 66.667%, #ffffff 66.667% 100%;
 }
 
 .my-club-legends-grid[data-team="AZ"] {
-  --legend-colors:
-    #e30613 0% 50%,
-    #ffffff 50% 100%;
+  --legend-colors: #e30613 0% 50%, #ffffff 50% 100%;
 }
 
 .my-club-legends-grid[data-team="Excelsior Rotterdam"] {
-  --legend-colors:
-    #e30613 0% 50%,
-    #111111 50% 100%;
+  --legend-colors: #e30613 0% 50%, #111111 50% 100%;
 }
 
 .my-club-legends-grid[data-team="FC Groningen"] {
-  --legend-colors:
-    #009639 0% 50%,
-    #ffffff 50% 100%;
+  --legend-colors: #009639 0% 50%, #ffffff 50% 100%;
 }
 
 .my-club-legends-grid[data-team="FC Twente"] {
-  --legend-colors:
-    #e30613 0% 50%,
-    #ffffff 50% 100%;
+  --legend-colors: #e30613 0% 50%, #ffffff 50% 100%;
 }
 
 .my-club-legends-grid[data-team="FC Utrecht"] {
-  --legend-colors:
-    #e30613 0% 50%,
-    #ffffff 50% 100%;
+  --legend-colors: #e30613 0% 50%, #ffffff 50% 100%;
 }
 
 .my-club-legends-grid[data-team="Feyenoord"] {
   --legend-colors:
-    #ed2939 0% 33.333%,
-    #ffffff 33.333% 66.667%,
-    #111111 66.667% 100%;
+    #ed2939 0% 33.333%, #ffffff 33.333% 66.667%, #111111 66.667% 100%;
 }
 
 .my-club-legends-grid[data-team="Fortuna Sittard"] {
-  --legend-colors:
-    #ffdf00 0% 50%,
-    #00843d 50% 100%;
+  --legend-colors: #ffdf00 0% 50%, #00843d 50% 100%;
 }
 
 .my-club-legends-grid[data-team="Go Ahead Eagles"] {
-  --legend-colors:
-    #e30613 0% 50%,
-    #ffda00 50% 100%;
+  --legend-colors: #e30613 0% 50%, #ffda00 50% 100%;
 }
 
 .my-club-legends-grid[data-team="N.E.C. Nijmegen"] {
   --legend-colors:
-    #e30613 0% 33.333%,
-    #009640 33.333% 66.667%,
-    #111111 66.667% 100%;
+    #e30613 0% 33.333%, #009640 33.333% 66.667%, #111111 66.667% 100%;
 }
 
 .my-club-legends-grid[data-team="PEC Zwolle"] {
-  --legend-colors:
-    #008bd2 0% 50%,
-    #ffffff 50% 100%;
+  --legend-colors: #008bd2 0% 50%, #ffffff 50% 100%;
 }
 
 .my-club-legends-grid[data-team="PSV"] {
-  --legend-colors:
-    #ed1c24 0% 50%,
-    #ffffff 50% 100%;
+  --legend-colors: #ed1c24 0% 50%, #ffffff 50% 100%;
 }
 
 .my-club-legends-grid[data-team="SC Cambuur"] {
-  --legend-colors:
-    #ffdd00 0% 50%,
-    #0054a6 50% 100%;
+  --legend-colors: #ffdd00 0% 50%, #0054a6 50% 100%;
 }
 
 .my-club-legends-grid[data-team="sc Heerenveen"] {
   --legend-colors:
-    #0066b3 0% 33.333%,
-    #ffffff 33.333% 66.667%,
-    #e30613 66.667% 100%;
+    #0066b3 0% 33.333%, #ffffff 33.333% 66.667%, #e30613 66.667% 100%;
 }
 
 .my-club-legends-grid[data-team="Sparta Rotterdam"] {
-  --legend-colors:
-    #e30613 0% 50%,
-    #ffffff 50% 100%;
+  --legend-colors: #e30613 0% 50%, #ffffff 50% 100%;
 }
 
 .my-club-legends-grid[data-team="Telstar"] {
   --legend-colors:
-    #008acb 0% 33.333%,
-    #ffffff 33.333% 66.667%,
-    #e30613 66.667% 100%;
+    #008acb 0% 33.333%, #ffffff 33.333% 66.667%, #e30613 66.667% 100%;
 }
 
 .my-club-legends-grid[data-team="Willem II"] {
   --legend-colors:
-    #e30613 0% 33.333%,
-    #ffffff 33.333% 66.667%,
-    #17438b 66.667% 100%;
+    #e30613 0% 33.333%, #ffffff 33.333% 66.667%, #17438b 66.667% 100%;
 }
 /* Spelersinformatie */
 
@@ -3229,7 +3298,6 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
 }
-
 
 /* ==========================================================================
    §07  Hall of Fame
@@ -3632,7 +3700,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §08  Wedstrijden
    MatchesPage.tsx
@@ -3828,7 +3895,9 @@ a:focus-visible {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
 }
 
 .app .matches-filter-heading .matches-clear-filters:hover {
@@ -4293,7 +4362,6 @@ a:focus-visible {
     width: 100%;
   }
 }
-
 
 /* ==========================================================================
    §09  Wedstrijdcentrum
@@ -4994,7 +5062,7 @@ a:focus-visible {
   border-radius: 12px;
   background: #172338;
   min-width: 0;
-  color: #f8fafc
+  color: #f8fafc;
 }
 
 .lineup-substitute-player:last-child {
@@ -5083,12 +5151,12 @@ a:focus-visible {
     word-break: normal;
   }
 
- .lineup-player-position {
-  min-width: 28px;
-  margin-top: 3px;
-  padding: 2px 4px;
-  font-size: 9px;
-}
+  .lineup-player-position {
+    min-width: 28px;
+    margin-top: 3px;
+    padding: 2px 4px;
+    font-size: 9px;
+  }
 
   .lineup-team-selector button img {
     width: 38px;
@@ -5178,7 +5246,6 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
 }
-
 
 /* ==========================================================================
    §10  Competitiestand
@@ -5339,7 +5406,9 @@ a:focus-visible {
   font-size: 26px;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .standings-matchday-controls button:hover:not(:disabled) {
@@ -5553,7 +5622,7 @@ a:focus-visible {
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
-    text-decoration: none;
+  text-decoration: none;
 }
 
 .standings-podium-rank {
@@ -5923,7 +5992,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §11  Clubs · gedeelde basis
    ClubsPage.tsx, ClubDetailPage.tsx
@@ -6239,7 +6307,6 @@ a:focus-visible {
     transform: none;
   }
 }
-
 
 /* ==========================================================================
    §13  Clubdetails
@@ -7419,7 +7486,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §14  Spelers · posities en filters
    PlayersPage.tsx, PlayersRankingPage.tsx, ClubDetailPage.tsx
@@ -7499,7 +7565,6 @@ a:focus-visible {
 .position-select-chips label:has(input:focus-visible) {
   outline: 2px solid var(--accent);
 }
-
 
 /* ==========================================================================
    §15  Spelers
@@ -8492,7 +8557,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §16  Spelerdetails
    PlayersPage.tsx, PlayersRankingPage.tsx
@@ -8853,7 +8917,6 @@ a:focus-visible {
     flex-wrap: wrap;
   }
 }
-
 
 /* ==========================================================================
    §17  Spelersranglijst
@@ -9645,7 +9708,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §18  Spelers vergelijken
    PlayersCompare.tsx
@@ -10163,7 +10225,6 @@ a:focus-visible {
     transition: none;
   }
 }
-
 
 /* ==========================================================================
    §19  Beheer
@@ -11497,7 +11558,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §20  Beheer · clubhistorie
    ClubHistoryPanel.tsx
@@ -11573,7 +11633,6 @@ a:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
 
 /* ==========================================================================
    §21  Beheer · auditlog
@@ -12022,7 +12081,6 @@ a:focus-visible {
   }
 }
 
-
 /* ==========================================================================
    §22  Formulieren en modals
    PlayerForm.tsx, MatchForm.tsx, PlayersPage.tsx
@@ -12261,7 +12319,6 @@ a:focus-visible {
     padding: 44px 16px 18px;
   }
 }
-
 
 /* ==========================================================================
    §23  Hulp en veelgestelde vragen

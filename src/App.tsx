@@ -51,7 +51,7 @@ const AdminPage = lazy(() => import("./AdminPage"));
 const ClubsPage = lazy(() => import("./ClubsPage"));
 const ClubDetailPage = lazy(() => import("./ClubDetailPage"));
 const HallOfFamePage = lazy(() => import("./HallOfFamePage"));
-const ProfilePage = lazy(() => import("./ProfilePage.tsx"));
+const ProfilePage = lazy(() => import("./AccountMenu.tsx"));
 
 function AppContent() {
   const location = useLocation();
@@ -80,7 +80,9 @@ function AppContent() {
     return localStorage.getItem("favoriteTeam") || "Feyenoord";
   });
 
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [accountPanel, setAccountPanel] = useState<
+    "settings" | "account" | null
+  >(null);
   const [showCompetitieMenu, setShowCompetitieMenu] = useState(false);
   const [showSpelersMenu, setShowSpelersMenu] = useState(false);
   const [showClubMenu, setShowClubMenu] = useState(false);
@@ -365,7 +367,7 @@ function AppContent() {
   ]);
   const closeNavigationMenus = () => {
     setShowMobileMenu(false);
-    setShowProfileMenu(false);
+    setAccountPanel(null);
     setShowCompetitieMenu(false);
     setShowSpelersMenu(false);
     setShowClubMenu(false);
@@ -376,7 +378,7 @@ function AppContent() {
   useEffect(() => {
     if (
       !showMobileMenu &&
-      !showProfileMenu &&
+      !accountPanel &&
       !showClubMenu &&
       !showCompetitieMenu &&
       !showSpelersMenu
@@ -393,7 +395,7 @@ function AppContent() {
         setShowMobileMenu(false);
       }
       if (!profileMenuRef.current?.contains(target)) {
-        setShowProfileMenu(false);
+        setAccountPanel(null);
       }
 
       if (!clubMenuRef.current?.contains(target)) {
@@ -416,7 +418,7 @@ function AppContent() {
     };
   }, [
     showMobileMenu,
-    showProfileMenu,
+    accountPanel,
     showClubMenu,
     showCompetitieMenu,
     showSpelersMenu,
@@ -438,6 +440,16 @@ function AppContent() {
 
   const isAdmin = isLoggedIn && currentUser?.roles.includes("Admin") === true;
   const t = translations[language];
+  const accountName =
+    currentUser?.displayName?.trim() || currentUser?.email || "";
+
+  const nameParts = accountName.split(/\s+/);
+
+  const accountInitials = (
+    (nameParts[0]?.charAt(0) ?? "") +
+    (nameParts.length > 1 ? (nameParts.at(-1)?.charAt(0) ?? "") : "")
+  ).toUpperCase();
+
   const handleLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -454,7 +466,7 @@ function AppContent() {
 
       setIsLoggedIn(true);
       setShowLoginForm(false);
-      setShowProfileMenu(false);
+      setAccountPanel(null);
 
       setLoginPassword("");
     } catch {
@@ -523,7 +535,7 @@ function AppContent() {
           className="mobile-header-favorite"
           aria-label={t.favoriteClub}
           onClick={() => {
-            setShowProfileMenu(true);
+            setAccountPanel("settings");
             setShowClubMenu(false);
             setShowCompetitieMenu(false);
             setShowSpelersMenu(false);
@@ -537,7 +549,7 @@ function AppContent() {
           type="button"
           className="mobile-header-login"
           onClick={() => {
-            setShowProfileMenu(true);
+            setAccountPanel("account");
             setShowClubMenu(false);
             setShowCompetitieMenu(false);
             setShowSpelersMenu(false);
@@ -558,7 +570,7 @@ function AppContent() {
               closeNavigationMenus();
             } else {
               setShowMobileMenu(true);
-              setShowProfileMenu(false);
+              setAccountPanel(null);
               setShowClubMenu(false);
               setShowCompetitieMenu(false);
               setShowSpelersMenu(false);
@@ -600,7 +612,7 @@ function AppContent() {
               setShowClubMenu((open) => !open);
               setShowCompetitieMenu(false);
               setShowSpelersMenu(false);
-              setShowProfileMenu(false);
+              setAccountPanel(null);
             }}
           >
             <span className="mobile-nav-icon" aria-hidden="true">
@@ -642,7 +654,7 @@ function AppContent() {
               setShowCompetitieMenu((open) => !open);
               setShowClubMenu(false);
               setShowSpelersMenu(false);
-              setShowProfileMenu(false);
+              setAccountPanel(null);
             }}
           >
             <span className="mobile-nav-icon" aria-hidden="true">
@@ -688,7 +700,7 @@ function AppContent() {
               setShowSpelersMenu((open) => !open);
               setShowClubMenu(false);
               setShowCompetitieMenu(false);
-              setShowProfileMenu(false);
+              setAccountPanel(null);
             }}
           >
             <span className="mobile-nav-icon" aria-hidden="true">
@@ -746,32 +758,59 @@ function AppContent() {
         )}
 
         <div className="profile-menu" ref={profileMenuRef}>
-          <button
-            type="button"
-            className="profile-menu-trigger"
-            aria-label={t.profileMenuAriaLabel}
-            aria-expanded={showProfileMenu}
-            aria-haspopup="true"
-            onClick={() => {
-              setShowProfileMenu((open) => !open);
-              setShowClubMenu(false);
-              setShowCompetitieMenu(false);
-              setShowSpelersMenu(false);
-            }}
-          >
-            <span className="mobile-nav-icon" aria-hidden="true">
-              <Settings size={20} />
-            </span>
-            <span className="mobile-nav-label">{t.settings}</span>
-          </button>
+          <div className="account-navigation">
+            <button
+              type="button"
+              className="settings-trigger"
+              aria-label={t.settings}
+              title={t.settings}
+              aria-expanded={accountPanel === "settings"}
+              onClick={() => {
+                setAccountPanel((previous) =>
+                  previous === "settings" ? null : "settings",
+                );
+                setShowClubMenu(false);
+                setShowCompetitieMenu(false);
+                setShowSpelersMenu(false);
+              }}
+            >
+              <Settings size={21} aria-hidden="true" />
+              <span className="account-navigation-label">{t.settings}</span>
+            </button>
 
-          {showProfileMenu && (
-            <div className="profile-menu-dropdown">
-              <h3>{t.profileSettings}</h3>
+            <button
+              type="button"
+              className="account-trigger"
+              aria-label={isLoggedIn ? t.profile : t.signIn}
+              aria-expanded={accountPanel === "account"}
+              onClick={() => {
+                setAccountPanel((previous) =>
+                  previous === "account" ? null : "account",
+                );
+                setShowClubMenu(false);
+                setShowCompetitieMenu(false);
+                setShowSpelersMenu(false);
+              }}
+            >
+              <span className="account-trigger-avatar" aria-hidden="true">
+                {isLoggedIn && accountInitials ? (
+                  accountInitials
+                ) : (
+                  <UserRound size={20} />
+                )}
+              </span>
 
+              <span className="account-navigation-label">
+                {isLoggedIn ? t.profile : t.signIn}
+              </span>
+
+              <ChevronDown size={16} aria-hidden="true" />
+            </button>
+          </div>
+
+          {accountPanel === "account" && (
+            <div className="profile-menu-dropdown account-dropdown">
               <div className="profile-menu-section">
-                <strong>{t.profile}</strong>
-
                 {isLoggedIn ? (
                   <>
                     <span>{currentUser?.email ?? t.loading}</span>
@@ -793,7 +832,7 @@ function AppContent() {
                         setIsLoggedIn(false);
                         setLoadedPreferences(null);
                         setCurrentUser(null);
-                        setShowProfileMenu(false);
+                        setAccountPanel(null);
                       }}
                     >
                       {t.logout}
@@ -908,6 +947,13 @@ function AppContent() {
                   </>
                 )}
               </div>
+            </div>
+          )}
+
+          {accountPanel === "settings" && (
+            <div className="profile-menu-dropdown settings-dropdown">
+              <h3>{t.settings}</h3>
+
               <div className="profile-menu-section">
                 <label htmlFor="profile-language">{t.language}</label>
 
@@ -925,7 +971,6 @@ function AppContent() {
                   <option value="sp">🇪🇸{t.languageSpanish}</option>
                   <option value="pt">🇵🇹{t.languagesPortuguese}</option>
                 </select>
-                <div className="profile-menu-section"></div>
                 <label htmlFor="profile-theme">{t.theme}</label>
 
                 <select
@@ -953,7 +998,7 @@ function AppContent() {
                       aria-pressed={team === club.name}
                       onClick={() => {
                         setTeam(club.name);
-                        setShowProfileMenu(false);
+                        setAccountPanel(null);
                       }}
                     >
                       {club.name}
